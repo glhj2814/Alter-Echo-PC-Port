@@ -1,0 +1,35 @@
+# The executable's export list for its renderers' DLLs: every C++ name their objects use and none of them defines, but for
+# the C++ library's. A name the executable lacks as well fails its link.
+execute_process(COMMAND ${NM} --format=just-symbols --extern-only --defined-only ${OBJECTS}
+    OUTPUT_VARIABLE defined RESULT_VARIABLE failed_defined)
+execute_process(COMMAND ${NM} --format=just-symbols --undefined-only ${OBJECTS}
+    OUTPUT_VARIABLE used RESULT_VARIABLE failed_used)
+if(failed_defined OR failed_used)
+    message(FATAL_ERROR "${NM} could not read the renderers' objects")
+endif()
+foreach(list defined used)
+    string(REGEX MATCHALL "[^\r\n]+" ${list} "${${list}}")
+    list(REMOVE_DUPLICATES ${list})
+endforeach()
+list(FILTER used INCLUDE REGEX "^(__imp_)?[?]")
+list(REMOVE_ITEM used ${defined})
+set(text "EXPORTS\n")
+foreach(name ${used})
+    string(REGEX REPLACE "^__imp_" "" plain "${name}")
+    # operator new and delete, type_info
+    if(plain MATCHES "^[?][?](2|3|_U|_V)@" OR plain MATCHES "^[?][?]_7type_info")
+        continue()
+    endif()
+    # what stands before the first @@ is the name and where it is declared
+    string(FIND "${plain}" "@@" end)
+    string(SUBSTRING "${plain}" 0 ${end} scope)
+    if(scope MATCHES "@std$")
+        continue()
+    endif()
+    if(name MATCHES "^__imp_")
+        string(APPEND text "    ${plain} DATA\n")
+    else()
+        string(APPEND text "    ${plain}\n")
+    endif()
+endforeach()
+file(WRITE ${OUT} "${text}")

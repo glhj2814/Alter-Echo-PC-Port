@@ -1,0 +1,81 @@
+// What the game still ties to 60 frames a second (docs/high_frame_rate.md). Its step is the measured length of the
+// last frame, so most of it runs at any rate as it is; these few places count frames or vertical blanks instead.
+#include <algorithm>
+#include <cstring>
+
+#include "game/skip.h"
+#include "kernel/kernel.h"
+#include "xdk/hle.h"
+
+using kernel::R32;
+using kernel::W32;
+
+namespace {
+
+constexpr uint32_t kLastFrame = 0x1E7BE0;  // float, seconds
+
+uint32_t g_ticks = 1;  // the console's 60ths of a second this frame counts as: 0 to 2, 1 at 60 fps, 2 at 30 fps
+float g_due = 0;       // part of the next one already passed
+
+void NextFrame() {
+    uint32_t bits = R32(kLastFrame);
+    float seconds;
+    std::memcpy(&seconds, &bits, 4);
+    g_due += seconds * 60;
+    // a quarter early is on time: a frame at a 60 cap is never exactly 1/60 s
+    g_ticks = g_due >= 1.75f ? 2 : g_due >= 0.75f ? 1 : 0;
+    if (g_ticks) g_due = std::clamp(g_due - float(g_ticks), -0.25f, 0.5f);
+}
+
+}  // namespace
+
+// End of a frame, thiscall (.., .., colour, float* before, float* length, bool wait). In cutscenes a frame shorter than
+// 25 ms waits for the console's vertical blank once one was longer, which held them to a 60 Hz clock of its own beside
+// the frame rate cap.
+X86_EXTERN_FUNC(__imp__sub_0005C8C0);
+X86_FUNC(sub_0005C8C0) {
+    const uint32_t length = R32(ctx.esp + 0x14);
+    W32(ctx.esp + 0x18, 0);
+    __imp__sub_0005C8C0(ctx, base);
+    if (float step; skip::FrameBegun(step)) {
+        uint32_t bits;
+        std::memcpy(&bits, &step, 4);
+        W32(kLastFrame, bits);
+        if (length) W32(length, bits);
+    }
+    NextFrame();
+}
+
+// The player's animation in the air changes after 61 frames of falling, counted here. The original adds one and compares
+// with >, so starting it off by one either way is safe
+X86_EXTERN_FUNC(__imp__sub_000D58B0);
+X86_FUNC(sub_000D58B0) {
+    constexpr uint32_t kFallen = 0x42C520;
+    const uint32_t n = R32(kFallen), from = n + g_ticks - 1;
+    if (from != n) W32(kFallen, from);
+    __imp__sub_000D58B0(ctx, base);
+    if (from != n && R32(kFallen) == from) W32(kFallen, n);  // nothing counted
+}
+
+// Loading, thiscall: draws the loading screen when two vertical blanks have passed since the last drawing began. At a 30
+// fps cap the drawing itself takes that long, so it was drawn at every call and loading hardly got any time. After a
+// drawing that long, loading now gets at least as much time as the drawing took.
+X86_EXTERN_FUNC(__imp__sub_0011C930);
+X86_FUNC(sub_0011C930) {
+    constexpr uint32_t kBlanks = 0x265364;  // counts the console's vertical blanks
+    static uint32_t end = 0, took = 0;      // of the last drawing
+    const uint32_t draw_at = ctx.ecx + 0x910, begin = R32(kBlanks), draw = R32(draw_at);
+    if (!draw) return __imp__sub_0011C930(ctx, base);  // things loaded during play
+    skip::Loading();
+    if (took >= 2 && begin - end < std::min(took, 60u)) {
+        W32(draw_at, 0);
+        __imp__sub_0011C930(ctx, base);
+        W32(draw_at, draw);
+        return;
+    }
+    __imp__sub_0011C930(ctx, base);
+    if (uint32_t now = R32(kBlanks); now != begin) {
+        end = now;
+        took = now - begin;
+    }
+}

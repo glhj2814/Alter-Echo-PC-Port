@@ -1,0 +1,5102 @@
+{
+ "image": "default.xbe",
+ "sha256": "22d264d3efa59ddfbbbe81bd2981953251616ab481065576cb20b7a2b2aec4ae",
+ "functions": [
+  {
+   "address": "0x00153DC0",
+   "name": "_sin",
+   "mangled": "_sin",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00153D10",
+   "name": "_cos",
+   "mangled": "_cos",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001535D4",
+   "name": "_asin",
+   "mangled": "_asin",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001531FC",
+   "name": "_acos",
+   "mangled": "_acos",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00153C54",
+   "name": "_sqrt",
+   "mangled": "_sqrt",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0012ADE0",
+   "name": "_rand",
+   "mangled": "_rand",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "_srand",
+   "mangled": "_srand",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00151EB0",
+   "name": "_strncpy",
+   "mangled": "_strncpy",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00153900",
+   "name": "_memcpy",
+   "mangled": "_memcpy",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001538A0",
+   "name": "_memset",
+   "mangled": "_memset",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "DebugConsole_Printf",
+   "mangled": "?DebugConsole_Printf@@YAXIPADZZ",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "DebugBreak_Stop",
+   "mangled": "?DebugBreak_Stop@@YAXXZ",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "DebugBreak_Resume",
+   "mangled": "?DebugBreak_Resume@@YAXXZ",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00074BE0",
+   "name": "vm_VectorNormalize",
+   "mangled": "?vm_VectorNormalize@@YAMPAUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00074EE0",
+   "name": "vm_VectorToMatrix",
+   "mangled": "?vm_VectorToMatrix@@YAXPAUmatrix@@PAUvector@@11@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x000742F0",
+   "name": "vm_GetMagnitude",
+   "mangled": "?vm_GetMagnitude@@YAMPBUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128670",
+   "name": "SA_Action_AttachObject",
+   "mangled": "?SA_Action_AttachObject@@YAXIHIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128700",
+   "name": "SA_Action_ForceMoveAndAttachObject",
+   "mangled": "?SA_Action_ForceMoveAndAttachObject@@YAXIHIHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128850",
+   "name": "SA_Action_DetachObjectFromParent",
+   "mangled": "?SA_Action_DetachObjectFromParent@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128880",
+   "name": "SA_Action_DetachChildObjectAtLocation",
+   "mangled": "?SA_Action_DetachChildObjectAtLocation@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001288B0",
+   "name": "SA_Action_CallActionStartCallback",
+   "mangled": "?SA_Action_CallActionStartCallback@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001288F0",
+   "name": "SA_Action_CallActionEndCallback",
+   "mangled": "?SA_Action_CallActionEndCallback@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129080",
+   "name": "SQ_Action_GetActionNodePositionAndFacing",
+   "mangled": "?SQ_Action_GetActionNodePositionAndFacing@@YAXIHPAUvector@@PAUmatrix@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128A40",
+   "name": "SQ_Action_GetActionNodeIndexFromLocation",
+   "mangled": "?SQ_Action_GetActionNodeIndexFromLocation@@YAHIHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001290E0",
+   "name": "SQ_Action_GetActionNodePosition",
+   "mangled": "?SQ_Action_GetActionNodePosition@@YA?AUvector@@IHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129150",
+   "name": "SQ_Action_GetActionNodeFVec",
+   "mangled": "?SQ_Action_GetActionNodeFVec@@YA?AUvector@@IHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001291C0",
+   "name": "SQ_Action_GetActionNodeRVec",
+   "mangled": "?SQ_Action_GetActionNodeRVec@@YA?AUvector@@IHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129230",
+   "name": "SQ_Action_GetActionNodeUVec",
+   "mangled": "?SQ_Action_GetActionNodeUVec@@YA?AUvector@@IHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001292A0",
+   "name": "SQ_Action_GetActionNodeSize",
+   "mangled": "?SQ_Action_GetActionNodeSize@@YAMIHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128E70",
+   "name": "SQ_Action_GetObjectAttachedToParentAtLocation",
+   "mangled": "?SQ_Action_GetObjectAttachedToParentAtLocation@@YAIIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128EC0",
+   "name": "SQ_Action_GetAttachParent",
+   "mangled": "?SQ_Action_GetAttachParent@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128EF0",
+   "name": "SQ_Action_GetAttachBaseParent",
+   "mangled": "?SQ_Action_GetAttachBaseParent@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128F20",
+   "name": "SQ_Action_IsAttachLocationFree",
+   "mangled": "?SQ_Action_IsAttachLocationFree@@YAEIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129300",
+   "name": "SQ_Action_GetActionEventTimes",
+   "mangled": "?SQ_Action_GetActionEventTimes@@YAEIGHHHPAM0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128F60",
+   "name": "SQ_Action_GetActionEventFrames",
+   "mangled": "?SQ_Action_GetActionEventFrames@@YAEIGHHHPAM0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DB50",
+   "name": "SA_Goal_SetAttackGoal",
+   "mangled": "?SA_Goal_SetAttackGoal@@YAXIMIIPAIIGMMPAUmatrix@@MPAUvector@@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DD30",
+   "name": "SA_Goal_SetAvoidObjectsGoal",
+   "mangled": "?SA_Goal_SetAvoidObjectsGoal@@YAXIMPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DE50",
+   "name": "SA_Goal_SetForceMoveToPositionGoal",
+   "mangled": "?SA_Goal_SetForceMoveToPositionGoal@@YAXIUvector@@MIIHMMEPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Goal_SetForceMoveToPositionWithSplineGoal",
+   "mangled": "?SA_Goal_SetForceMoveToPositionWithSplineGoal@@YAXIMIIUvector@@0HPAIMM@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x0015DE70",
+   "name": "SA_Goal_SetGetToObjectGoal",
+   "mangled": "?SA_Goal_SetGetToObjectGoal@@YAXIIMIIPAIMMUvector@@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E4F0",
+   "name": "SA_Goal_SetGetToPositionGoal",
+   "mangled": "?SA_Goal_SetGetToPositionGoal@@YAXIUvector@@MIIMPAIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E6F0",
+   "name": "SA_Goal_SetHeadTrackGoal",
+   "mangled": "?SA_Goal_SetHeadTrackGoal@@YAXIMPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E8C0",
+   "name": "SA_Goal_SetStaticPathGoal",
+   "mangled": "?SA_Goal_SetStaticPathGoal@@YAXIIMIIPAIMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E980",
+   "name": "SA_Goal_SetWanderGoal",
+   "mangled": "?SA_Goal_SetWanderGoal@@YAXIMIUvector@@PAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EAE0",
+   "name": "SA_Goal_ClearGoal",
+   "mangled": "?SA_Goal_ClearGoal@@YAXIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EB40",
+   "name": "SA_Goal_ClearAllGoals",
+   "mangled": "?SA_Goal_ClearAllGoals@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EBA0",
+   "name": "SA_Goal_EnableGoalSystem",
+   "mangled": "?SA_Goal_EnableGoalSystem@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EC00",
+   "name": "SA_Goal_DisableGoalSystem",
+   "mangled": "?SA_Goal_DisableGoalSystem@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EC60",
+   "name": "SA_AI_CreateAICombatSystem",
+   "mangled": "?SA_AI_CreateAICombatSystem@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015ECF0",
+   "name": "SA_AI_SetAICombatTarget",
+   "mangled": "?SA_AI_SetAICombatTarget@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015ED70",
+   "name": "SA_AI_SetAICombatSystemActivationMode",
+   "mangled": "?SA_AI_SetAICombatSystemActivationMode@@YAXIW4eActivationMode@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EDF0",
+   "name": "SA_AI_MonitorAICombatPositionEvent",
+   "mangled": "?SA_AI_MonitorAICombatPositionEvent@@YAHIPBUcombat_position@@W4eNotificationMode@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EE80",
+   "name": "SA_AI_MonitorAICombatStatusEvent",
+   "mangled": "?SA_AI_MonitorAICombatStatusEvent@@YAHIPBUcombat_status@@W4eNotificationMode@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EF10",
+   "name": "SA_AI_ClearAICombatSystemMonitors",
+   "mangled": "?SA_AI_ClearAICombatSystemMonitors@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015EF80",
+   "name": "SA_AI_DestroyAICombatSystem",
+   "mangled": "?SA_AI_DestroyAICombatSystem@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F000",
+   "name": "SA_AI_RemoveCurrentScriptFromObject",
+   "mangled": "?SA_AI_RemoveCurrentScriptFromObject@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F050",
+   "name": "SA_AI_RestoreDefaultScriptToObject",
+   "mangled": "?SA_AI_RestoreDefaultScriptToObject@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F140",
+   "name": "SQ_AI_IsObjectVisible",
+   "mangled": "?SQ_AI_IsObjectVisible@@YAEII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F1B0",
+   "name": "SQ_AI_QueryAICombatStatus",
+   "mangled": "?SQ_AI_QueryAICombatStatus@@YAEIW4eCombatQueryStatus@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001642C0",
+   "name": "SA_Anim_RequestAnim",
+   "mangled": "?SA_Anim_RequestAnim@@YAXIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164320",
+   "name": "SA_Anim_RequestAnimMultiple",
+   "mangled": "?SA_Anim_RequestAnimMultiple@@YAXIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163640",
+   "name": "SA_Anim_ScaleAnimSpeed",
+   "mangled": "?SA_Anim_ScaleAnimSpeed@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001637B0",
+   "name": "SA_Anim_ChangeDefaultAnim",
+   "mangled": "?SA_Anim_ChangeDefaultAnim@@YAXIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163820",
+   "name": "SA_Anim_ChangeDefaultAnimSlot",
+   "mangled": "?SA_Anim_ChangeDefaultAnimSlot@@YAXIEE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163890",
+   "name": "SA_Anim_KillActiveAnims",
+   "mangled": "?SA_Anim_KillActiveAnims@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001638D0",
+   "name": "SA_Anim_KillAnim",
+   "mangled": "?SA_Anim_KillAnim@@YAXIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163920",
+   "name": "SA_Anim_RestoreAllDefaultAnimSlots",
+   "mangled": "?SA_Anim_RestoreAllDefaultAnimSlots@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001639A0",
+   "name": "SA_Anim_StartPausedAnim",
+   "mangled": "?SA_Anim_StartPausedAnim@@YAXIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001639F0",
+   "name": "SA_Anim_StopLoopingAnim",
+   "mangled": "?SA_Anim_StopLoopingAnim@@YAXIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163AB0",
+   "name": "SA_Anim_RequestAnimTimed",
+   "mangled": "?SA_Anim_RequestAnimTimed@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163B40",
+   "name": "SQ_Anim_RequestAnim",
+   "mangled": "?SQ_Anim_RequestAnim@@YAEIGE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163BB0",
+   "name": "SQ_Anim_GetActiveAnim",
+   "mangled": "?SQ_Anim_GetActiveAnim@@YAGI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163C20",
+   "name": "SQ_Anim_GetAnimInfluence",
+   "mangled": "?SQ_Anim_GetAnimInfluence@@YAMIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163C90",
+   "name": "SQ_Anim_HasAnims",
+   "mangled": "?SQ_Anim_HasAnims@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129360",
+   "name": "SA_Camera_QueueSpecialEventCamera",
+   "mangled": "?SA_Camera_QueueSpecialEventCamera@@YAEPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129370",
+   "name": "SA_Camera_PlaySpecialEventCameraSequence",
+   "mangled": "?SA_Camera_PlaySpecialEventCameraSequence@@YAEEE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0012AD30",
+   "name": "SA_Camera_RequestMeleeCamera",
+   "mangled": "?SA_Camera_RequestMeleeCamera@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Camera_ExitMeleeCamera",
+   "mangled": "?SA_Camera_ExitMeleeCamera@@YAXXZ",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x001293B0",
+   "name": "SQ_Camera_GetCameraObject",
+   "mangled": "?SQ_Camera_GetCameraObject@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001236A0",
+   "name": "SA_Combat_InflictDamage",
+   "mangled": "?SA_Combat_InflictDamage@@YAXIIIMMMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123810",
+   "name": "SA_Combat_InflictDamageFromDatabase",
+   "mangled": "?SA_Combat_InflictDamageFromDatabase@@YAXIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123C50",
+   "name": "SA_Combat_MakeObjectFlinch",
+   "mangled": "?SA_Combat_MakeObjectFlinch@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123C90",
+   "name": "SA_Combat_HideSwords",
+   "mangled": "?SA_Combat_HideSwords@@YAXIW4sword_type@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123CE0",
+   "name": "SA_Combat_ShowSwords",
+   "mangled": "?SA_Combat_ShowSwords@@YAXIW4sword_type@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123470",
+   "name": "SA_Combat_LockPlayerControls",
+   "mangled": "?SA_Combat_LockPlayerControls@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123480",
+   "name": "SA_Combat_ResetMoveQueue",
+   "mangled": "?SA_Combat_ResetMoveQueue@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123490",
+   "name": "SQ_Combat_MatchCombatString",
+   "mangled": "?SQ_Combat_MatchCombatString@@YAEPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001234F0",
+   "name": "SQ_Combat_GetHitPoints",
+   "mangled": "?SQ_Combat_GetHitPoints@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123510",
+   "name": "SQ_Combat_GetMaxHitPoints",
+   "mangled": "?SQ_Combat_GetMaxHitPoints@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124080",
+   "name": "SQ_Combat_WillMeleeAttackHitTarget",
+   "mangled": "?SQ_Combat_WillMeleeAttackHitTarget@@YAEIFHHIW4eMeleeQueryDetail@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161B70",
+   "name": "SQ_Control_GetAnalogStickX",
+   "mangled": "?SQ_Control_GetAnalogStickX@@YAMW4pad_Action@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161B90",
+   "name": "SQ_Control_GetAnalogStickY",
+   "mangled": "?SQ_Control_GetAnalogStickY@@YAMW4pad_Action@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161BB0",
+   "name": "SQ_Control_GetButton",
+   "mangled": "?SQ_Control_GetButton@@YAEW4pad_Action@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161BF0",
+   "name": "SQ_Control_GetButtonHeldTime",
+   "mangled": "?SQ_Control_GetButtonHeldTime@@YAMW4pad_Action@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161C10",
+   "name": "SQ_Control_GetButtonPressure",
+   "mangled": "?SQ_Control_GetButtonPressure@@YAMW4pad_Action@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_DrawDebugSphere",
+   "mangled": "?SA_Debug_DrawDebugSphere@@YAXUvector@@MMMM@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_ShowFullScreenMessage",
+   "mangled": "?SA_Debug_ShowFullScreenMessage@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_ShowMessageOnScreen",
+   "mangled": "?SA_Debug_ShowMessageOnScreen@@YAXPADM@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00161D90",
+   "name": "SA_Debug_ShowMilestoneConversation",
+   "mangled": "?SA_Debug_ShowMilestoneConversation@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_PrintStringToDebugConsole",
+   "mangled": "?SA_Debug_PrintStringToDebugConsole@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_PrintIntToDebugConsole",
+   "mangled": "?SA_Debug_PrintIntToDebugConsole@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_PrintFloatToDebugConsole",
+   "mangled": "?SA_Debug_PrintFloatToDebugConsole@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_PrintObjectToDebugConsole",
+   "mangled": "?SA_Debug_PrintObjectToDebugConsole@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00161DA0",
+   "name": "SQ_Debug_GetDebugVar1",
+   "mangled": "?SQ_Debug_GetDebugVar1@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161DB0",
+   "name": "SQ_Debug_GetDebugVar2",
+   "mangled": "?SQ_Debug_GetDebugVar2@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161DC0",
+   "name": "SQ_Debug_GetDebugVar3",
+   "mangled": "?SQ_Debug_GetDebugVar3@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161DD0",
+   "name": "SQ_Debug_GetDebugVar4",
+   "mangled": "?SQ_Debug_GetDebugVar4@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122710",
+   "name": "SA_Effect_ApplyHighlightToObject",
+   "mangled": "?SA_Effect_ApplyHighlightToObject@@YAXIMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121ED0",
+   "name": "SA_Effect_CancelPostFX",
+   "mangled": "?SA_Effect_CancelPostFX@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122770",
+   "name": "SA_Effect_SpawnParticleSystem",
+   "mangled": "?SA_Effect_SpawnParticleSystem@@YAIIABUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001227F0",
+   "name": "SA_Effect_SpawnParticleSystemAttached",
+   "mangled": "?SA_Effect_SpawnParticleSystemAttached@@YAIIIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122870",
+   "name": "SA_Effect_SpawnParticleSystemDirection",
+   "mangled": "?SA_Effect_SpawnParticleSystemDirection@@YAIIABUvector@@0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001232E0",
+   "name": "SA_Effect_ResizeParticleEffect",
+   "mangled": "?SA_Effect_ResizeParticleEffect@@YAXIMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121EF0",
+   "name": "SA_Effect_KillAttachedParticleSystems",
+   "mangled": "?SA_Effect_KillAttachedParticleSystems@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121F00",
+   "name": "SA_Effect_AddToShakeMagnitude",
+   "mangled": "?SA_Effect_AddToShakeMagnitude@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122A00",
+   "name": "SA_Effect_CreateMotionTrail",
+   "mangled": "?SA_Effect_CreateMotionTrail@@YAIIHHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121F10",
+   "name": "SA_Effect_DestroyMotionTrail",
+   "mangled": "?SA_Effect_DestroyMotionTrail@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DA00",
+   "name": "SA_Script_ChangeLevel",
+   "mangled": "?SA_Script_ChangeLevel@@YAXPADI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B90",
+   "name": "SQ_Math_ConvertVectorFromMayaToGame",
+   "mangled": "?SQ_Math_ConvertVectorFromMayaToGame@@YA?AUvector@@U1@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162C50",
+   "name": "SQ_Math_VectorDistance",
+   "mangled": "?SQ_Math_VectorDistance@@YAMUvector@@0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162C70",
+   "name": "SQ_Math_MultiplyFloats",
+   "mangled": "?SQ_Math_MultiplyFloats@@YAMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162CB0",
+   "name": "SQ_Math_AddFloats",
+   "mangled": "?SQ_Math_AddFloats@@YAMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162CC0",
+   "name": "SQ_Math_SubtractFloats",
+   "mangled": "?SQ_Math_SubtractFloats@@YAMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162CD0",
+   "name": "SQ_Math_MultiplyInts",
+   "mangled": "?SQ_Math_MultiplyInts@@YAHHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162CE0",
+   "name": "SQ_Math_AddInts",
+   "mangled": "?SQ_Math_AddInts@@YAHHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162CF0",
+   "name": "SQ_Math_SubtractInts",
+   "mangled": "?SQ_Math_SubtractInts@@YAHHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D00",
+   "name": "SQ_Math_RandomFloat",
+   "mangled": "?SQ_Math_RandomFloat@@YAMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D10",
+   "name": "SQ_Math_RandomInt",
+   "mangled": "?SQ_Math_RandomInt@@YAHHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125630",
+   "name": "SA_Obj_SetObjectFlag",
+   "mangled": "?SA_Obj_SetObjectFlag@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125690",
+   "name": "SA_Obj_ClearObjectFlag",
+   "mangled": "?SA_Obj_ClearObjectFlag@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001255A0",
+   "name": "SA_Obj_CreateObject",
+   "mangled": "?SA_Obj_CreateObject@@YAXIUvector@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126500",
+   "name": "SA_Obj_DestroyObject",
+   "mangled": "?SA_Obj_DestroyObject@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126560",
+   "name": "SA_Obj_SetPositionAndOrientation",
+   "mangled": "?SA_Obj_SetPositionAndOrientation@@YAXIPAUvector@@PAUmatrix@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126B00",
+   "name": "SQ_Obj_GetUpVector",
+   "mangled": "?SQ_Obj_GetUpVector@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126B80",
+   "name": "SQ_Obj_GetForwardVector",
+   "mangled": "?SQ_Obj_GetForwardVector@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126C00",
+   "name": "SQ_Obj_GetRightVector",
+   "mangled": "?SQ_Obj_GetRightVector@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001266D0",
+   "name": "SQ_Obj_GetDistance",
+   "mangled": "?SQ_Obj_GetDistance@@YAMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126750",
+   "name": "SQ_Obj_GetSize",
+   "mangled": "?SQ_Obj_GetSize@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126790",
+   "name": "SQ_Obj_GetPosition",
+   "mangled": "?SQ_Obj_GetPosition@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126810",
+   "name": "SQ_Obj_GetPositionAndOrientation",
+   "mangled": "?SQ_Obj_GetPositionAndOrientation@@YAEIPAUvector@@PAUmatrix@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126880",
+   "name": "SQ_Obj_GetDB_ID",
+   "mangled": "?SQ_Obj_GetDB_ID@@YAHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001268B0",
+   "name": "SQ_Obj_IsOfDB_ID",
+   "mangled": "?SQ_Obj_IsOfDB_ID@@YAEIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001268E0",
+   "name": "SQ_Obj_IsObjDead",
+   "mangled": "?SQ_Obj_IsObjDead@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126910",
+   "name": "SQ_Obj_CompareObjectName",
+   "mangled": "?SQ_Obj_CompareObjectName@@YAEIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001255A0",
+   "name": "SQ_Obj_CreateObject",
+   "mangled": "?SQ_Obj_CreateObject@@YAIIUvector@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126980",
+   "name": "SQ_Obj_GetNearbyObjects",
+   "mangled": "?SQ_Obj_GetNearbyObjects@@YAHIMPAIHEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001272D0",
+   "name": "SA_Phys_CreateMissileTowardsObject",
+   "mangled": "?SA_Phys_CreateMissileTowardsObject@@YAXIIIUvector@@MHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127430",
+   "name": "SA_Phys_CreateMissileInDirection",
+   "mangled": "?SA_Phys_CreateMissileInDirection@@YAXIUvector@@0HM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001274E0",
+   "name": "SA_Phys_DoObjFall",
+   "mangled": "?SA_Phys_DoObjFall@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127790",
+   "name": "SQ_Phys_GetCollisionSphereRadius",
+   "mangled": "?SQ_Phys_GetCollisionSphereRadius@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127660",
+   "name": "SQ_Phys_GetDirectionFromObjToObj",
+   "mangled": "?SQ_Phys_GetDirectionFromObjToObj@@YA?AUvector@@II@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127740",
+   "name": "SQ_Phys_GetObjectPhysicsFlags",
+   "mangled": "?SQ_Phys_GetObjectPhysicsFlags@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D5C0",
+   "name": "SQ_Player_GetPlayerObject",
+   "mangled": "?SQ_Player_GetPlayerObject@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D2E0",
+   "name": "SA_Msg_SendCustomScriptMessage",
+   "mangled": "?SA_Msg_SendCustomScriptMessage@@YAXIIIMMMMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D4A0",
+   "name": "SA_Msg_SendObjectEvent",
+   "mangled": "?SA_Msg_SendObjectEvent@@YAXIIPAUtOSIRISEventInfo@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Msg_SendSquadEvent",
+   "mangled": "?SA_Msg_SendSquadEvent@@YAXIPAUtOSIRISEventInfo@@@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x0015D510",
+   "name": "SQ_Msg_ConvertIntToFloat",
+   "mangled": "?SQ_Msg_ConvertIntToFloat@@YAMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D510",
+   "name": "SQ_Msg_ConvertObjToFloat",
+   "mangled": "?SQ_Msg_ConvertObjToFloat@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161920",
+   "name": "SA_Sound_Play3DSound",
+   "mangled": "?SA_Sound_Play3DSound@@YAXIIMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161960",
+   "name": "SA_Sound_PlayMusicTemp",
+   "mangled": "?SA_Sound_PlayMusicTemp@@YAXIMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161AA0",
+   "name": "SA_Sound_StopMusicTemp",
+   "mangled": "?SA_Sound_StopMusicTemp@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164990",
+   "name": "SA_Timer_SetLevelTimer",
+   "mangled": "?SA_Timer_SetLevelTimer@@YAXMPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001649E0",
+   "name": "SA_Timer_SetLevelTimerRepeat",
+   "mangled": "?SA_Timer_SetLevelTimerRepeat@@YAXPAIMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164A30",
+   "name": "SA_Timer_SetLevelTimerComplex",
+   "mangled": "?SA_Timer_SetLevelTimerComplex@@YAXPAIMHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164AD0",
+   "name": "SA_Timer_SetObjectTimer",
+   "mangled": "?SA_Timer_SetObjectTimer@@YAXIMPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164B20",
+   "name": "SA_Timer_SetObjectTimerRepeat",
+   "mangled": "?SA_Timer_SetObjectTimerRepeat@@YAXIPAIMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164B70",
+   "name": "SA_Timer_SetObjectTimerComplex",
+   "mangled": "?SA_Timer_SetObjectTimerComplex@@YAXIPAIMHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164C10",
+   "name": "SA_Timer_CancelTimer",
+   "mangled": "?SA_Timer_CancelTimer@@YAXPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164DB0",
+   "name": "SA_Trigger_EnableTrigger",
+   "mangled": "?SA_Trigger_EnableTrigger@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163550",
+   "name": "SA_User_IncrementIntUserValue",
+   "mangled": "?SA_User_IncrementIntUserValue@@YAXPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001635A0",
+   "name": "SA_User_SetIntUserValue",
+   "mangled": "?SA_User_SetIntUserValue@@YAXPAHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001635A0",
+   "name": "SA_User_SetFloatUserValue",
+   "mangled": "?SA_User_SetFloatUserValue@@YAXPAMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163560",
+   "name": "SQ_User_GetIntUserValue",
+   "mangled": "?SQ_User_GetIntUserValue@@YAHPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163570",
+   "name": "SQ_User_GetFloatUserValue",
+   "mangled": "?SQ_User_GetFloatUserValue@@YAMPAM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125120",
+   "name": "VSS_ChangeState",
+   "mangled": "?VSS_ChangeState@@YAXPAHHIPA_N@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125010",
+   "name": "VSS_GetObjectHandle",
+   "mangled": "?VSS_GetObjectHandle@@YAIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125020",
+   "name": "VSS_GetPathHandle",
+   "mangled": "?VSS_GetPathHandle@@YAIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125180",
+   "name": "VSS_GetSoundHandle",
+   "mangled": "?VSS_GetSoundHandle@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125030",
+   "name": "VSS_GetTriggerHandle",
+   "mangled": "?VSS_GetTriggerHandle@@YAIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125050",
+   "name": "VSS_MakeVector",
+   "mangled": "?VSS_MakeVector@@YA?AUvector@@MMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001636B0",
+   "name": "SA_Anim_ChangeAnimSpeed",
+   "mangled": "?SA_Anim_ChangeAnimSpeed@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126C80",
+   "name": "SQ_Obj_GetSegment",
+   "mangled": "?SQ_Obj_GetSegment@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125040",
+   "name": "VSS_GetMatcenHandle",
+   "mangled": "?VSS_GetMatcenHandle@@YAIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162670",
+   "name": "SA_Matcen_ActivateMatcen",
+   "mangled": "?SA_Matcen_ActivateMatcen@@YAXHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001626B0",
+   "name": "SA_Matcen_EnableMatcen",
+   "mangled": "?SA_Matcen_EnableMatcen@@YAXHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001626F0",
+   "name": "SA_Matcen_ResetMatcenLimits",
+   "mangled": "?SA_Matcen_ResetMatcenLimits@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162830",
+   "name": "SQ_Matcen_GetNumAlive",
+   "mangled": "?SQ_Matcen_GetNumAlive@@YAHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162860",
+   "name": "SQ_Matcen_GetTotalSpawnCount",
+   "mangled": "?SQ_Matcen_GetTotalSpawnCount@@YAHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162890",
+   "name": "SQ_Matcen_GetTotalActivationTime",
+   "mangled": "?SQ_Matcen_GetTotalActivationTime@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162720",
+   "name": "SA_Matcen_CompleteCustomProduction",
+   "mangled": "?SA_Matcen_CompleteCustomProduction@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001630D0",
+   "name": "SA_Squad_AddObjectToSquad",
+   "mangled": "?SA_Squad_AddObjectToSquad@@YAPAUenemy_info@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163100",
+   "name": "SA_Squad_SendEventToSquad",
+   "mangled": "?SA_Squad_SendEventToSquad@@YAXHPAUtOSIRISEventInfo@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163130",
+   "name": "SA_Squad_RequestLevelScriptControlOfObject",
+   "mangled": "?SA_Squad_RequestLevelScriptControlOfObject@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001631C0",
+   "name": "SA_Squad_GiveUpLevelScriptControlOfObject",
+   "mangled": "?SA_Squad_GiveUpLevelScriptControlOfObject@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163340",
+   "name": "SQ_Squad_GetObjectIndexInSquad",
+   "mangled": "?SQ_Squad_GetObjectIndexInSquad@@YAHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163360",
+   "name": "SQ_Squad_GetSquadObject",
+   "mangled": "?SQ_Squad_GetSquadObject@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123A70",
+   "name": "SA_Combat_InflictDamageAtLocation",
+   "mangled": "?SA_Combat_InflictDamageAtLocation@@YAXIIMMMMMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123B50",
+   "name": "SA_Combat_InflictDamageAtLocationFromDatabase",
+   "mangled": "?SA_Combat_InflictDamageAtLocationFromDatabase@@YAXIIMMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163240",
+   "name": "SA_Squad_SetObjectDifficulty",
+   "mangled": "?SA_Squad_SetObjectDifficulty@@YAXIW4enemy_difficulty@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001632D0",
+   "name": "SA_Squad_SetDefaultDifficulty",
+   "mangled": "?SA_Squad_SetDefaultDifficulty@@YAXW4enemy_difficulty@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163380",
+   "name": "SQ_Squad_GetSquadPointers",
+   "mangled": "?SQ_Squad_GetSquadPointers@@YAXPAPAUenemy_info@@PAPAHPAPAW4enemy_difficulty@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00074EE0",
+   "name": "vm_VectorToMatrix_2",
+   "mangled": "?vm_VectorToMatrix@@YAXPAUmatrix@@PBUvector@@11@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F0A0",
+   "name": "SA_AI_SetFlag",
+   "mangled": "?SA_AI_SetFlag@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F0F0",
+   "name": "SA_AI_ClearFlag",
+   "mangled": "?SA_AI_ClearFlag@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128A70",
+   "name": "SQ_Action_GetFirstActionNodeIndexFromType",
+   "mangled": "?SQ_Action_GetFirstActionNodeIndexFromType@@YAHII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128930",
+   "name": "SQ_Action_GetActionNodePositionAndFacingFromIndex",
+   "mangled": "?SQ_Action_GetActionNodePositionAndFacingFromIndex@@YAXIHPAUvector@@PAUmatrix@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128B00",
+   "name": "SQ_Action_GetActionNodePositionFromIndex",
+   "mangled": "?SQ_Action_GetActionNodePositionFromIndex@@YA?AUvector@@IH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128B90",
+   "name": "SQ_Action_GetActionNodeFVecFromIndex",
+   "mangled": "?SQ_Action_GetActionNodeFVecFromIndex@@YA?AUvector@@IH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128C30",
+   "name": "SQ_Action_GetActionNodeRVecFromIndex",
+   "mangled": "?SQ_Action_GetActionNodeRVecFromIndex@@YA?AUvector@@IH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128D60",
+   "name": "SQ_Action_GetActionNodeUVecFromIndex",
+   "mangled": "?SQ_Action_GetActionNodeUVecFromIndex@@YA?AUvector@@IH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128E00",
+   "name": "SQ_Action_GetActionNodeSizeFromIndex",
+   "mangled": "?SQ_Action_GetActionNodeSizeFromIndex@@YAMIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001277D0",
+   "name": "SA_Phys_SetBounce",
+   "mangled": "?SA_Phys_SetBounce@@YAXIEMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E310",
+   "name": "SA_Goal_SetGetToObjectOffsetGoal",
+   "mangled": "?SA_Goal_SetGetToObjectOffsetGoal@@YAXIIUvector@@MIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123DC0",
+   "name": "SQ_Combat_PlayerAttack",
+   "mangled": "?SQ_Combat_PlayerAttack@@YAEGMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123F20",
+   "name": "SA_Combat_PlayerAttack",
+   "mangled": "?SA_Combat_PlayerAttack@@YAXGMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123D30",
+   "name": "SA_Combat_SetCombatState",
+   "mangled": "?SA_Combat_SetCombatState@@YAXIW4combat_state@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163CD0",
+   "name": "SQ_Anim_IsPlayingAnimOfType",
+   "mangled": "?SQ_Anim_IsPlayingAnimOfType@@YAEIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164C40",
+   "name": "SQ_IK_CreateIkChainWithObjectAsGoal",
+   "mangled": "?SQ_IK_CreateIkChainWithObjectAsGoal@@YAHIIHMMME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164D20",
+   "name": "SA_IK_EnableIkChain",
+   "mangled": "?SA_IK_EnableIkChain@@YAXHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164D50",
+   "name": "SA_IK_BlendInfluenceOverTime",
+   "mangled": "?SA_IK_BlendInfluenceOverTime@@YAXHMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164D80",
+   "name": "SA_IK_DeleteIkChain",
+   "mangled": "?SA_IK_DeleteIkChain@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E780",
+   "name": "SA_Goal_SetOrientToObjectGoal",
+   "mangled": "?SA_Goal_SetOrientToObjectGoal@@YAXIIPAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001636F0",
+   "name": "SA_Anim_SetAnimFramesPerSecond",
+   "mangled": "?SA_Anim_SetAnimFramesPerSecond@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163740",
+   "name": "SA_Anim_SetAnimLength",
+   "mangled": "?SA_Anim_SetAnimLength@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D780",
+   "name": "SQ_Script_IsTextFlagSet",
+   "mangled": "?SQ_Script_IsTextFlagSet@@YAEPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D7A0",
+   "name": "SA_Script_SetTextFlag",
+   "mangled": "?SA_Script_SetTextFlag@@YAXPADE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162900",
+   "name": "SQ_Matcen_GetPosition",
+   "mangled": "?SQ_Matcen_GetPosition@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121DE0",
+   "name": "SA_Effect_PlayPostFXType",
+   "mangled": "?SA_Effect_PlayPostFXType@@YAXIW4pfxplay_type@@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121E00",
+   "name": "SA_Effect_PlayPostFxTypeWithObj",
+   "mangled": "?SA_Effect_PlayPostFxTypeWithObj@@YAXIW4pfxplay_type@@MI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121E30",
+   "name": "SQ_Effect_PlayPostFXTypeState",
+   "mangled": "?SQ_Effect_PlayPostFXTypeState@@YAIIW4pfxplay_type@@MI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127AE0",
+   "name": "SQ_Phys_TimeTillApex",
+   "mangled": "?SQ_Phys_TimeTillApex@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127B20",
+   "name": "SQ_Phys_TimeTillGround",
+   "mangled": "?SQ_Phys_TimeTillGround@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121E60",
+   "name": "SQ_Effect_PlayPostFXScale",
+   "mangled": "?SQ_Effect_PlayPostFXScale@@YAIIW4pfxplay_type@@MMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121E90",
+   "name": "SQ_Effect_PlayPostFXStateScale",
+   "mangled": "?SQ_Effect_PlayPostFXStateScale@@YAIIW4pfxplay_type@@MMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121EC0",
+   "name": "SA_Effect_AdjustPostFXScale",
+   "mangled": "?SA_Effect_AdjustPostFXScale@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001635A0",
+   "name": "SA_User_SetObjectUserValue",
+   "mangled": "?SA_User_SetObjectUserValue@@YAXPAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163590",
+   "name": "SQ_User_GetObjectUserValue",
+   "mangled": "?SQ_User_GetObjectUserValue@@YAIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00074330",
+   "name": "vm_MatrixMulVector",
+   "mangled": "?vm_MatrixMulVector@@YAXPAUvector@@0PAUmatrix@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00074490",
+   "name": "vm_VectorMulTMatrix",
+   "mangled": "?vm_VectorMulTMatrix@@YAXPAUvector@@PBU1@PBUmatrix@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00074580",
+   "name": "vm_MatrixMul",
+   "mangled": "?vm_MatrixMul@@YAXPAUmatrix@@PBU1@1@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x000739F0",
+   "name": "vm_MatrixMulTMatrix",
+   "mangled": "?vm_MatrixMulTMatrix@@YAXPAUmatrix@@PBU1@1@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00020E90",
+   "name": "vm_DotProduct",
+   "mangled": "?vm_DotProduct@@YAMPBUvector@@0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00073950",
+   "name": "vm_CrossProduct",
+   "mangled": "?vm_CrossProduct@@YAXPAUvector@@PBU1@1@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x000738C0",
+   "name": "vm_VectorSub",
+   "mangled": "?vm_VectorSub@@YAXPAUvector@@PBU1@1@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00073890",
+   "name": "vm_VectorAdd",
+   "mangled": "?vm_VectorAdd@@YAXPAUvector@@PBU1@1@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x000738F0",
+   "name": "vm_VectorScale",
+   "mangled": "?vm_VectorScale@@YAXPAUvector@@0M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00073920",
+   "name": "vm_VectorDiv",
+   "mangled": "?vm_VectorDiv@@YAXPAUvector@@0M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00073D30",
+   "name": "vm_AnglesToMatrix",
+   "mangled": "?vm_AnglesToMatrix@@YAXPAUmatrix@@GGG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00075200",
+   "name": "vm_Orthogonalize",
+   "mangled": "?vm_Orthogonalize@@YAXPAUmatrix@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00074B90",
+   "name": "vm_VectorDistance",
+   "mangled": "?vm_VectorDistance@@YAMPBUvector@@0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F230",
+   "name": "SQ_AI_CanDroneGetToTargetOffset",
+   "mangled": "?SQ_AI_CanDroneGetToTargetOffset@@YAEIIPAUvector@@PAEPAUtarget_pos_info@@1@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122A40",
+   "name": "SA_Effect_AttachEffectScript",
+   "mangled": "?SA_Effect_AttachEffectScript@@YAXIPBD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121F20",
+   "name": "SA_Effect_DetachSelf",
+   "mangled": "?SA_Effect_DetachSelf@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121F50",
+   "name": "SA_Effect_CreateColorOVA",
+   "mangled": "?SA_Effect_CreateColorOVA@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121F90",
+   "name": "SA_Effect_CreateAlphaOVA",
+   "mangled": "?SA_Effect_CreateAlphaOVA@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Effect_CreateScaleOVA",
+   "mangled": "?SA_Effect_CreateScaleOVA@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00121FD0",
+   "name": "SA_Effect_CreateColorHighlightOVA",
+   "mangled": "?SA_Effect_CreateColorHighlightOVA@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122010",
+   "name": "SA_Effect_CreateHighlightWithFadeOVA",
+   "mangled": "?SA_Effect_CreateHighlightWithFadeOVA@@YAXABUcolor_vector@@MMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001220E0",
+   "name": "SA_Effect_SetAlphaOVA",
+   "mangled": "?SA_Effect_SetAlphaOVA@@YAXME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122190",
+   "name": "SA_Effect_SetHighlightWithFadeOVA",
+   "mangled": "?SA_Effect_SetHighlightWithFadeOVA@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122080",
+   "name": "SA_Effect_SetColorOVA",
+   "mangled": "?SA_Effect_SetColorOVA@@YAXABUcolor_vector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122130",
+   "name": "SA_Effect_SetColorHighlightOVA",
+   "mangled": "?SA_Effect_SetColorHighlightOVA@@YAXABUcolor_vector@@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162F00",
+   "name": "SQ_CreateTimedCurve",
+   "mangled": "?SQ_CreateTimedCurve@@YAIIMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162FA0",
+   "name": "SQ_GetTimedCurveValue",
+   "mangled": "?SQ_GetTimedCurveValue@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163000",
+   "name": "SA_KillTimedCurve",
+   "mangled": "?SA_KillTimedCurve@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001250A0",
+   "name": "VSS_MakeColorVector",
+   "mangled": "?VSS_MakeColorVector@@YA?AUcolor_vector@@MMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001251E0",
+   "name": "SQ_Obj_Viewer",
+   "mangled": "?SQ_Obj_Viewer@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161E60",
+   "name": "SA_Conversation_PlayRadioConversation",
+   "mangled": "?SA_Conversation_PlayRadioConversation@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126650",
+   "name": "SA_Obj_AttachScript",
+   "mangled": "?SA_Obj_AttachScript@@YAXIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D4C0",
+   "name": "SA_Msg_SendLevelEvent",
+   "mangled": "?SA_Msg_SendLevelEvent@@YAXIPAUtOSIRISEventInfo@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126CB0",
+   "name": "SQ_Obj_GetOwner",
+   "mangled": "?SQ_Obj_GetOwner@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126CE0",
+   "name": "SA_Obj_SetOwner",
+   "mangled": "?SA_Obj_SetOwner@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001635B0",
+   "name": "SQ_User_GetVectorUserValue",
+   "mangled": "?SQ_User_GetVectorUserValue@@YA?AUvector@@PAU1@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163600",
+   "name": "SA_User_SetVectorUserValue",
+   "mangled": "?SA_User_SetVectorUserValue@@YAXPAUvector@@U1@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127B60",
+   "name": "SQ_Phys_GetVelocity",
+   "mangled": "?SQ_Phys_GetVelocity@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127C60",
+   "name": "SA_Phys_SetVelocity",
+   "mangled": "?SA_Phys_SetVelocity@@YAXIUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127D40",
+   "name": "SA_Phys_RemoveAllKinetics",
+   "mangled": "?SA_Phys_RemoveAllKinetics@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D7C0",
+   "name": "SA_Script_MenuAction",
+   "mangled": "?SA_Script_MenuAction@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D5E0",
+   "name": "SQ_Player_GetVisibility",
+   "mangled": "?SQ_Player_GetVisibility@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D5F0",
+   "name": "SA_Player_AdjustVisibility",
+   "mangled": "?SA_Player_AdjustVisibility@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D710",
+   "name": "SQ_GetPlayerCharacterState",
+   "mangled": "?SQ_GetPlayerCharacterState@@YA?AW4player_character_state@@XZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D720",
+   "name": "SQ_Player_GetInvisibilityEffectScalar",
+   "mangled": "?SQ_Player_GetInvisibilityEffectScalar@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D20",
+   "name": "SQ_Math_FrameTime",
+   "mangled": "?SQ_Math_FrameTime@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162750",
+   "name": "SA_Matcen_DrawConvergingHazeEffect",
+   "mangled": "?SA_Matcen_DrawConvergingHazeEffect@@YAXIMABUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001627B0",
+   "name": "SA_Matcen_RecycleObject",
+   "mangled": "?SA_Matcen_RecycleObject@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162990",
+   "name": "SQ_Matcen_GetBirthNodePos",
+   "mangled": "?SQ_Matcen_GetBirthNodePos@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D40",
+   "name": "SQ_Math_FloatToAngle",
+   "mangled": "?SQ_Math_FloatToAngle@@YAGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161730",
+   "name": "SA_Sound_Play2DSound",
+   "mangled": "?SA_Sound_Play2DSound@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123530",
+   "name": "SA_Combat_ModifyDamage",
+   "mangled": "?SA_Combat_ModifyDamage@@YAXAAMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DB00",
+   "name": "SQ_AI_GetEnemySpawnPosAndRadius",
+   "mangled": "?SQ_AI_GetEnemySpawnPosAndRadius@@YAEIFPAUvector@@PAM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162EA0",
+   "name": "SQ_Math_ScaleVector",
+   "mangled": "?SQ_Math_ScaleVector@@YA?AUvector@@U1@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DDC0",
+   "name": "SA_Goal_SetBackupToMatcenGoal",
+   "mangled": "?SA_Goal_SetBackupToMatcenGoal@@YAXIMPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001617C0",
+   "name": "SA_Sound_Stop",
+   "mangled": "?SA_Sound_Stop@@YAXHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161790",
+   "name": "SQ_Sound_Play3DSound",
+   "mangled": "?SQ_Sound_Play3DSound@@YAHIIMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001221D0",
+   "name": "SA_Effect_DisableColorOVA",
+   "mangled": "?SA_Effect_DisableColorOVA@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122260",
+   "name": "SA_Effect_DisableColorHighlightOVA",
+   "mangled": "?SA_Effect_DisableColorHighlightOVA@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162FD0",
+   "name": "SQ_HasTimedCurveReachedEnd",
+   "mangled": "?SQ_HasTimedCurveReachedEnd@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122200",
+   "name": "SA_Effect_DisableAlphaOVA",
+   "mangled": "?SA_Effect_DisableAlphaOVA@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122230",
+   "name": "SA_Effect_DisableScaleOVA",
+   "mangled": "?SA_Effect_DisableScaleOVA@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122290",
+   "name": "SA_Effect_DisableHighlightWithFadeOVA",
+   "mangled": "?SA_Effect_DisableHighlightWithFadeOVA@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163A40",
+   "name": "SQ_Anim_AIRequestAnim",
+   "mangled": "?SQ_Anim_AIRequestAnim@@YAEIGE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161F00",
+   "name": "SA_Morph_AddPlayerMorphForm",
+   "mangled": "?SA_Morph_AddPlayerMorphForm@@YAXW4player_character_state@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162240",
+   "name": "SA_Morph_PlayerMorph",
+   "mangled": "?SA_Morph_PlayerMorph@@YAXW4player_character_state@@MMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162110",
+   "name": "SA_Morph_InstantPlayerMorph",
+   "mangled": "?SA_Morph_InstantPlayerMorph@@YAXW4player_character_state@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127860",
+   "name": "SA_Phys_SetObjectOnGroundAtMarkerPosition",
+   "mangled": "?SA_Phys_SetObjectOnGroundAtMarkerPosition@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127E70",
+   "name": "SQ_Phys_CastWeaponRayFromObjToObj",
+   "mangled": "?SQ_Phys_CastWeaponRayFromObjToObj@@YAEII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D30",
+   "name": "SQ_Math_NonScaledFrameTime",
+   "mangled": "?SQ_Math_NonScaledFrameTime@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161E70",
+   "name": "SA_Conversation_KillAllInstancesOfRadioConversation",
+   "mangled": "?SA_Conversation_KillAllInstancesOfRadioConversation@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001250F0",
+   "name": "SQ_Script_StringsMatch",
+   "mangled": "?SQ_Script_StringsMatch@@YAEPAD0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163D20",
+   "name": "SA_Anim_PopObjectToDefaultAnimation",
+   "mangled": "?SA_Anim_PopObjectToDefaultAnimation@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001228E0",
+   "name": "SA_Effect_CreateProjectileTrail",
+   "mangled": "?SA_Effect_CreateProjectileTrail@@YAIIHABUvector@@HE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121F10",
+   "name": "SA_Effect_DestroyProjectileTrail",
+   "mangled": "?SA_Effect_DestroyProjectileTrail@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B20",
+   "name": "SQ_TimeDilation_StartPuzzle",
+   "mangled": "?SQ_TimeDilation_StartPuzzle@@YAEPADI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161C30",
+   "name": "SA_Control_CreateFFShakeSimple",
+   "mangled": "?SA_Control_CreateFFShakeSimple@@YAXMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161C80",
+   "name": "SQ_Control_CreateFFShakeComplex",
+   "mangled": "?SQ_Control_CreateFFShakeComplex@@YAIMMIEE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161CE0",
+   "name": "SA_Control_DeleteFFShake",
+   "mangled": "?SA_Control_DeleteFFShake@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161CF0",
+   "name": "SA_Control_SetFFShakePausedStatus",
+   "mangled": "?SA_Control_SetFFShakePausedStatus@@YAXHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161D30",
+   "name": "SA_Control_ChangeFFShakeTimeInterval",
+   "mangled": "?SA_Control_ChangeFFShakeTimeInterval@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161D60",
+   "name": "SA_Control_ChangeFFShakeMagnitude",
+   "mangled": "?SA_Control_ChangeFFShakeMagnitude@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001222C0",
+   "name": "SA_Effect_CreateScreenShakeSimple",
+   "mangled": "?SA_Effect_CreateScreenShakeSimple@@YAXMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122A80",
+   "name": "SQ_Effect_CreateScreenShakeComplex",
+   "mangled": "?SQ_Effect_CreateScreenShakeComplex@@YAIMMIEEE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122AE0",
+   "name": "SA_Effect_DeleteScreenShake",
+   "mangled": "?SA_Effect_DeleteScreenShake@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122AF0",
+   "name": "SA_Effect_SetScreenShakePausedStatus",
+   "mangled": "?SA_Effect_SetScreenShakePausedStatus@@YAXHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122B30",
+   "name": "SA_Effect_ChangeScreenShakeTimeInterval",
+   "mangled": "?SA_Effect_ChangeScreenShakeTimeInterval@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122B60",
+   "name": "SA_Effect_ChangeScreenShakeMagnitude",
+   "mangled": "?SA_Effect_ChangeScreenShakeMagnitude@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F2A0",
+   "name": "SQ_AI_GetAIFlags",
+   "mangled": "?SQ_AI_GetAIFlags@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124680",
+   "name": "SQ_Combat_GetRemainingFlinchTime",
+   "mangled": "?SQ_Combat_GetRemainingFlinchTime@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163480",
+   "name": "SQ_Squad_IsPlayerVisibleToDrone",
+   "mangled": "?SQ_Squad_IsPlayerVisibleToDrone@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001234D0",
+   "name": "SQ_Combat_GetBestMeleeTargetForPlayer",
+   "mangled": "?SQ_Combat_GetBestMeleeTargetForPlayer@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127CE0",
+   "name": "SA_Phys_SetThrust",
+   "mangled": "?SA_Phys_SetThrust@@YAXIUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E820",
+   "name": "SA_Goal_SetOrientToDirGoal",
+   "mangled": "?SA_Goal_SetOrientToDirGoal@@YAXIPAUmatrix@@PAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164460",
+   "name": "SA_Joint_CreateHeadTracker",
+   "mangled": "?SA_Joint_CreateHeadTracker@@YAXIMMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121D90",
+   "name": "SA_Effect_EnableCinematicModeInstant",
+   "mangled": "?SA_Effect_EnableCinematicModeInstant@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121DA0",
+   "name": "SA_Effect_EnableCinematicModeFade",
+   "mangled": "?SA_Effect_EnableCinematicModeFade@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121DB0",
+   "name": "SA_Effect_DisableCinematicModeInstant",
+   "mangled": "?SA_Effect_DisableCinematicModeInstant@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121DC0",
+   "name": "SA_Effect_DisableCinematicModeFade",
+   "mangled": "?SA_Effect_DisableCinematicModeFade@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161E80",
+   "name": "SA_Conversation_PlayCinematicConversationDBID",
+   "mangled": "?SA_Conversation_PlayCinematicConversationDBID@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D640",
+   "name": "SA_Player_AddMoney",
+   "mangled": "?SA_Player_AddMoney@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D660",
+   "name": "SA_Player_AddPowerupInvulnerable",
+   "mangled": "?SA_Player_AddPowerupInvulnerable@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D680",
+   "name": "SA_Player_AddPowerupInfiniteEnergyTime",
+   "mangled": "?SA_Player_AddPowerupInfiniteEnergyTime@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Player_GiveSecret",
+   "mangled": "?SA_Player_GiveSecret@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00164630",
+   "name": "SA_Joint_EnableHeadTracker",
+   "mangled": "?SA_Joint_EnableHeadTracker@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164670",
+   "name": "SA_Joint_DisableHeadTracker",
+   "mangled": "?SA_Joint_DisableHeadTracker@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F300",
+   "name": "SA_Goal_SetJointTrackTargetGoal",
+   "mangled": "?SA_Goal_SetJointTrackTargetGoal@@YAXIPAVai_joint_tracker_info@@PAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162390",
+   "name": "SA_Morph_MakeObjectMorphable",
+   "mangled": "?SA_Morph_MakeObjectMorphable@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001621F0",
+   "name": "SA_Morph_AddMorphFormsToObject",
+   "mangled": "?SA_Morph_AddMorphFormsToObject@@YAXIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162410",
+   "name": "SA_Morph_MorphObject",
+   "mangled": "?SA_Morph_MorphObject@@YAXIIMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123540",
+   "name": "SA_Combat_PlayerDismount",
+   "mangled": "?SA_Combat_PlayerDismount@@YAXE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FBD0",
+   "name": "SQ_AI_CanDroneDespawn",
+   "mangled": "?SQ_AI_CanDroneDespawn@@YAEIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FD50",
+   "name": "SQ_AI_IsPosInContainmentZone",
+   "mangled": "?SQ_AI_IsPosInContainmentZone@@YAEIHPAUvector@@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FCA0",
+   "name": "SQ_AI_GetDroneContainmentZoneCenter",
+   "mangled": "?SQ_AI_GetDroneContainmentZoneCenter@@YAEIHPAUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161DE0",
+   "name": "SA_Debug_DrawLine",
+   "mangled": "?SA_Debug_DrawLine@@YAXUvector@@0MMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164C30",
+   "name": "SA_ActionCinematics_PlayActionCinematicDBID",
+   "mangled": "?SA_ActionCinematics_PlayActionCinematicDBID@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127190",
+   "name": "SQ_Phys_CastRay",
+   "mangled": "?SQ_Phys_CastRay@@YA?AW4fvi_hit_type@@PAUvector@@0IMPAHII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001271D0",
+   "name": "SQ_Phys_CastRayHitPosition",
+   "mangled": "?SQ_Phys_CastRayHitPosition@@YA?AUvector@@XZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127200",
+   "name": "SQ_Phys_CastRayEndPosition",
+   "mangled": "?SQ_Phys_CastRayEndPosition@@YA?AUvector@@XZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127240",
+   "name": "SQ_Phys_CastRayHitObject",
+   "mangled": "?SQ_Phys_CastRayHitObject@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E1B0",
+   "name": "SA_Goal_SetGetToObjectOrientToObjectGoal",
+   "mangled": "?SA_Goal_SetGetToObjectOrientToObjectGoal@@YAXIIIIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D50",
+   "name": "SQ_Math_BlendColor",
+   "mangled": "?SQ_Math_BlendColor@@YA?AUcolor_vector@@ABU1@0M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162DC0",
+   "name": "SQ_Math_BlendFloat",
+   "mangled": "?SQ_Math_BlendFloat@@YAMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160530",
+   "name": "SA_Command_PlayAnimation",
+   "mangled": "?SA_Command_PlayAnimation@@YAXIGII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160590",
+   "name": "SA_Command_PlaySoundSample",
+   "mangled": "?SA_Command_PlaySoundSample@@YAXIIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160600",
+   "name": "SA_Command_FollowObject",
+   "mangled": "?SA_Command_FollowObject@@YAXIIMMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160700",
+   "name": "SA_Command_FollowStaticPath",
+   "mangled": "?SA_Command_FollowStaticPath@@YAXIHMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160770",
+   "name": "SA_Command_GetToObjOrientToObj",
+   "mangled": "?SA_Command_GetToObjOrientToObj@@YAXIIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160870",
+   "name": "SA_Command_SnipeTargetFromPoint",
+   "mangled": "?SA_Command_SnipeTargetFromPoint@@YAXIIABUvector@@GII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001609C0",
+   "name": "SA_Command_UseGunNode",
+   "mangled": "?SA_Command_UseGunNode@@YAXIIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160A30",
+   "name": "SA_Command_DoNothing",
+   "mangled": "?SA_Command_DoNothing@@YAXIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161080",
+   "name": "SA_Command_CancelCommand",
+   "mangled": "?SA_Command_CancelCommand@@YAXIW4ai_command_type@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001646B0",
+   "name": "SQ_Joint_AddJC",
+   "mangled": "?SQ_Joint_AddJC@@YAHIW4jctrl_type@@PAUmatrix@@PAUvector@@MW4joint_space_type@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164720",
+   "name": "SA_Joint_RemoveJC",
+   "mangled": "?SA_Joint_RemoveJC@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164750",
+   "name": "SA_Joint_SetPosJC",
+   "mangled": "?SA_Joint_SetPosJC@@YAXHPAUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164780",
+   "name": "SA_Joint_SetOrientJC",
+   "mangled": "?SA_Joint_SetOrientJC@@YAXHPAUmatrix@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001647B0",
+   "name": "SA_Joint_SetInfluenceJC",
+   "mangled": "?SA_Joint_SetInfluenceJC@@YAXHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001647E0",
+   "name": "SA_Joint_SetEnabledFlagJC",
+   "mangled": "?SA_Joint_SetEnabledFlagJC@@YAXHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127390",
+   "name": "SQ_Phys_CreateMissileTowardsObject",
+   "mangled": "?SQ_Phys_CreateMissileTowardsObject@@YAIIIIUvector@@MHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127480",
+   "name": "SQ_Phys_CreateMissileInDirection",
+   "mangled": "?SQ_Phys_CreateMissileInDirection@@YAIIUvector@@0HME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163D60",
+   "name": "SQ_Anim_GetAnimationLengthInSeconds",
+   "mangled": "?SQ_Anim_GetAnimationLengthInSeconds@@YAMIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D4E0",
+   "name": "SA_Msg_SendEventToAll",
+   "mangled": "?SA_Msg_SendEventToAll@@YAXIPAUtOSIRISEventInfo@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123550",
+   "name": "SQ_Combat_IsGunNodeAvailable",
+   "mangled": "?SQ_Combat_IsGunNodeAvailable@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D6B0",
+   "name": "SA_Player_BreakSkill",
+   "mangled": "?SA_Player_BreakSkill@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122B90",
+   "name": "SA_Effect_PlayPlastFX",
+   "mangled": "?SA_Effect_PlayPlastFX@@YAXIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122BC0",
+   "name": "SA_Effect_StopPlastFX",
+   "mangled": "?SA_Effect_StopPlastFX@@YAXIPAD@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F470",
+   "name": "SA_Goal_EnableJointTrackerConstraintTurning",
+   "mangled": "?SA_Goal_EnableJointTrackerConstraintTurning@@YAXIPAIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F500",
+   "name": "SA_Goal_EnableJointTrackerAimPoint",
+   "mangled": "?SA_Goal_EnableJointTrackerAimPoint@@YAXIPAIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F590",
+   "name": "SA_Goal_SetJointTrackerAimPointInfo",
+   "mangled": "?SA_Goal_SetJointTrackerAimPointInfo@@YAXIPAIHGH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F630",
+   "name": "SA_Goal_SetJointTrackerAimPointTrackingInfo",
+   "mangled": "?SA_Goal_SetJointTrackerAimPointTrackingInfo@@YAXIPAIMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F770",
+   "name": "SQ_Goal_IsJointTrackerTargetInSights",
+   "mangled": "?SQ_Goal_IsJointTrackerTargetInSights@@YAEIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126D10",
+   "name": "SA_Obj_SetTargetManagerSlot",
+   "mangled": "?SA_Obj_SetTargetManagerSlot@@YAXIW4tm_target_slot_type@@IM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126D60",
+   "name": "SQ_Obj_GetTargetManagerSlot",
+   "mangled": "?SQ_Obj_GetTargetManagerSlot@@YAIIW4tm_target_slot_type@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126DA0",
+   "name": "SA_Obj_LockPrimaryTargetManagerSlot",
+   "mangled": "?SA_Obj_LockPrimaryTargetManagerSlot@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001633A0",
+   "name": "SQ_Squad_GetListOfSquadObjects",
+   "mangled": "?SQ_Squad_GetListOfSquadObjects@@YAIPAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001246E0",
+   "name": "SQ_Combat_ShouldDroneBlock",
+   "mangled": "?SQ_Combat_ShouldDroneBlock@@YA?AW4drone_block_type@@IGI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D510",
+   "name": "SQ_Msg_ConvertMatcenHandleToFloat",
+   "mangled": "?SQ_Msg_ConvertMatcenHandleToFloat@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D500",
+   "name": "SQ_Msg_ConvertFloatToMatcenHandle",
+   "mangled": "?SQ_Msg_ConvertFloatToMatcenHandle@@YAIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00075530",
+   "name": "vm_Cos",
+   "mangled": "?vm_Cos@@YAMG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00075480",
+   "name": "vm_Sin",
+   "mangled": "?vm_Sin@@YAMG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D500",
+   "name": "SQ_Msg_ConvertFloatToObj",
+   "mangled": "?SQ_Msg_ConvertFloatToObj@@YAIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001234B0",
+   "name": "SA_Combat_CancelTeamGrabAndStab",
+   "mangled": "?SA_Combat_CancelTeamGrabAndStab@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123F30",
+   "name": "SA_Combat_StartTeamGrabAndStab",
+   "mangled": "?SA_Combat_StartTeamGrabAndStab@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124010",
+   "name": "SA_Combat_StartNevinSwordDrone3Attach",
+   "mangled": "?SA_Combat_StartNevinSwordDrone3Attach@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001234B0",
+   "name": "SA_Combat_CancelNevinSwordDrone3Attach",
+   "mangled": "?SA_Combat_CancelNevinSwordDrone3Attach@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001633E0",
+   "name": "SQ_Squad_GetMatcenHandle",
+   "mangled": "?SQ_Squad_GetMatcenHandle@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001634B0",
+   "name": "SQ_Squad_CanBuddyGetToObjectOffset",
+   "mangled": "?SQ_Squad_CanBuddyGetToObjectOffset@@YAEIIPAUvector@@0ME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162A20",
+   "name": "SQ_Matcen_GetSpawnCountLimit",
+   "mangled": "?SQ_Matcen_GetSpawnCountLimit@@YAHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001633F0",
+   "name": "SQ_Squad_RegisterStome",
+   "mangled": "?SQ_Squad_RegisterStome@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163400",
+   "name": "SQ_Squad_RegisterArana",
+   "mangled": "?SQ_Squad_RegisterArana@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163520",
+   "name": "SQ_Squad_GetStomeHandle",
+   "mangled": "?SQ_Squad_GetStomeHandle@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163530",
+   "name": "SQ_Squad_GetAranaHandle",
+   "mangled": "?SQ_Squad_GetAranaHandle@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160F40",
+   "name": "SA_Command_AttackTarget",
+   "mangled": "?SA_Command_AttackTarget@@YAXIIW4ai_command_attack_id@@II@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161830",
+   "name": "SQ_Sound_IsSoundPlaying",
+   "mangled": "?SQ_Sound_IsSoundPlaying@@YAEH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162540",
+   "name": "SA_Morph_MorphTerrainObject",
+   "mangled": "?SA_Morph_MorphTerrainObject@@YAXIIMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123BF0",
+   "name": "SA_Combat_InflictDamageAtPositionFromDatabase",
+   "mangled": "?SA_Combat_InflictDamageAtPositionFromDatabase@@YAXUvector@@IMMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121EE0",
+   "name": "SA_Effect_KillParticleSystem",
+   "mangled": "?SA_Effect_KillParticleSystem@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162DE0",
+   "name": "SQ_Math_CastIntToFloat",
+   "mangled": "?SQ_Math_CastIntToFloat@@YAMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162D40",
+   "name": "SQ_Math_CastFloatToInt",
+   "mangled": "?SQ_Math_CastFloatToInt@@YAHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163420",
+   "name": "SQ_Squad_GetBuddyHandle",
+   "mangled": "?SQ_Squad_GetBuddyHandle@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001227E0",
+   "name": "SQ_Effect_SpawnParticleSystem",
+   "mangled": "?SQ_Effect_SpawnParticleSystem@@YAIIABUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122BF0",
+   "name": "SQ_Effect_GetSplashCollisionPoint",
+   "mangled": "?SQ_Effect_GetSplashCollisionPoint@@YA?AUvector@@II@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122CE0",
+   "name": "SQ_Effect_GetSplashCollisionSurfaceType",
+   "mangled": "?SQ_Effect_GetSplashCollisionSurfaceType@@YAIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001228D0",
+   "name": "SQ_Effect_SpawnParticleSystemDirection",
+   "mangled": "?SQ_Effect_SpawnParticleSystemDirection@@YAIIABUvector@@0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001233E0",
+   "name": "SA_Effect_PauseParticleSystem",
+   "mangled": "?SA_Effect_PauseParticleSystem@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x000DAE80",
+   "name": "SA_Effect_ChangeParticleSystemPositionDirection",
+   "mangled": "?SA_Effect_ChangeParticleSystemPositionDirection@@YAXIABUvector@@0EE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123320",
+   "name": "SA_Effect_MakeParticleSystemLiveForever",
+   "mangled": "?SA_Effect_MakeParticleSystemLiveForever@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123350",
+   "name": "SA_Effect_SetParticleSystemLifetime",
+   "mangled": "?SA_Effect_SetParticleSystemLifetime@@YAXIIMEE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160680",
+   "name": "SA_Command_UseCoverPoint",
+   "mangled": "?SA_Command_UseCoverPoint@@YAXIIMMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160FB0",
+   "name": "SA_Command_ChangeCombatMode",
+   "mangled": "?SA_Command_ChangeCombatMode@@YAXIW4ai_command_combat_mode@@II@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160AF0",
+   "name": "SA_Command_KessTeleport",
+   "mangled": "?SA_Command_KessTeleport@@YAXIHIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160B60",
+   "name": "SA_Command_KessThrowKnives",
+   "mangled": "?SA_Command_KessThrowKnives@@YAXIHHIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160BE0",
+   "name": "SA_Command_KessMeleeCombat",
+   "mangled": "?SA_Command_KessMeleeCombat@@YAXIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163DE0",
+   "name": "SQ_Anim_SetPlayingAnimFlags",
+   "mangled": "?SQ_Anim_SetPlayingAnimFlags@@YAEIGI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163E30",
+   "name": "SA_Anim_SetPlayingAnimFlags",
+   "mangled": "?SA_Anim_SetPlayingAnimFlags@@YAXIGI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163E80",
+   "name": "SQ_Anim_ClearPlayingAnimFlags",
+   "mangled": "?SQ_Anim_ClearPlayingAnimFlags@@YAEIGI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163ED0",
+   "name": "SA_Anim_ClearPlayingAnimFlags",
+   "mangled": "?SA_Anim_ClearPlayingAnimFlags@@YAXIGI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163FE0",
+   "name": "SQ_GetPlayingAnimationNextAnim",
+   "mangled": "?SQ_GetPlayingAnimationNextAnim@@YAGIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124050",
+   "name": "SA_Combat_SetHitPoints",
+   "mangled": "?SA_Combat_SetHitPoints@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001293A0",
+   "name": "SA_Camera_ChangeCameraLayer",
+   "mangled": "?SA_Camera_ChangeCameraLayer@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127570",
+   "name": "SA_Phys_ForceMoveObjectToMarker",
+   "mangled": "?SA_Phys_ForceMoveObjectToMarker@@YAXIIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D6C0",
+   "name": "SQ_Player_GetSwordType",
+   "mangled": "?SQ_Player_GetSwordType@@YAHXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122860",
+   "name": "SQ_Effect_SpawnParticleSystemAttached",
+   "mangled": "?SQ_Effect_SpawnParticleSystemAttached@@YAIIIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126E80",
+   "name": "SQ_Obj_IsFlagSet",
+   "mangled": "?SQ_Obj_IsFlagSet@@YA_NII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161010",
+   "name": "SA_Command_BuddySetMaxAutoTargetDist",
+   "mangled": "?SA_Command_BuddySetMaxAutoTargetDist@@YAXIMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123D60",
+   "name": "SA_Combat_EndFlinch",
+   "mangled": "?SA_Combat_EndFlinch@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164A80",
+   "name": "SA_Timer_SetAntiCinematicLevelTimer",
+   "mangled": "?SA_Timer_SetAntiCinematicLevelTimer@@YAXPAIMHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164BC0",
+   "name": "SA_Timer_SetAntiCinematicObjectTimer",
+   "mangled": "?SA_Timer_SetAntiCinematicObjectTimer@@YAXIPAIMHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123610",
+   "name": "SA_Combat_CreateShockwave",
+   "mangled": "?SA_Combat_CreateShockwave@@YAXUvector@@IIIHMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D540",
+   "name": "SQ_Player_Upgrade_IsUpgradeUnlocked",
+   "mangled": "?SQ_Player_Upgrade_IsUpgradeUnlocked@@YAEW4upgrade_id@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D5A0",
+   "name": "SA_Player_Upgrade_ActivateUpgradeMenu",
+   "mangled": "?SA_Player_Upgrade_ActivateUpgradeMenu@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00121DD0",
+   "name": "SQ_Effect_IsCinematicModeActive",
+   "mangled": "?SQ_Effect_IsCinematicModeActive@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001287B0",
+   "name": "SA_Action_AttachObjectsHeadWhileRagdolling",
+   "mangled": "?SA_Action_AttachObjectsHeadWhileRagdolling@@YAXIHIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127D90",
+   "name": "SA_Phys_StartRagdollForObject",
+   "mangled": "?SA_Phys_StartRagdollForObject@@YAXIIMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127DD0",
+   "name": "SA_Phys_EndRagdollForObject",
+   "mangled": "?SA_Phys_EndRagdollForObject@@YAXIEM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127FD0",
+   "name": "SQ_Phys_IsObjectRagdolling",
+   "mangled": "?SQ_Phys_IsObjectRagdolling@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001235A0",
+   "name": "SQ_Combat_CreateShockwave",
+   "mangled": "?SQ_Combat_CreateShockwave@@YAIUvector@@IIIHMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001247E0",
+   "name": "SA_Combat_AdjustShockwaveFloatParam",
+   "mangled": "?SA_Combat_AdjustShockwaveFloatParam@@YAXIMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124C50",
+   "name": "SA_Combat_AdjustShockwaveColorParam",
+   "mangled": "?SA_Combat_AdjustShockwaveColorParam@@YAXIABUcolor_vector@@II@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124DE0",
+   "name": "SA_Combat_AdjustShockwaveIntParam",
+   "mangled": "?SA_Combat_AdjustShockwaveIntParam@@YAXIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164030",
+   "name": "SQ_Anim_GetAnimSpeed",
+   "mangled": "?SQ_Anim_GetAnimSpeed@@YAMIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128000",
+   "name": "SQ_Phys_GetThrustMagnitudeFromTerminalSpeed",
+   "mangled": "?SQ_Phys_GetThrustMagnitudeFromTerminalSpeed@@YAMIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129030",
+   "name": "SQ_Action_GetActionNodePosInAnimFrame",
+   "mangled": "?SQ_Action_GetActionNodePosInAnimFrame@@YAXIHGMPAUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B40",
+   "name": "SA_TimeDilation_SetGridDimensions",
+   "mangled": "?SA_TimeDilation_SetGridDimensions@@YAXHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129390",
+   "name": "SA_Camera_StopSpecialEventCameraSequence",
+   "mangled": "?SA_Camera_StopSpecialEventCameraSequence@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D6D0",
+   "name": "SA_Player_ChangeObjectInChain",
+   "mangled": "?SA_Player_ChangeObjectInChain@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161760",
+   "name": "SA_Sound_Play3DSoundPosDir",
+   "mangled": "?SA_Sound_Play3DSoundPosDir@@YAXIABUvector@@0MI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128070",
+   "name": "SQ_Phys_GetObjectStoodOnByIt",
+   "mangled": "?SQ_Phys_GetObjectStoodOnByIt@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126F00",
+   "name": "SQ_Obj_GetSegmentOfObjectReferencedPosition",
+   "mangled": "?SQ_Obj_GetSegmentOfObjectReferencedPosition@@YAIAAUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001617F0",
+   "name": "SQ_Sound_PlayMusicAndGetHandle",
+   "mangled": "?SQ_Sound_PlayMusicAndGetHandle@@YAIIMIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161810",
+   "name": "SQ_Sound_CrossFadeMusicTracksAndGetHandle",
+   "mangled": "?SQ_Sound_CrossFadeMusicTracksAndGetHandle@@YAIIMIMMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161840",
+   "name": "SA_Sound_FadeOutSound",
+   "mangled": "?SA_Sound_FadeOutSound@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127E00",
+   "name": "SA_Phys_EnableGravityForObject",
+   "mangled": "?SA_Phys_EnableGravityForObject@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161750",
+   "name": "SQ_Sound_Play2DSound",
+   "mangled": "?SQ_Sound_Play2DSound@@YAIIMMIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161870",
+   "name": "SA_Sound_ChangeSoundPitch",
+   "mangled": "?SA_Sound_ChangeSoundPitch@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162DF0",
+   "name": "SQ_Math_CalcScaledValue",
+   "mangled": "?SQ_Math_CalcScaledValue@@YAMMMME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163010",
+   "name": "SQ_Math_AddVectors",
+   "mangled": "?SQ_Math_AddVectors@@YA?AUvector@@U1@0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001280D0",
+   "name": "SQ_Phys_ApplyAccelerationToObject",
+   "mangled": "?SQ_Phys_ApplyAccelerationToObject@@YAIIABUvector@@0MMMMMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001283A0",
+   "name": "SA_Phys_RemoveKinetic",
+   "mangled": "?SA_Phys_RemoveKinetic@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001283D0",
+   "name": "SQ_Phys_GetObjectsPhysicsType",
+   "mangled": "?SQ_Phys_GetObjectsPhysicsType@@YA?AW4physics_type@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127270",
+   "name": "SQ_Phys_GetGravityVector",
+   "mangled": "?SQ_Phys_GetGravityVector@@YA?AUvector@@XZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001272C0",
+   "name": "SQ_Phys_GetGravityMagnitude",
+   "mangled": "?SQ_Phys_GetGravityMagnitude@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001281E0",
+   "name": "SA_Phys_ChangeKineticsAcceleration",
+   "mangled": "?SA_Phys_ChangeKineticsAcceleration@@YAXIABUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128250",
+   "name": "SQ_Phys_ApplyVelocityToObject",
+   "mangled": "?SQ_Phys_ApplyVelocityToObject@@YAIIABUvector@@MMMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128310",
+   "name": "SA_Phys_ChangeKineticsVelocity",
+   "mangled": "?SA_Phys_ChangeKineticsVelocity@@YAXIABUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164830",
+   "name": "SQ_Joint_CreateJointTracker",
+   "mangled": "?SQ_Joint_CreateJointTracker@@YAHIW4jctrl_type@@M@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163430",
+   "name": "SQ_Squad_GetNumInSquadOfTypeWithAttack",
+   "mangled": "?SQ_Squad_GetNumInSquadOfTypeWithAttack@@YAHHIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001648C0",
+   "name": "SA_Joint_RemoveJointTracker",
+   "mangled": "?SA_Joint_RemoveJointTracker@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001648D0",
+   "name": "SA_Joint_SetConstraints",
+   "mangled": "?SA_Joint_SetConstraints@@YAXHMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164910",
+   "name": "SA_Joint_SetTrackingInfo",
+   "mangled": "?SA_Joint_SetTrackingInfo@@YAXHMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164950",
+   "name": "SA_Joint_SetTargetInfo",
+   "mangled": "?SA_Joint_SetTargetInfo@@YAXHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122D50",
+   "name": "SQ_Effect_CreateEvilPlastConsumeParticleEffect",
+   "mangled": "?SQ_Effect_CreateEvilPlastConsumeParticleEffect@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122D90",
+   "name": "SA_Effect_CreateEvilPlastConsumeParticleEffect",
+   "mangled": "?SA_Effect_CreateEvilPlastConsumeParticleEffect@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122A00",
+   "name": "SQ_Effect_CreateMotionTrail",
+   "mangled": "?SQ_Effect_CreateMotionTrail@@YAIIHHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128400",
+   "name": "SA_Phys_SetObjectPhysicsFlags",
+   "mangled": "?SA_Phys_SetObjectPhysicsFlags@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128460",
+   "name": "SA_Phys_ClearObjectPhysicsFlags",
+   "mangled": "?SA_Phys_ClearObjectPhysicsFlags@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164170",
+   "name": "SQ_Anim_GetNumFrames",
+   "mangled": "?SQ_Anim_GetNumFrames@@YAMIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164090",
+   "name": "SQ_Anim_GetCurrentFrame",
+   "mangled": "?SQ_Anim_GetCurrentFrame@@YAMIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164100",
+   "name": "SA_Anim_SetCurrentFrame",
+   "mangled": "?SA_Anim_SetCurrentFrame@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162C80",
+   "name": "SQ_Math_DivideFloats",
+   "mangled": "?SQ_Math_DivideFloats@@YAMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E0A0",
+   "name": "SA_Goal_SetGetToObjectWithSpeedGoal",
+   "mangled": "?SA_Goal_SetGetToObjectWithSpeedGoal@@YAXIIMPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122F10",
+   "name": "SA_Effect_EnableOpticalCamoflauge",
+   "mangled": "?SA_Effect_EnableOpticalCamoflauge@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122F70",
+   "name": "SA_Effect_DisableOpticalCamoflauge",
+   "mangled": "?SA_Effect_DisableOpticalCamoflauge@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122FC0",
+   "name": "SA_Effect_SetOpticalCamoflaugeAlpha",
+   "mangled": "?SA_Effect_SetOpticalCamoflaugeAlpha@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123040",
+   "name": "SQ_Effect_GetObjectOpticalCamoflauge",
+   "mangled": "?SQ_Effect_GetObjectOpticalCamoflauge@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128AA0",
+   "name": "SQ_Action_GetJointControllerIndexFromType",
+   "mangled": "?SQ_Action_GetJointControllerIndexFromType@@YAHII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D430",
+   "name": "SA_Msg_SendCustomScriptMessageToLevel",
+   "mangled": "?SA_Msg_SendCustomScriptMessageToLevel@@YAXIIMMMMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122A20",
+   "name": "SQ_Effect_CreateMotionTrailWithRefraction",
+   "mangled": "?SQ_Effect_CreateMotionTrailWithRefraction@@YAIIHHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122A20",
+   "name": "SA_Effect_CreateMotionTrailWithRefraction",
+   "mangled": "?SA_Effect_CreateMotionTrailWithRefraction@@YAXIHHE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D550",
+   "name": "SQ_Player_Upgrade_IsPlayerMoveUnlocked",
+   "mangled": "?SQ_Player_Upgrade_IsPlayerMoveUnlocked@@YAEW4player_move_id@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163F20",
+   "name": "SQ_Anim_GetPlayingAnimFramesPerSecond",
+   "mangled": "?SQ_Anim_GetPlayingAnimFramesPerSecond@@YAMIG@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163F80",
+   "name": "SA_Anim_SetPlayingAnimFramesPerSecond",
+   "mangled": "?SA_Anim_SetPlayingAnimFramesPerSecond@@YAXIGM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001222E0",
+   "name": "SA_Effect_VolLightToggle",
+   "mangled": "?SA_Effect_VolLightToggle@@YAXPBDE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123090",
+   "name": "SA_Effect_VolLightSetToObject",
+   "mangled": "?SA_Effect_VolLightSetToObject@@YAXPBDI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122300",
+   "name": "SA_Effect_VolLightSetColor",
+   "mangled": "?SA_Effect_VolLightSetColor@@YAXPBDABUcolor_vector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001607E0",
+   "name": "SA_Command_GetToPos",
+   "mangled": "?SA_Command_GetToPos@@YAXIUvector@@MII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122E70",
+   "name": "SA_Effect_SpawnParticleSystemAndPlay3DSound",
+   "mangled": "?SA_Effect_SpawnParticleSystemAndPlay3DSound@@YAXIABUvector@@IIMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "SA_Debug_ScriptBreakpointScreen",
+   "mangled": "?SA_Debug_ScriptBreakpointScreen@@YAXPAD@Z",
+   "source": "script API table",
+   "stubbed": true
+  },
+  {
+   "address": "0x00127230",
+   "name": "SQ_Phys_CastRayHitSegment",
+   "mangled": "?SQ_Phys_CastRayHitSegment@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162A50",
+   "name": "SA_Matcen_AttachToObject",
+   "mangled": "?SA_Matcen_AttachToObject@@YAXIIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125710",
+   "name": "SA_Obj_SetObjectOnPlatformPathOverTime",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathOverTime@@YAXIHMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127C00",
+   "name": "SQ_Phys_GetSpeed",
+   "mangled": "?SQ_Phys_GetSpeed@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D510",
+   "name": "SQ_Msg_ConvertDBIDToFloat",
+   "mangled": "?SQ_Msg_ConvertDBIDToFloat@@YAMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D500",
+   "name": "SQ_Msg_ConvertFloatToDBID",
+   "mangled": "?SQ_Msg_ConvertFloatToDBID@@YAHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162800",
+   "name": "SA_Matcen_RecycleAllObjects",
+   "mangled": "?SA_Matcen_RecycleAllObjects@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001230C0",
+   "name": "SA_Effect_SetCharacterAmbientLightScalar",
+   "mangled": "?SA_Effect_SetCharacterAmbientLightScalar@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164390",
+   "name": "SA_ScreenText_SetScreenPos",
+   "mangled": "?SA_ScreenText_SetScreenPos@@YAXIMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001643B0",
+   "name": "SA_ScreenText_ClearString",
+   "mangled": "?SA_ScreenText_ClearString@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001643C0",
+   "name": "SA_ScreenText_AppendText",
+   "mangled": "?SA_ScreenText_AppendText@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001643E0",
+   "name": "SA_ScreenText_AppendInteger",
+   "mangled": "?SA_ScreenText_AppendInteger@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164400",
+   "name": "SA_ScreenText_AppendFloat",
+   "mangled": "?SA_ScreenText_AppendFloat@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164420",
+   "name": "SA_ScreenText_InitTimers",
+   "mangled": "?SA_ScreenText_InitTimers@@YAXIMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164440",
+   "name": "SA_ScreenText_BeginFadeOut",
+   "mangled": "?SA_ScreenText_BeginFadeOut@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164450",
+   "name": "SA_ScreenText_KillInstance",
+   "mangled": "?SA_ScreenText_KillInstance@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00164370",
+   "name": "SA_ScreenText_CreateInstance",
+   "mangled": "?SA_ScreenText_CreateInstance@@YAXPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125830",
+   "name": "SA_Obj_SetObjectOnPlatformPathOverTimeWithReturnAI",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathOverTimeWithReturnAI@@YAXIHMHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125950",
+   "name": "SA_Obj_SetObjectOnPlatformPathToPos",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathToPos@@YAXIABUvector@@MHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125A60",
+   "name": "SA_Obj_SetObjectOnPlatformPathToAttachLocation",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathToAttachLocation@@YAXIIHMHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DB10",
+   "name": "SQ_AI_GetStaticPathLength",
+   "mangled": "?SQ_AI_GetStaticPathLength@@YAMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126470",
+   "name": "SA_Obj_StopPlatformPath",
+   "mangled": "?SA_Obj_StopPlatformPath@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E400",
+   "name": "SA_Goal_SetGetToObjectOffsetTwoRadiiGoal",
+   "mangled": "?SA_Goal_SetGetToObjectOffsetTwoRadiiGoal@@YAXIIUvector@@MMIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001230F0",
+   "name": "SQ_Effect_EnablePlastFlare",
+   "mangled": "?SQ_Effect_EnablePlastFlare@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123130",
+   "name": "SA_Effect_EnablePlastFlare",
+   "mangled": "?SA_Effect_EnablePlastFlare@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123170",
+   "name": "SA_Effect_DisablePlastFlare",
+   "mangled": "?SA_Effect_DisablePlastFlare@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001641E0",
+   "name": "SQ_Anim_GetAnimatingCenter",
+   "mangled": "?SQ_Anim_GetAnimatingCenter@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125590",
+   "name": "SA_Obj_CreateObjectWithOrientation",
+   "mangled": "?SA_Obj_CreateObjectWithOrientation@@YAXIABUvector@@ABUmatrix@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001254D0",
+   "name": "SQ_Obj_CreateObjectWithOrientation",
+   "mangled": "?SQ_Obj_CreateObjectWithOrientation@@YAIIABUvector@@ABUmatrix@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162E50",
+   "name": "SQ_Math_GetVectorComponent",
+   "mangled": "?SQ_Math_GetVectorComponent@@YAMABUvector@@W4vec_component@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001284C0",
+   "name": "SA_Phys_InitializeExplodingObject",
+   "mangled": "?SA_Phys_InitializeExplodingObject@@YAXIMMABUvector@@MMMME0@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128540",
+   "name": "SA_Phys_ChangeExplodingObjAuxParameters",
+   "mangled": "?SA_Phys_ChangeExplodingObjAuxParameters@@YAXIMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001285A0",
+   "name": "SA_Phys_StartObjectExploding",
+   "mangled": "?SA_Phys_StartObjectExploding@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122330",
+   "name": "SA_Effect_CreateWaterRipple",
+   "mangled": "?SA_Effect_CreateWaterRipple@@YAXABUvector@@0MMME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125B90",
+   "name": "SA_Obj_SetObjectOnPlatformPathOverTimeWithTimedCurves",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathOverTimeWithTimedCurves@@YAXIHMHHHW4rotate_dir@@IMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125D40",
+   "name": "SA_Obj_SetObjectOnPlatformPathToPosWithTimedCurves",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathToPosWithTimedCurves@@YAXIABUvector@@MHHHW4rotate_dir@@IMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126090",
+   "name": "SA_Obj_SetObjectOnPlatformPathToAttachLocationWithTimedCurves",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathToAttachLocationWithTimedCurves@@YAXIIHMHHHW4rotate_dir@@IMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B50",
+   "name": "SQ_TimeDilationActive",
+   "mangled": "?SQ_TimeDilationActive@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126240",
+   "name": "SA_Obj_SetObjectOnPlatformRotatePath",
+   "mangled": "?SA_Obj_SetObjectOnPlatformRotatePath@@YAXIMHHW4rotate_dir@@IMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162F40",
+   "name": "SAQ_CreateTimedCurveWithUserVar",
+   "mangled": "?SAQ_CreateTimedCurveWithUserVar@@YAIIMMMPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001255E0",
+   "name": "SAQ_Obj_CreateObjectWithUserVar",
+   "mangled": "?SAQ_Obj_CreateObjectWithUserVar@@YAIIABUvector@@HPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122E10",
+   "name": "SA_Effect_CreateMoneyExplosion",
+   "mangled": "?SA_Effect_CreateMoneyExplosion@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163070",
+   "name": "SAQ_Math_CreateVectorFromComponents",
+   "mangled": "?SAQ_Math_CreateVectorFromComponents@@YA?AUvector@@MMMPAU1@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122320",
+   "name": "SA_Effect_SetCurrentLightingRig",
+   "mangled": "?SA_Effect_SetCurrentLightingRig@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163630",
+   "name": "SA_User_DecrementIntUserValue",
+   "mangled": "?SA_User_DecrementIntUserValue@@YAXPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FE20",
+   "name": "SQ_AI_GetTeleportNodeForWitchDoctor",
+   "mangled": "?SQ_AI_GetTeleportNodeForWitchDoctor@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161EA0",
+   "name": "SA_Hud_AttachAndShowBossMeterInstantly",
+   "mangled": "?SA_Hud_AttachAndShowBossMeterInstantly@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161EB0",
+   "name": "SA_Hud_DetachAndHideBossMeterInstantly",
+   "mangled": "?SA_Hud_DetachAndHideBossMeterInstantly@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163410",
+   "name": "SQ_Squad_RegisterBuddyTarget",
+   "mangled": "?SQ_Squad_RegisterBuddyTarget@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00163540",
+   "name": "SQ_Squad_GetBuddyTargetHandle",
+   "mangled": "?SQ_Squad_GetBuddyTargetHandle@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126F40",
+   "name": "SQ_Obj_GetTypeOfObject",
+   "mangled": "?SQ_Obj_GetTypeOfObject@@YA?AW4object_type@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160910",
+   "name": "SA_Command_SnipeTargetFromPointInVolleys",
+   "mangled": "?SA_Command_SnipeTargetFromPointInVolleys@@YAXIIABUvector@@GHMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001251B0",
+   "name": "VSS_GetCurvePageHandle",
+   "mangled": "?VSS_GetCurvePageHandle@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001263B0",
+   "name": "SA_Obj_PausePlatformPath",
+   "mangled": "?SA_Obj_PausePlatformPath@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126410",
+   "name": "SA_Obj_UnpausePlatformPath",
+   "mangled": "?SA_Obj_UnpausePlatformPath@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160A90",
+   "name": "SA_Command_AttackObject",
+   "mangled": "?SA_Command_AttackObject@@YAXIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123190",
+   "name": "SA_Effect_SetDOFOverrideObject",
+   "mangled": "?SA_Effect_SetDOFOverrideObject@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122350",
+   "name": "SA_Effect_SetDOFOverrideDistance",
+   "mangled": "?SA_Effect_SetDOFOverrideDistance@@YAXM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001223B0",
+   "name": "SA_Effect_CancelDOFOverride",
+   "mangled": "?SA_Effect_CancelDOFOverride@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D510",
+   "name": "SQ_Msg_ConvertParticleToFloat",
+   "mangled": "?SQ_Msg_ConvertParticleToFloat@@YAMH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D500",
+   "name": "SQ_Msg_ConvertFloatToParticle",
+   "mangled": "?SQ_Msg_ConvertFloatToParticle@@YAHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F800",
+   "name": "SA_Goal_EnableJointTrackerTargetLeading",
+   "mangled": "?SA_Goal_EnableJointTrackerTargetLeading@@YAXIPAIW4target_leading_accuracy@@H@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F8C0",
+   "name": "SA_Goal_DisableJointTrackerTargetLeading",
+   "mangled": "?SA_Goal_DisableJointTrackerTargetLeading@@YAXIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D7D0",
+   "name": "SA_Script_PortalOpen",
+   "mangled": "?SA_Script_PortalOpen@@YAXPBDI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D7F0",
+   "name": "SA_Script_PortalClose",
+   "mangled": "?SA_Script_PortalClose@@YAXPBDEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001293D0",
+   "name": "SA_Camera_ForceCameraTargetLockOnTargetObject",
+   "mangled": "?SA_Camera_ForceCameraTargetLockOnTargetObject@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001293E0",
+   "name": "SA_Camera_UnlockForceCameraTargetLock",
+   "mangled": "?SA_Camera_UnlockForceCameraTargetLock@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001293F0",
+   "name": "SA_Camera_LockCameraAzimuthUsingReferenceObject",
+   "mangled": "?SA_Camera_LockCameraAzimuthUsingReferenceObject@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129400",
+   "name": "SA_Camera_UnlockCameraAzimuth",
+   "mangled": "?SA_Camera_UnlockCameraAzimuth@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001223D0",
+   "name": "SA_Effect_SetDOFFocusRange",
+   "mangled": "?SA_Effect_SetDOFFocusRange@@YAXMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001223F0",
+   "name": "SA_Effect_ResetDOFFocusRange",
+   "mangled": "?SA_Effect_ResetDOFFocusRange@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001231E0",
+   "name": "SA_Effect_SetDOFOverrideObjectTimed",
+   "mangled": "?SA_Effect_SetDOFOverrideObjectTimed@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122380",
+   "name": "SA_Effect_SetDOFOverrideDistanceTimed",
+   "mangled": "?SA_Effect_SetDOFOverrideDistanceTimed@@YAXMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001223C0",
+   "name": "SA_Effect_DOFInstantFocus",
+   "mangled": "?SA_Effect_DOFInstantFocus@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123670",
+   "name": "SQ_Combat_GetCurrentTarget",
+   "mangled": "?SQ_Combat_GetCurrentTarget@@YAIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126F70",
+   "name": "SA_Obj_SetTargettingIconRadius",
+   "mangled": "?SA_Obj_SetTargettingIconRadius@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001246B0",
+   "name": "SQ_Combat_GetRemainingStunTime",
+   "mangled": "?SQ_Combat_GetRemainingStunTime@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122400",
+   "name": "SA_Effect_KillAllParticleSystems",
+   "mangled": "?SA_Effect_KillAllParticleSystems@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126E30",
+   "name": "SA_Obj_SetTargetManagerTrackingSpeedModifiers",
+   "mangled": "?SA_Obj_SetTargetManagerTrackingSpeedModifiers@@YAXIMMEE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123420",
+   "name": "SA_Effect_BeginEmitterFadeout",
+   "mangled": "?SA_Effect_BeginEmitterFadeout@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FF50",
+   "name": "SQ_AI_CanObjectPathfindToTargetObject",
+   "mangled": "?SQ_AI_CanObjectPathfindToTargetObject@@YAEII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DAB0",
+   "name": "SA_Script_PlayMovieInGame",
+   "mangled": "?SA_Script_PlayMovieInGame@@YAXPBDE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015E5F0",
+   "name": "SA_Goal_SetGetToPositionOrientToObjectGoal",
+   "mangled": "?SA_Goal_SetGetToPositionOrientToObjectGoal@@YAXIUvector@@IIMPAIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001601B0",
+   "name": "SA_AI_ForceAwarenesss",
+   "mangled": "?SA_AI_ForceAwarenesss@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129430",
+   "name": "SA_Camera_SetInVentNode",
+   "mangled": "?SA_Camera_SetInVentNode@@YAXE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124760",
+   "name": "SQ_Combat_ShouldBossBlock",
+   "mangled": "?SQ_Combat_ShouldBossBlock@@YA?AW4boss_block_type@@IGII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001251F0",
+   "name": "Obj_Value",
+   "mangled": "?Obj_Value@@YAEIW4obj_val_field@@W4obj_val_action@@PAX@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160230",
+   "name": "SQ_AI_CanObjPathfindFromPos",
+   "mangled": "?SQ_AI_CanObjPathfindFromPos@@YAEIPAUvector@@E@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122410",
+   "name": "SQ_Effect_PlasmaShockCreate",
+   "mangled": "?SQ_Effect_PlasmaShockCreate@@YAIABUvector@@IM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122450",
+   "name": "SA_Effect_PlasmaShockDestroy",
+   "mangled": "?SA_Effect_PlasmaShockDestroy@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122460",
+   "name": "SA_Effect_PlasmaShockSetRadius",
+   "mangled": "?SA_Effect_PlasmaShockSetRadius@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123290",
+   "name": "SA_Effect_PlasmaShockAddTarget",
+   "mangled": "?SA_Effect_PlasmaShockAddTarget@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122490",
+   "name": "SA_Effect_PlasmaShockSetState",
+   "mangled": "?SA_Effect_PlasmaShockSetState@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122480",
+   "name": "SA_Effect_PlasmaShockMove",
+   "mangled": "?SA_Effect_PlasmaShockMove@@YAXIABUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001224B0",
+   "name": "SA_Effect_BeamBegin",
+   "mangled": "?SA_Effect_BeamBegin@@YAXABUvector@@MABUcolor_vector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122560",
+   "name": "SA_Effect_BeamAddSegment",
+   "mangled": "?SA_Effect_BeamAddSegment@@YAXABUvector@@MABUcolor_vector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122590",
+   "name": "SA_Effect_BeamEnd",
+   "mangled": "?SA_Effect_BeamEnd@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001603B0",
+   "name": "SQ_AI_CanObjStandAtPos",
+   "mangled": "?SQ_AI_CanObjStandAtPos@@YAEIPAUvector@@E@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001610B0",
+   "name": "SA_Command_PaavoEchoJump",
+   "mangled": "?SA_Command_PaavoEchoJump@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161150",
+   "name": "SA_Command_PaavoEchoSummon",
+   "mangled": "?SA_Command_PaavoEchoSummon@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001611F0",
+   "name": "SA_Command_PaavoEchoSpectate",
+   "mangled": "?SA_Command_PaavoEchoSpectate@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161250",
+   "name": "SA_Command_PaavoEchoFight",
+   "mangled": "?SA_Command_PaavoEchoFight@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001225B0",
+   "name": "SA_Effect_DrawElectricBolt",
+   "mangled": "?SA_Effect_DrawElectricBolt@@YAXABUvector@@0MEM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001269E0",
+   "name": "SQ_Obj_GetNearestDroneToObj",
+   "mangled": "?SQ_Obj_GetNearestDroneToObj@@YAIIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162BF0",
+   "name": "SQ_Math_ConvertVectorFromMayaToGameFeet",
+   "mangled": "?SQ_Math_ConvertVectorFromMayaToGameFeet@@YA?AUvector@@U1@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001265E0",
+   "name": "SA_Obj_InstantlyMoveObjectToObject",
+   "mangled": "?SA_Obj_InstantlyMoveObjectToObject@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123920",
+   "name": "SA_Combat_InflictCustomDamageFromDatabase",
+   "mangled": "?SA_Combat_InflictCustomDamageFromDatabase@@YAXIIIIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125EE0",
+   "name": "SA_Obj_SetObjectOnPlatformPathToPosAndOrientWithTimedCurves",
+   "mangled": "?SA_Obj_SetObjectOnPlatformPathToPosAndOrientWithTimedCurves@@YAXIPBUvector@@PBUmatrix@@MHHHI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D350",
+   "name": "SA_Msg_SendCustomScriptMessageEffectScriptsOnly",
+   "mangled": "?SA_Msg_SendCustomScriptMessageEffectScriptsOnly@@YAXIIIMMMMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D3C0",
+   "name": "SA_Msg_SendCustomScriptMessageIgnoreEffectScripts",
+   "mangled": "?SA_Msg_SendCustomScriptMessageIgnoreEffectScripts@@YAXIIIMMMMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162AA0",
+   "name": "SQ_Matcen_DoesObjectBelongToMatcen",
+   "mangled": "?SQ_Matcen_DoesObjectBelongToMatcen@@YAEII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162AF0",
+   "name": "SQ_Matcen_GetCurrentlySpawningObject",
+   "mangled": "?SQ_Matcen_GetCurrentlySpawningObject@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001618A0",
+   "name": "SAQ_Sound_PlayMusicWithUserVar",
+   "mangled": "?SAQ_Sound_PlayMusicWithUserVar@@YAXIMIMPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001618D0",
+   "name": "SAQ_Sound_CrossFadeMusicWithUserVar",
+   "mangled": "?SAQ_Sound_CrossFadeMusicWithUserVar@@YAXIMIMMIPAH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x000752B0",
+   "name": "vm_TurnTowardsMatrix",
+   "mangled": "?vm_TurnTowardsMatrix@@YAEPAUmatrix@@0MME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123D90",
+   "name": "SA_Combat_EndStun",
+   "mangled": "?SA_Combat_EndStun@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D840",
+   "name": "SA_Level_FogEnable",
+   "mangled": "?SA_Level_FogEnable@@YAXE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D850",
+   "name": "SA_Level_FogColor",
+   "mangled": "?SA_Level_FogColor@@YAXABUcolor_vector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D890",
+   "name": "SA_Level_FogDistance",
+   "mangled": "?SA_Level_FogDistance@@YAXMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DF80",
+   "name": "SA_Goal_SetGetToObjectWithSpeedAndFlagsGoal",
+   "mangled": "?SA_Goal_SetGetToObjectWithSpeedAndFlagsGoal@@YAXIIMIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D730",
+   "name": "SQ_Player_DoesPlayerHaveObjectInGun",
+   "mangled": "?SQ_Player_DoesPlayerHaveObjectInGun@@YAEI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126EC0",
+   "name": "SQ_Obj_IsFlag2Set",
+   "mangled": "?SQ_Obj_IsFlag2Set@@YAEII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00125660",
+   "name": "SA_Obj_SetObjectFlag2",
+   "mangled": "?SA_Obj_SetObjectFlag2@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001256D0",
+   "name": "SA_Obj_ClearObjectFlag2",
+   "mangled": "?SA_Obj_ClearObjectFlag2@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001620D0",
+   "name": "SA_Morph_PlayerForceCompleteMorph",
+   "mangled": "?SA_Morph_PlayerForceCompleteMorph@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D900",
+   "name": "SQ_Time_GetGameTime",
+   "mangled": "?SQ_Time_GetGameTime@@YAMXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D8A0",
+   "name": "SA_Level_FogSetInterpolationValues",
+   "mangled": "?SA_Level_FogSetInterpolationValues@@YAXABUcolor_vector@@MMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B60",
+   "name": "SA_TimeDilation_Lockout",
+   "mangled": "?SA_TimeDilation_Lockout@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B70",
+   "name": "SA_TimeDilation_Unlock",
+   "mangled": "?SA_TimeDilation_Unlock@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00162B80",
+   "name": "SQ_TimeDilation_IsLockedOut",
+   "mangled": "?SQ_TimeDilation_IsLockedOut@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001611A0",
+   "name": "SA_Command_PaavoEchoStopSummon",
+   "mangled": "?SA_Command_PaavoEchoStopSummon@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001612A0",
+   "name": "SA_Command_PaavoEchoSetDifficultyLevel",
+   "mangled": "?SA_Command_PaavoEchoSetDifficultyLevel@@YAXIHH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F6D0",
+   "name": "SA_Goal_DisableJointTrackerHorizontalConstraints",
+   "mangled": "?SA_Goal_DisableJointTrackerHorizontalConstraints@@YAXIPAIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123240",
+   "name": "SA_Effect_EnableDOFForFrame",
+   "mangled": "?SA_Effect_EnableDOFForFrame@@YAXMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001628C0",
+   "name": "SQ_Matcen_IsActive",
+   "mangled": "?SQ_Matcen_IsActive@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161300",
+   "name": "SA_Command_BuddyEnableAutoSpeech",
+   "mangled": "?SA_Command_BuddyEnableAutoSpeech@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001613B0",
+   "name": "SA_Command_ShockBullet_Init",
+   "mangled": "?SA_Command_ShockBullet_Init@@YAXIMMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161430",
+   "name": "SA_Command_ShockBullet_SetMovement",
+   "mangled": "?SA_Command_ShockBullet_SetMovement@@YAXIABUvector@@MI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001614A0",
+   "name": "SA_Command_ShockBullet_Start",
+   "mangled": "?SA_Command_ShockBullet_Start@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001285E0",
+   "name": "SQ_Phys_GetThrustKinetic",
+   "mangled": "?SQ_Phys_GetThrustKinetic@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161FE0",
+   "name": "SA_Morph_RemovePlayerMorphForm",
+   "mangled": "?SA_Morph_RemovePlayerMorphForm@@YAXW4player_character_state@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160C40",
+   "name": "SA_Command_KessPlayAnimation",
+   "mangled": "?SA_Command_KessPlayAnimation@@YAXIGMII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FAA0",
+   "name": "SA_Goal_ChangeJointTrackerConstraints",
+   "mangled": "?SA_Goal_ChangeJointTrackerConstraints@@YAXIPAIMMMM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124F00",
+   "name": "SQ_Combat_GetMoneySoulTarget",
+   "mangled": "?SQ_Combat_GetMoneySoulTarget@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D910",
+   "name": "SA_FinalBoss_Activate",
+   "mangled": "?SA_FinalBoss_Activate@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D920",
+   "name": "SA_FinalBoss_Dectivate",
+   "mangled": "?SA_FinalBoss_Dectivate@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D930",
+   "name": "SA_FinalBoss_Teleport",
+   "mangled": "?SA_FinalBoss_Teleport@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160CB0",
+   "name": "SA_Command_KessShoot1ShockBulletL03_A5",
+   "mangled": "?SA_Command_KessShoot1ShockBulletL03_A5@@YAXIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160D10",
+   "name": "SA_Command_KessShoot3ShockBulletL03_A5",
+   "mangled": "?SA_Command_KessShoot3ShockBulletL03_A5@@YAXIIIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160D90",
+   "name": "SA_Command_KessShoot4ShockBulletL06_A9",
+   "mangled": "?SA_Command_KessShoot4ShockBulletL06_A9@@YAXIIIIIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160E20",
+   "name": "SA_Command_KessDashAttack",
+   "mangled": "?SA_Command_KessDashAttack@@YAXIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160E80",
+   "name": "SA_Command_KessZipAttack",
+   "mangled": "?SA_Command_KessZipAttack@@YAXIHII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001614D0",
+   "name": "SA_Command_GherranShootLaser",
+   "mangled": "?SA_Command_GherranShootLaser@@YAXIMIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161540",
+   "name": "SA_Command_GherranDoGunSmashDown",
+   "mangled": "?SA_Command_GherranDoGunSmashDown@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161590",
+   "name": "SA_Command_GherranShootGrenade",
+   "mangled": "?SA_Command_GherranShootGrenade@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161680",
+   "name": "SA_Command_GherranTaunt",
+   "mangled": "?SA_Command_GherranTaunt@@YAXIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015F950",
+   "name": "SA_Goal_EnableJointTrackerTrajectoryAiming",
+   "mangled": "?SA_Goal_EnableJointTrackerTrajectoryAiming@@YAXIPAIH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FA10",
+   "name": "SA_Goal_DisableJointTrackerTrajectoryAiming",
+   "mangled": "?SA_Goal_DisableJointTrackerTrajectoryAiming@@YAXIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DB30",
+   "name": "SQ_AI_ChangeKessPath",
+   "mangled": "?SQ_AI_ChangeKessPath@@YAHHPAUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001616D0",
+   "name": "SA_Command_GherranPlayAnimation",
+   "mangled": "?SA_Command_GherranPlayAnimation@@YAXIGMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D600",
+   "name": "SA_Player_AddSmallTDPowerupPower",
+   "mangled": "?SA_Player_AddSmallTDPowerupPower@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D610",
+   "name": "SA_Player_AddLargeTDPowerupPower",
+   "mangled": "?SA_Player_AddLargeTDPowerupPower@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D620",
+   "name": "SQ_Player_HasEnoughJuiceForTD",
+   "mangled": "?SQ_Player_HasEnoughJuiceForTD@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D630",
+   "name": "SQ_Player_IsTDJuiceMaxedOut",
+   "mangled": "?SQ_Player_IsTDJuiceMaxedOut@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D940",
+   "name": "SQ_FinalBoss_IsActive",
+   "mangled": "?SQ_FinalBoss_IsActive@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00160EE0",
+   "name": "SA_Command_KessShockwaveAttack",
+   "mangled": "?SA_Command_KessShockwaveAttack@@YAXIII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161EC0",
+   "name": "SA_Hud_FlashPlayerHealthMeter",
+   "mangled": "?SA_Hud_FlashPlayerHealthMeter@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161ED0",
+   "name": "SA_Hud_FlashPlayerTDMeter",
+   "mangled": "?SA_Hud_FlashPlayerTDMeter@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161EE0",
+   "name": "SA_Hud_FlashPlayerSuitMeter",
+   "mangled": "?SA_Hud_FlashPlayerSuitMeter@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161EF0",
+   "name": "SA_Hud_FlashBossHealthMeter",
+   "mangled": "?SA_Hud_FlashBossHealthMeter@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001615E0",
+   "name": "SA_Command_GherranWhirlLaserAround",
+   "mangled": "?SA_Command_GherranWhirlLaserAround@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161630",
+   "name": "SA_Command_GherranShootMissileBurst",
+   "mangled": "?SA_Command_GherranShootMissileBurst@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161E90",
+   "name": "SQ_Conversation_GetHandleOfFirstNevinObjectInPlayingConversation",
+   "mangled": "?SQ_Conversation_GetHandleOfFirstNevinObjectInPlayingConversation@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00128630",
+   "name": "SQ_Phys_FindObjectGroundPoint",
+   "mangled": "?SQ_Phys_FindObjectGroundPoint@@YAXIPAUvector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124F10",
+   "name": "SA_Combat_HomingSetTarget",
+   "mangled": "?SA_Combat_HomingSetTarget@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124F40",
+   "name": "SA_Combat_HomingSetCustomParameters",
+   "mangled": "?SA_Combat_HomingSetCustomParameters@@YAXIPAUhoming_custom_info@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D950",
+   "name": "SA_FinalBoss_SetState",
+   "mangled": "?SA_FinalBoss_SetState@@YAXH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00124F80",
+   "name": "SQ_Combat_GetTargetPosition",
+   "mangled": "?SQ_Combat_GetTargetPosition@@YA?AUvector@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D6F0",
+   "name": "SA_Player_StartPlayerTongueAttack",
+   "mangled": "?SA_Player_StartPlayerTongueAttack@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D8F0",
+   "name": "SA_Level_FogSetSkyFogging",
+   "mangled": "?SA_Level_FogSetSkyFogging@@YAXE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161100",
+   "name": "SA_Command_PaavoEchoDefend",
+   "mangled": "?SA_Command_PaavoEchoDefend@@YAXI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015DCB0",
+   "name": "SA_Goal_ChangeAttackGoalAnimLength",
+   "mangled": "?SA_Goal_ChangeAttackGoalAnimLength@@YAXIPAIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0007A760",
+   "name": "SQ_Debug_IsFinal",
+   "mangled": "?SQ_Debug_IsFinal@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161C50",
+   "name": "SAQ_Control_CreateFFShakePulse",
+   "mangled": "?SAQ_Control_CreateFFShakePulse@@YAIME@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FDA0",
+   "name": "SQ_AI_IsObjectInContainmentZone",
+   "mangled": "?SQ_AI_IsObjectInContainmentZone@@YAEIIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D700",
+   "name": "SQ_Player_IsRaidenActive",
+   "mangled": "?SQ_Player_IsRaidenActive@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D9C0",
+   "name": "SA_Script_AddSNTutorialToPauseMenu",
+   "mangled": "?SA_Script_AddSNTutorialToPauseMenu@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D970",
+   "name": "SA_Script_AddSNAndTDTutorialsToPauseMenu",
+   "mangled": "?SA_Script_AddSNAndTDTutorialsToPauseMenu@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161910",
+   "name": "SA_Sound_ChangeSoundPlayLength",
+   "mangled": "?SA_Sound_ChangeSoundPlayLength@@YAXHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126FB0",
+   "name": "SQ_Obj_CreatePowerup",
+   "mangled": "?SQ_Obj_CreatePowerup@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00126DE0",
+   "name": "SA_Obj_EnableTargetManagerAmbientSlot",
+   "mangled": "?SA_Obj_EnableTargetManagerAmbientSlot@@YAXIE@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00161360",
+   "name": "SA_Command_BuddyTurnTowardObject",
+   "mangled": "?SA_Command_BuddyTurnTowardObject@@YAXII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015FB40",
+   "name": "SA_Goal_FreezeJointTracker",
+   "mangled": "?SA_Goal_FreezeJointTracker@@YAXIPAI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D810",
+   "name": "SA_Script_PortalBatchProcessing",
+   "mangled": "?SA_Script_PortalBatchProcessing@@YAXW4eScriptPortalBatchOperation@@I@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D960",
+   "name": "SQ_Script_GetResumeLevelIndex",
+   "mangled": "?SQ_Script_GetResumeLevelIndex@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127360",
+   "name": "SA_Phys_SetPhysicsType",
+   "mangled": "?SA_Phys_SetPhysicsType@@YAXIW4physics_type@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129410",
+   "name": "SA_Camera_ResetCameraAngleBehindPlayer",
+   "mangled": "?SA_Camera_ResetCameraAngleBehindPlayer@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D500",
+   "name": "SQ_Msg_ConvertFloatToInt",
+   "mangled": "?SQ_Msg_ConvertFloatToInt@@YAHM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001226B0",
+   "name": "SA_Effect_DrawElectricBoltCustom",
+   "mangled": "?SA_Effect_DrawElectricBoltCustom@@YAXABUvector@@0MEMIIABUcolor_vector@@@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x001233A0",
+   "name": "SA_Effect_SetParticleSystemParticlesPerSecond",
+   "mangled": "?SA_Effect_SetParticleSystemParticlesPerSecond@@YAXIM@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D760",
+   "name": "SQ_Player_GetObjectInGun",
+   "mangled": "?SQ_Player_GetObjectInGun@@YAIXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D750",
+   "name": "SQ_Player_IsPlayerInGunNode",
+   "mangled": "?SQ_Player_IsPlayerInGunNode@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00127150",
+   "name": "SQ_Obj_GetObjRenderDist",
+   "mangled": "?SQ_Obj_GetObjRenderDist@@YAMI@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00122DD0",
+   "name": "SAQ_Effect_CreateTinyEvilPlastConsumeParticleEffect",
+   "mangled": "?SAQ_Effect_CreateTinyEvilPlastConsumeParticleEffect@@YAII@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D560",
+   "name": "SA_Player_Upgrade_GivePlayerGunFormUpgrades",
+   "mangled": "?SA_Player_Upgrade_GivePlayerGunFormUpgrades@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D570",
+   "name": "SA_Player_Upgrade_TakeAwayPlayerGunFormUpgrades",
+   "mangled": "?SA_Player_Upgrade_TakeAwayPlayerGunFormUpgrades@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D580",
+   "name": "SA_Player_Upgrade_GivePlayerStealthFormUpgrades",
+   "mangled": "?SA_Player_Upgrade_GivePlayerStealthFormUpgrades@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D590",
+   "name": "SA_Player_Upgrade_TakeAwayPlayerStealthFormUpgrades",
+   "mangled": "?SA_Player_Upgrade_TakeAwayPlayerStealthFormUpgrades@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00123680",
+   "name": "SQ_Combat_IsAttackUnblockable",
+   "mangled": "?SQ_Combat_IsAttackUnblockable@@YAEH@Z",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00129420",
+   "name": "SA_Camera_QuickFinishCameraTransition",
+   "mangled": "?SA_Camera_QuickFinishCameraTransition@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D520",
+   "name": "SQ_Msg_CheckPointReached",
+   "mangled": "?SQ_Msg_CheckPointReached@@YAEXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x0015D530",
+   "name": "SA_Msg_SetCheckPoint",
+   "mangled": "?SA_Msg_SetCheckPoint@@YAXXZ",
+   "source": "script API table",
+   "stubbed": false
+  },
+  {
+   "address": "0x00079130",
+   "name": "DebugBreakScript",
+   "mangled": "?DebugBreakScript@@YAXXZ",
+   "source": "script API table",
+   "stubbed": true
+  }
+ ]
+}
