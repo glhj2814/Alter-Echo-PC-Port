@@ -1,4 +1,4 @@
-"""Draws the repository's own pictures (docs/images): banner, divider and social preview.
+"""Draws the repository's own pictures (docs/images): banner, section lines, badges and social preview.
 Everything here is drawn from scratch in the mood of the title screen. Nothing is read from the game."""
 import math, os, random, sys
 
@@ -10,6 +10,8 @@ L = {
  'M': (12, "M0 14V0L6 8L12 0V14"), 'N': (10, "M0 14V0L10 14V0"), 'O': (10, "M5 0H5Q10 0 10 5V9Q10 14 5 14Q0 14 0 9V5Q0 0 5 0Z"), 'P': (10, "M0 14V0H6Q10 0 10 4T6 8H0"),
  'R': (10, "M0 14V0H6Q10 0 10 4T6 8H0M5 8L10 14"), 'S': (9, "M9 0H4Q0 0 0 3.5T4 7H5Q9 7 9 10.5T5 14H0"), 'T': (10, "M0 0H10M5 0V14"),
  'U': (10, "M0 0V9Q0 14 5 14T10 9V0"), 'V': (10, "M0 0L5 14L10 0"), 'W': (13, "M0 0L3 14L6.5 4L10 14L13 0"), 'X': (10, "M0 0L10 14M10 0L0 14"), 'Y': (10, "M0 0L5 7L10 0M5 7V14"), ' ': (5, ""),
+ 'D': (10, "M0 0H4Q10 0 10 7T4 14H0V0"), 'K': (10, "M0 0V14M10 0L0 8M4 5L10 14"), 'Z': (10, "M0 0H10L0 14H10"), '0': (9, "M4.5 0Q9 0 9 5V9Q9 14 4.5 14Q0 14 0 9V5Q0 0 4.5 0Z"),
+ '1': (3, "M0 2.5L3 0V14"), '2': (9, "M0 3Q0 0 4.5 0T9 4Q9 6 6 8.5L0 14H9"), '4': (9, "M7 14V0L0 10H9"),
 }
 
 def word(text, x, y, s, gap=5.0, slant=-14, **a):
@@ -65,15 +67,38 @@ def picture(w, h, seed, name, sub, note):
     p.append('</g></svg>')
     return ''.join(p)
 
-def divider(w=1000, h=14):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#e0480a" stop-opacity="0"/>'
-            '<stop offset=".3" stop-color="#e0480a"/><stop offset=".5" stop-color="#ffb82e"/><stop offset=".7" stop-color="#e0480a"/><stop offset="1" stop-color="#e0480a" stop-opacity="0"/></linearGradient></defs>'
-            f'<rect y="6" width="{w}" height="2.5" rx="1" fill="url(#g)"/><rect x="{w / 2 - 5}" y="0" width="10" height="14" rx="3" fill="#8a3ff0" stroke="#5a1fb0"/></svg>')
+# what stands in the middle of a section's line, on a 24 by 24 grid
+EMBLEM = {
+ 'installation': 'M12 3V14M7 9.5L12 14.5L17 9.5M4 15V20H20V15',
+ 'features': 'M19 3L9 13M19 3V7L11 15L9 13M6 11L13 18M8.5 15.5L4 20',
+ 'requirements': 'M3 5H21V16H3ZM12 16V20M7 20H17',
+ 'building': 'M5 9L10 4L14 8L9 13ZM11.5 10.5L20 19',
+ 'credits': 'M12 3L14.5 9.2L21 9.7L16 14L17.6 20.5L12 17L6.4 20.5L8 14L3 9.7L9.5 9.2Z',
+}
+
+def section(name, w=1000, h=56):
+    """a section's line: flames that fade out to both sides, and an emblem in the suit's purple"""
+    c, m = w / 2, h / 2
+    lines = ''.join(f'<path d="M0 {m + d * .3:.1f}Q{w * .25:.0f} {m + d:.1f} {c} {m}T{w} {m - d * .3:.1f}" fill="none" stroke="url(#g)" stroke-width="{t}" opacity="{a}"/>'
+                    for d, t, a in ((-30, 2, .55), (26, 1.6, .45), (0, 3, 1)))
+    mark = f'<path transform="translate({c - 14.4} {m - 14.4}) scale(1.2)" d="{EMBLEM[name]}" fill="none" stroke-linecap="round" stroke-linejoin="round" '
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="0" x2="{w}"><stop offset="0" stop-color="#e0480a" stop-opacity="0"/>'
+            '<stop offset=".3" stop-color="#e0480a"/><stop offset=".5" stop-color="#ffb82e"/><stop offset=".7" stop-color="#e0480a"/><stop offset="1" stop-color="#e0480a" stop-opacity="0"/></linearGradient>'
+            '<radialGradient id="o"><stop offset="0" stop-color="#8a3ff0"/><stop offset="1" stop-color="#3a1080"/></radialGradient></defs>'
+            f'{lines}<circle cx="{c}" cy="{m}" r="25" fill="url(#o)" stroke="#ffb82e" stroke-width="2.5"/>{mark}stroke="#fff6c8" stroke-width="1.9"/></svg>')
+
+def badge(text):
+    s = .95
+    w = sum(L[c][0] + 5 for c in text) * s + 34
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} 32" width="{w:.0f}" height="32" role="img" aria-label="{text.capitalize()}"><defs><linearGradient id="b" x1="0" x2="1"><stop offset="0" stop-color="#8a1a02"/>'
+            f'<stop offset=".5" stop-color="#b84406"/><stop offset="1" stop-color="#5a1604"/></linearGradient></defs><rect x="1" y="1" width="{w - 2:.0f}" height="30" rx="8" fill="url(#b)" stroke="#ffb53a" stroke-width="1.5"/>'
+            + word(text, w / 2, 16 - 7 * s, s, stroke='#fff6c8', stroke_width=1.9) + '</svg>')
 
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'images')
 os.makedirs(out, exist_ok=True)
 for n, t in (('banner.svg', picture(1200, 360, 7, 'ALTER ECHO', 'UNOFFICIAL PC PORT', '')),
              ('social_preview.svg', picture(1280, 640, 7, 'ALTER ECHO', 'UNOFFICIAL PC PORT', 'BRING YOUR OWN COPY OF THE GAME')),
-             ('divider.svg', divider())):
+             *((f'section_{k}.svg', section(k)) for k in EMBLEM),
+             *((f'badge_{k}.svg', badge(v)) for k, v in (('windows', 'WINDOWS 10 11'), ('directx', 'DIRECTX 11 12'), ('vulkan', 'VULKAN'), ('4k', '4K')))):
     with open(os.path.join(out, n), 'w', encoding='utf-8', newline='\n') as f:
         f.write(t + '\n')
