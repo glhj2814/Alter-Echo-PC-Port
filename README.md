@@ -2,6 +2,8 @@
 
 # Alter Echo - Unofficial PC Port
 
+<p align="center"><img src="docs/images/badge_windows.svg" alt="Windows 10 and 11" height="32"> <img src="docs/images/badge_directx.svg" alt="DirectX 11 and 12" height="32"> <img src="docs/images/badge_vulkan.svg" alt="Vulkan" height="32"> <img src="docs/images/badge_4k.svg" alt="4K" height="32"></p>
+
 An unofficial native PC port of the original Xbox version of Alter Echo, with extended graphics options and other enhancements.
 It is a fan project, not connected with the game's makers or publisher.
 
@@ -13,7 +15,7 @@ It is a fan project, not connected with the game's makers or publisher.
 > [!IMPORTANT]
 > Work in progress. The game boots, plays its movies and runs its levels, but it has not been played through.
 
-<p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
+<p align="center"><img src="docs/images/section_installation.svg" alt="" width="100%"></p>
 
 ## Installation
 
@@ -23,7 +25,7 @@ It is a fan project, not connected with the game's makers or publisher.
 - Press Play. The first start compiles the game's code for your PC, this only happens once and needs 1 GB of free space. It uses every processor thread, `AlterEcho.exe --jobs 4` limits it to four compilers.
 - Settings are in the launcher, in the game's own Options and pause menus, and in the Settings overlay, which is opened with F10 by default.
 
-<p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
+<p align="center"><img src="docs/images/section_features.svg" alt="" width="100%"></p>
 
 ## Features
 
@@ -78,7 +80,7 @@ Optional installs in the launcher. They are made on your PC from your copy of th
 W A S D left stick, I J K L right stick, arrows D-pad, Enter Menu, Tab View, Space A, F B, Q X, E Y, R RB, T LB,
 Left Shift LT, Left Ctrl RT, C and V stick clicks.
 
-<p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
+<p align="center"><img src="docs/images/section_requirements.svg" alt="" width="100%"></p>
 
 ## System Requirements
 
@@ -87,7 +89,7 @@ Left Shift LT, Left Ctrl RT, C and V stick clicks.
   - Windows 10 64-bit
 - **GPU** with support for Direct3D 12, Direct3D 11 or Vulkan 1.3
 
-<p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
+<p align="center"><img src="docs/images/section_building.svg" alt="" width="100%"></p>
 
 ## Building
 
@@ -105,7 +107,7 @@ Run `build.bat`. The first build recompiles the game and takes a while. The exe 
 
 Everything made from the game stays in `generated` and `out`: never share those folders.
 
-<p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
+<p align="center"><img src="docs/images/section_credits.svg" alt="" width="100%"></p>
 
 ## Credits
 
