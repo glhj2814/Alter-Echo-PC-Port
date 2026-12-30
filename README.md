@@ -7,8 +7,6 @@ It is a fan project, not connected with the game's makers or publisher.
 
 <p align="center"><b><a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#system-requirements">System Requirements</a> &nbsp;·&nbsp; <a href="#building">Building</a> &nbsp;·&nbsp; <a href="#credits">Credits</a> &nbsp;·&nbsp; <a href="LICENSE.md">Licence</a></b></p>
 
-This port was created using the [Xbox XBE Recomp](https://github.com/TGP482/XboxXBERecomp) tool.
-
 > [!NOTE]
 > This project does not include any game assets. You must provide the files from your own legally acquired copy of the game to install or build.
 
@@ -80,19 +78,6 @@ Optional installs in the launcher. They are made on your PC from your copy of th
 W A S D left stick, I J K L right stick, arrows D-pad, Enter Menu, Tab View, Space A, F B, Q X, E Y, R RB, T LB,
 Left Shift LT, Left Ctrl RT, C and V stick clicks.
 
-### Crash reports
-A crash writes a text report to `CrashLogs` beside the exe. Nothing is sent anywhere unless you turn it on with
-`tools\push_crash_logs.ps1 -Enable -Repo owner/name`; `-Preview` shows what would be sent.
-
-### Launch options
-`AlterEcho.exe --game <options>` passes the game its own developer options, such as `-nomovies` or a level name like
-`L04_A2` for Start Game to open. `--mute` runs without sound.
-
-### Miscellaneous
-- **The Game's Own Look** - The launcher's background, name, font, sliders and menu sounds come from your copy of the game each time it starts ([docs/launcher_look.md](docs/launcher_look.md)). None of them are in the download.
-- **Desktop Shortcut** - The launcher can put one on your desktop once the game is built. Its icon is drawn on your PC from your copy of the game.
-- **Boot Splash** - Place a `splash.png` (or `.bmp`) beside the exe to display a splash screen at launch.
-
 <p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
 
 ## System Requirements
@@ -118,20 +103,10 @@ Install Visual Studio 2022 with **Desktop development with C++**, **C++ Clang to
 ### 4. Build the Project
 Run `build.bat`. The first build recompiles the game and takes a while. The exe is written to `out\build\release`.
 
-The levels carry scripts as separate program code. The build adds them to the game's own with `script_image` (`tools\scripts`), as the first start of a release does. Everything made from the game stays in `generated` and `out`: never share those folders.
-
-A build has all three renderers installed, as DLLs in `out\build\release\renderers`. `cmake --build` with `--target AlterEcho` alone does not make them, `AlterEcho_renderers` does. A release carries them in `renderer_store`, and the launcher copies the chosen one to `renderers` ([docs/renderer_choice.md](docs/renderer_choice.md)).
-
-`release.bat` packs a release without any game code or data into `AlterEcho.zip`.
+Everything made from the game stays in `generated` and `out`: never share those folders.
 
 <p align="center"><img src="docs/images/divider.svg" alt="" width="100%"></p>
 
 ## Credits
 
-- [Xbox XBE Recomp](https://github.com/TGP482/XboxXBE-Recomp), the recompiler and runtime this is built on.
-- [XenonRecomp](https://github.com/hedge-dev/XenonRecomp) for the overridable function layout and instruction hooks.
-- [Zydis](https://github.com/zyantific/zydis) for decoding x86 instructions, [toml++](https://github.com/marzer/tomlplusplus) for the configs, [Dear ImGui](https://github.com/ocornut/imgui) for the settings overlay and [SDL](https://github.com/libsdl-org/SDL) for the window, input and controllers.
-
-See [CREDITS.md](CREDITS.md) for every tool and library used, and [LICENSE.md](LICENSE.md) for the licences.
-
-The pictures on this page are drawn by `tools/scripts/draw_repo_art.py`. None of them come from the game.
+Every author, tool and library is in [CREDITS.md](CREDITS.md), the licences are in [LICENSE.md](LICENSE.md).
