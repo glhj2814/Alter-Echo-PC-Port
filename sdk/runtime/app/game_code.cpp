@@ -344,12 +344,14 @@ void AddJobs(const Image& image, std::vector<Job>& jobs) {
     }
 }
 
-// compilers that run at once: one a logical processor, or --jobs N on the command line, as many as the free memory holds
+// compilers that run at once: three for four logical processors, so that the PC stays cooler
+// and usable, or --jobs N on the command line; as many as the free memory holds
 size_t Slots() {
     MEMORYSTATUSEX mem{sizeof(mem)};
     GlobalMemoryStatusEx(&mem);
     size_t by_memory = size_t(mem.ullAvailPhys / kJobMemory);
     size_t by_cpu = GetActiveProcessorCount(ALL_PROCESSOR_GROUPS);
+    by_cpu -= by_cpu / 4;
     if (const wchar_t* jobs = std::wcsstr(GetCommandLineW(), L" --jobs ")) by_cpu = size_t(std::max(1, _wtoi(jobs + 8)));
     return std::clamp<size_t>(std::min(by_memory, by_cpu), 1, MAXIMUM_WAIT_OBJECTS);
 }

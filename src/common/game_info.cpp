@@ -47,7 +47,22 @@ void ResetOptions() {
 }  // namespace pc
 
 namespace {
+// the launcher's: the title menu's fire, with the purple of its sliders on what can be changed
+constexpr app::panel::Colors kColors = {
+    .background = {0.110f, 0.035f, 0.020f, 0.94f},
+    .border = {0.560f, 0.360f, 0.740f, 0.90f},
+    .line = {0.560f, 0.360f, 0.740f, 0.45f},
+    .text = {1.0f, 0.965f, 0.925f, 1.0f},
+    .heading = {1.0f, 0.660f, 0.200f, 1.0f},
+    .selected = {0.380f, 0.225f, 0.560f, 1.0f},
+    .tab = {0.170f, 0.090f, 0.200f, 1.0f},
+    .tab_hovered = {0.380f, 0.225f, 0.560f, 1.0f},
+    .button = {0.265f, 0.150f, 0.400f, 1.0f},
+    .button_hovered = {0.380f, 0.225f, 0.560f, 1.0f},
+};
+
 void Init() {
+    app::panel::SetColors(kColors);
     movieexport::RunIfAsked();
     crashlog::Install(app::ExeDir(), logx::Path());
     crashlog::PushPending(app::ExeDir());

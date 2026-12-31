@@ -22,7 +22,7 @@ It is a fan project, not connected with the game's makers or publisher.
 - Unpack `AlterEcho.zip` into a folder of its own.
 - Run `AlterEchoLauncher.exe`. Its setup asks for your own copy of the game (the `.iso`, or the folder with the extracted files), checks it and lets you choose the renderer. The game stays where it is, or the launcher copies it into the `assets` folder.
 - Under HD extras, choose whether to add HD textures, HD movies and HD sounds. All are optional and can be added or removed later.
-- Press Play. The first start compiles the game's code for your PC, this only happens once and needs 1 GB of free space. It uses every processor thread, `AlterEcho.exe --jobs 4` limits it to four compilers.
+- Press Play. The first start compiles the game's code for your PC, this only happens once and needs 1 GB of free space. It uses three quarters of the processor threads, `AlterEcho.exe --jobs 4` limits it to four compilers.
 - Settings are in the launcher, in the game's own Options and pause menus, and in the Settings overlay, which is opened with F10 by default.
 
 <p align="center"><img src="docs/images/section_features.svg" alt="" width="100%"></p>
