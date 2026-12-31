@@ -3,10 +3,12 @@
 #endif
 #include "gpu/motion.h"
 
+#include <cstdlib>
 #include <cstring>
 #include <iterator>
 
 #include "core/log.h"
+#include "gpu/backend_common.h"
 #include "gpu/vertex.h"
 
 using Microsoft::WRL::ComPtr;
@@ -266,6 +268,8 @@ void Motion::Add(const Draw& d) {
     ranges_.push_back({from, uint32_t(indices_.size()) - from});
     motion::Drawn& k = draws_.emplace_back();
     k.key = d.key;
+    const uint32_t shape[2] = {n, count};
+    k.shape = Hash(shape, sizeof(shape), d.program);
     k.first = vertex_count_;
     k.count = count;
     k.placed = d.place != nullptr;
@@ -391,8 +395,18 @@ bool Motion::Run(const Frame& f, const Scene& s, ShaderBuilds& builds, Result& o
     for (int i = 0; i < 2; i++) Barrier(cl, image_[i].Get(), image_state_[i], kRead);
     out = {image_[0].Get(), image_[1].Get(), !known || motion::Cut(draws_, match)};
     ran_ = true;
-    LOG_FIRST(3, "motion: %zu draws, %u vertices, %zu new, %s", draws_.size(), vertex_count_,
-              size_t(std::count(match.begin(), match.end(), motion::kNew)), out.cut ? "a cut" : "the camera known");
+    static const bool often = std::getenv("XBE_TEMPORAL_DEBUG") != nullptr;
+    if (runs_++ < 3 || (often && runs_ % 60 == 0)) {
+        size_t fresh = 0, elsewhere = 0, vertices = 0;
+        for (size_t i = 0; i < match.size(); i++) {
+            const bool found = match[i] != motion::kNew;
+            fresh += !found;
+            vertices += found ? 0 : draws_[i].count;
+            elsewhere += found && before_[match[i]].key != draws_[i].key;
+        }
+        LOGR("motion: %zu draws with %u vertices, %zu new with %zu, %zu found by shape, %s", draws_.size(), vertex_count_, fresh,
+             vertices, elsewhere, out.cut ? "a cut" : "the camera known");
+    }
     return true;
 }
 

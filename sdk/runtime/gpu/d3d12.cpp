@@ -3277,7 +3277,7 @@ void D3D12Backend::KeepForMotion(const State& s, const Assembled& a, const DrawS
     constexpr size_t kFirst = 96, kRows = 96 + 32;
     const bool joints = MovesJoints(*s.vs);
     const uint64_t key = Hash(&a.mesh, sizeof(a.mesh), k.vs);
-    motion_.Add({.key = key, .place = placed ? &place : nullptr, .constants = s.vsc[joints ? kFirst : kRows].data(),
+    motion_.Add({.key = key, .program = k.vs, .place = placed ? &place : nullptr, .constants = s.vsc[joints ? kFirst : kRows].data(),
                  .constant_count = joints ? 96u * 4 : 16u, .pso = pso, .buffers_constants = {last_vsc_gpu_, last_dc_gpu_},
                  .buffers = vbv_, .geometry = &a});
 }

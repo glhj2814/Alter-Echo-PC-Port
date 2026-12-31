@@ -63,6 +63,19 @@ int main() {
     add(other, 1, 500, was);
     CHECK(Cut(other, Match(before, other)) && !Camera(before, other, Match(before, other), t));
     CHECK(Cut({}, {}));
+    // written to another place each frame: by shape, but never one that another draw has by its key
+    std::vector<Drawn> one(2), two(2);
+    for (int i = 0; i < 2; i++) {
+        one[i].count = two[i].count = 50;
+        one[i].shape = two[i].shape = 7;
+        one[i].constants = two[i].constants = {float(i)};
+    }
+    one[0].key = 100, one[1].key = 101;
+    two[0].key = 101, two[1].key = 200;
+    m = Match(one, two);
+    CHECK(m[0] == 1 && m[1] == 0);
+    two[1].count = 51;
+    CHECK(Match(one, two)[1] == kNew);
     float sum[2] = {}, j[2];
     for (uint64_t i = 0; i < 18; i++) {
         Jitter(i, Phases(0.67f), j);

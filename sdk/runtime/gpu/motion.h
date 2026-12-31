@@ -17,6 +17,7 @@ public:
     using Frame = RayTracing::Frame;
     struct Draw {
         uint64_t key;               // the mesh's, the same in the next frame
+        uint64_t program;           // the vertex program's
         const motion::Place* place;  // null when the draw's constants don't say
         const float* constants;     // to tell several draws of one mesh apart
         uint32_t constant_count;
@@ -85,6 +86,7 @@ private:
     std::vector<uint32_t> indices_;
     uint32_t vertex_count_ = 0;
     bool streamed_ = false, ran_ = false;
+    uint64_t runs_ = 0;
 };
 
 }  // namespace gpu

@@ -17,6 +17,7 @@ struct Place {
 
 struct Drawn {
     uint64_t key = 0;               // the same for the same mesh in the next frame
+    uint64_t shape = 0;             // the same for a mesh the title writes elsewhere each frame, 0 unknown
     uint32_t first = 0, count = 0;  // of its vertices in the frame's
     bool placed = false;            // place is known
     Place place;
@@ -34,14 +35,18 @@ inline double Apart(const std::vector<float>& a, const std::vector<float>& b) {
     return sum;
 }
 
-// for each draw of now the one of before that shows the same mesh, the nearest of several, each taken once
-inline std::vector<uint32_t> Match(const std::vector<Drawn>& before, const std::vector<Drawn>& now) {
-    std::unordered_map<uint64_t, std::vector<uint32_t>> by_key;
-    for (uint32_t i = 0; i < before.size(); i++) by_key[before[i].key].push_back(i);
-    std::vector<uint32_t> out(now.size(), kNew);
+// the draws of now that have none yet, by one of Drawn's names for a mesh
+inline void MatchBy(uint64_t Drawn::*name, const std::vector<Drawn>& before, const std::vector<Drawn>& now,
+                    std::vector<uint32_t>& out) {
+    std::vector<bool> taken(before.size());
+    for (uint32_t m : out)
+        if (m != kNew) taken[m] = true;
+    std::unordered_map<uint64_t, std::vector<uint32_t>> by_name;
+    for (uint32_t i = 0; i < before.size(); i++)
+        if (!taken[i] && before[i].*name) by_name[before[i].*name].push_back(i);
     for (uint32_t i = 0; i < now.size(); i++) {
-        auto it = by_key.find(now[i].key);
-        if (it == by_key.end()) continue;
+        auto it = by_name.find(now[i].*name);
+        if (out[i] != kNew || it == by_name.end()) continue;
         std::vector<uint32_t>& left = it->second;
         size_t best = left.size();
         double least = 0;
@@ -58,6 +63,13 @@ inline std::vector<uint32_t> Match(const std::vector<Drawn>& before, const std::
         out[i] = left[best];
         left.erase(left.begin() + ptrdiff_t(best));
     }
+}
+
+// for each draw of now the one of before that shows the same mesh, the nearest of several, each taken once
+inline std::vector<uint32_t> Match(const std::vector<Drawn>& before, const std::vector<Drawn>& now) {
+    std::vector<uint32_t> out(now.size(), kNew);
+    MatchBy(&Drawn::key, before, now, out);
+    MatchBy(&Drawn::shape, before, now, out);
     return out;
 }
 

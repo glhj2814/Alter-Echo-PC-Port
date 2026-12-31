@@ -4,6 +4,7 @@
 #include "gpu/temporal.h"
 
 #include <atomic>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
 
@@ -24,6 +25,14 @@ namespace {
 constexpr DXGI_FORMAT kOutFormat = DXGI_FORMAT_R8G8B8A8_UNORM;
 constexpr uint32_t kReadable = FFX_API_RESOURCE_STATE_PIXEL_COMPUTE_READ;
 constexpr float kMetres = 0.025f;  // a title unit: a person is about 70 tall
+
+// XBE_TEMPORAL_DEBUG, to look into a fault: 1 FSR 3 shows what it goes by, 2 the made up frames do, 4 they have bars at
+// their sides, 8 only they are shown, 16 only
+// the drawn ones are, with everything else as before. The sum of several does each
+uint32_t Debug() {
+    static const char* s = std::getenv("XBE_TEMPORAL_DEBUG");
+    return s ? uint32_t(std::atoi(s)) : 0;
+}
 
 std::filesystem::path Folder() { return app::ExeDir() / "renderers" / "d3d12"; }
 
@@ -110,6 +119,7 @@ struct Temporal::Impl {
         d.cameraFovAngleVertical = p.fov;
         d.viewSpaceToMetersFactor = kMetres;
         d.flags = FFX_UPSCALE_FLAG_NON_LINEAR_COLOR_SRGB;
+        if (Debug() & 1) d.flags |= FFX_UPSCALE_FLAG_DRAW_DEBUG_VIEW;
         return dispatch(&upscale, &d.header) == FFX_API_RETURN_OK;
     }
 
@@ -304,7 +314,10 @@ void Temporal::Shows(const Shown& s) {
     d.swapChain = i.chain;
     d.frameGenerationCallback = Impl::Generate;
     d.frameGenerationCallbackUserContext = &i;
-    d.frameGenerationEnabled = s.on && i.prepared;
+    d.frameGenerationEnabled = s.on && i.prepared && !(Debug() & 16);
+    d.onlyPresentGenerated = Debug() & 8;
+    if (Debug() & 2) d.flags |= FFX_FRAMEGENERATION_FLAG_DRAW_DEBUG_VIEW;
+    if (Debug() & 4) d.flags |= FFX_FRAMEGENERATION_FLAG_DRAW_DEBUG_TEAR_LINES;
     d.HUDLessColor = ffxApiGetResourceDX12(s.plain, kReadable);
     d.generationRect = {s.x, s.y, s.w, s.h};
     d.frameID = i.frame++;

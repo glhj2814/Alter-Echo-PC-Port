@@ -28,3 +28,7 @@ All of it is in `sdk/runtime/gpu`. The game supplies:
 - Vertex programs with their matrix in c32 to c35 and the viewport in c58 and c59 of the console's registers. A game that keeps
   them elsewhere changes `FindProjection` and `FindPlace` in `d3d12.cpp`.
 - No render hooks: the settings are off with them.
+
+## Looking into a fault
+`XBE_TEMPORAL_DEBUG` is a sum: 1 FSR 3 shows what it goes by (its motion and depth among it), 2 the made up frames show theirs, 4 they get bars at their
+sides, 8 only made up frames are shown, 16 only the drawn ones. With any of them the log says once a second how many draws were not found in the last frame.
