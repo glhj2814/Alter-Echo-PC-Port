@@ -23,6 +23,10 @@ enum : uint32_t {
 // Command's id for a frame's 3D picture whole in the render target, with nothing flat drawn over it yet: the post_aa
 // setting's passes run there. A game sends it with d3d::Post; its hooks' own ids are others
 constexpr uint32_t kSceneDone = 0x5CE4ED0E;
+// Command's id for a frame a game draws for the whole of a screen wider than 16:9 (GameInfo::frame_aspect); one without
+// it is shown 16:9 there, with black at its sides. Its one float is for what is drawn from here on: 0 as it is, else how
+// much narrower flat pictures made for 16:9 have to be to keep their shape. Corners at the screen's sides stay there
+constexpr uint32_t kWideFrame = 0x5CE4ED0F;
 
 class Backend {
 public:

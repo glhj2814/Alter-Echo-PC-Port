@@ -27,6 +27,7 @@ inline std::atomic<uint32_t> g_modern_controls{1}, g_modern_camera{1};  // 0 the
 inline std::atomic<uint32_t> g_camera_speed_y{100};             // percent, the Modern camera's
 inline std::atomic<uint32_t> g_camera_distance{1};              // 0 near, 1 normal, 2 far
 inline std::atomic<uint32_t> g_field_of_view{kUsualView};
+inline std::atomic<uint32_t> g_ultrawide{1};                    // 0: 16:9 on a wider screen, black at the sides
 inline std::atomic<bool> g_invert_x{false}, g_invert_y{false}, g_swap_sticks{false}, g_mouse_camera{false};
 inline std::atomic<bool> g_mute_background{false}, g_frame_rate{false}, g_movie_bars{false};  // all off by default
 
@@ -37,6 +38,7 @@ inline const Number kNumbers[] = {
     {"button_pictures", g_button_pictures, 0, 0, 2},
     {"modern_controls", g_modern_controls, 1, 0, 1},    {"modern_camera", g_modern_camera, 1, 0, 1},
     {"camera_sensitivity_y", g_camera_speed_y, 100, 25, 200}, {"camera_distance", g_camera_distance, 1, 0, 2},
+    {"ultrawide", g_ultrawide, 1, 0, 1},
     {"field_of_view", g_field_of_view, kUsualView, 70, 110},
 };
 inline const Flag kFlags[] = {
@@ -44,6 +46,10 @@ inline const Flag kFlags[] = {
     {"swap_sticks", g_swap_sticks},            {"mouse_camera", g_mouse_camera},          {"mute_in_background", g_mute_background},
     {"show_frame_rate", g_frame_rate},        {"movie_bars", g_movie_bars},
 };
+
+// ultrawide.cpp: the shape of a level's picture, wider than 16:9 on such a screen, and the one all else is drawn for
+float FrameAspect();
+float MenuAspect();
 
 // the settings the audio output follows
 void ApplyVolume();

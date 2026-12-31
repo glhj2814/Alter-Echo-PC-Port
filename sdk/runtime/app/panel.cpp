@@ -67,6 +67,7 @@ enum class RowId {
     DisplayMode,
     Resolution,
     RenderResolution,
+    Upscaling,
     Vsync,
     HdrOutput,
     MaxFps,
@@ -76,6 +77,7 @@ enum class RowId {
     Aa,
     Aniso,
     PauseOnFocusLoss,
+    Mods,
     AudioOutput,
     TextureReplacement,
     TextureDumping,
@@ -93,6 +95,7 @@ constexpr Row kRows[] = {
     {RowId::DisplayMode, "DISPLAY MODE"},
     {RowId::Resolution, "RESOLUTION"},
     {RowId::RenderResolution, "RENDER RESOLUTION"},
+    {RowId::Upscaling, "UPSCALING"},
     {RowId::Vsync, "VERTICAL SYNC"},
     {RowId::HdrOutput, "HDR OUTPUT"},
     {RowId::MaxFps, "MAX FRAME RATE"},
@@ -104,6 +107,7 @@ constexpr Row kRows[] = {
     {RowId::Aniso, "ANISOTROPIC FILTERING"},
     {RowId::Heading, "GENERAL"},
     {RowId::PauseOnFocusLoss, "PAUSE ON FOCUS LOSS"},
+    {RowId::Mods, "MODS (AT THE NEXT START)"},
     {RowId::AudioOutput, "AUDIO MODE"},
     {RowId::Heading, "TEXTURES"},
     {RowId::TextureReplacement, "TEXTURE REPLACEMENT"},
@@ -234,6 +238,7 @@ std::string DisplayText(RowId id, const DisplayChoice& d) {
 // the setting an ON / OFF row flips, nullptr for any other row
 bool* ToggleFlag(Settings& s, RowId id) {
     switch (id) {
+        case RowId::Mods: return &s.mods;
         case RowId::Vsync: return &s.vsync;
         case RowId::HdrOutput: return &s.hdr_output;
         case RowId::PauseOnFocusLoss: return &s.pause_on_focus_loss;
@@ -289,6 +294,7 @@ void Step(RowId id, int step, Settings& s) {
         case RowId::RenderResolution:
             s.render_percent = uint32_t(StepRange(int(s.render_percent), kRenderMin, kRenderMax, kRenderStep, step));
             break;
+        case RowId::Upscaling: s.upscaling = app::Upscaling(Wrap(int(s.upscaling), step, 2)); break;
         case RowId::ColourBlind: s.colour_blind = uint32_t(Wrap(int(s.colour_blind), step, 4)); break;
         case RowId::MaxFps: StepTable(kFpsCaps, s.fps_cap, step); break;
         case RowId::Preset: StepPreset(s, step); break;
@@ -320,6 +326,7 @@ std::string Text(RowId id, Settings& s) {
     if (bool* flag = ToggleFlag(s, id)) return *flag ? "ON" : "OFF";
     switch (id) {
         case RowId::RenderResolution: return RenderText(s);
+        case RowId::Upscaling: return s.upscaling == app::Upscaling::Fsr1 ? "AMD FSR 1" : "OFF";
         case RowId::ColourBlind: return kColourBlindNames[std::min(s.colour_blind, 3u)];
         case RowId::MaxFps: return FpsCapText(kFpsCaps[NearestIndex(kFpsCaps, s.fps_cap)]);
         case RowId::Preset: return PresetText(s);

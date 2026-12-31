@@ -26,6 +26,8 @@ Renderer DefaultRenderer();
 
 // smooths the finished 3D picture, before the display, texts and menus are drawn over it
 enum class PostAA : uint32_t { Off, Fxaa, Smaa };
+// a picture drawn smaller than it is shown (render_percent under 100), brought to size by FSR 1 or plainly stretched
+enum class Upscaling : uint32_t { Off, Fsr1 };
 // the ray tracing settings, where gpu::g_can_ray_trace
 enum class RayTracing : uint32_t { Off, Low, High };
 
@@ -43,6 +45,7 @@ struct Settings {
     bool msaa_shading = false;       // with msaa: every sample shaded, not only the edges
     uint32_t ssaa = 100;             // percent a side: 100 off, 150 or 200 drawn that much larger and averaged
     PostAA post_aa = PostAA::Off;
+    Upscaling upscaling = Upscaling::Fsr1;
     RayTracing ray_tracing = RayTracing::Off;    // ambient occlusion: shade where surfaces meet
     RayTracing ray_shadows = RayTracing::Off;    // the characters' shadows, in place of the title's shadow pictures
     RayTracing ray_bounce = RayTracing::Off;     // light and colour from the surfaces around
@@ -54,6 +57,7 @@ struct Settings {
     bool dump_textures = false;      // each texture once into textures\dumps\ beside the exe
     uint32_t texture_dump_format = 0;  // 0 PNG, 1 DDS
     bool async_shaders = true;         // draws wait for new shaders off the render thread, settings file only
+    bool mods = true;                  // folders in mods\ beside the exe replace the game's files, read at the start
     bool pause_on_focus_loss = true;   // the game and its sound stop while the window is in the background
     uint32_t audio_output = 0;         // audio::kOutputAuto, Stereo, Surround or Mono
     presets::Preset preset = presets::Preset::Automatic;  // what set antialiasing, filtering, render_percent, fps_cap and HD

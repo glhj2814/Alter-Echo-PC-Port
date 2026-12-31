@@ -115,7 +115,7 @@ Shown Resolve(uint32_t code) {
 bool Ours(uint32_t code) { return code >= kFirst && code < kEnd; }
 
 // what a round thing's width has to be on the game's screen, which is stretched to the display's shape
-float Squeeze() { return (4.0f / 3.0f) / app::FrameAspect(); }
+float Squeeze() { return (4.0f / 3.0f) / pc::MenuAspect(); }
 
 // ---- textures
 

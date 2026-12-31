@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "game/skip.h"
+#include "game/ultrawide.h"
 #include "kernel/kernel.h"
 #include "xdk/hle.h"
 
@@ -48,6 +49,7 @@ X86_FUNC(sub_0005C8C0) {
         if (length) W32(length, bits);
     }
     NextFrame();
+    ultrawide::FrameBegun();
 }
 
 // The player's animation in the air changes after 61 frames of falling, counted here. The original adds one and compares

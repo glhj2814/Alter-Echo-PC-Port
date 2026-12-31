@@ -197,7 +197,7 @@ Pointer TakeMouse() {
     GetClientRect(static_cast<HWND>(app::Window()), &r);
     if (r.right <= 0 || r.bottom <= 0) return p;
     // where the renderers put the frame, then the game's safe area in it
-    float w = float(r.right), h = float(r.bottom), aspect = app::FrameAspect();
+    float w = float(r.right), h = float(r.bottom), aspect = pc::MenuAspect();
     float vw = std::min(w, h * aspect), vh = vw / aspect;
     p.u = ((p.x + 0.5f - (w - vw) / 2) / vw * 640 - 30) / 579;
     p.v = ((p.y + 0.5f - (h - vh) / 2) / vh * 480 - 16) / 447;

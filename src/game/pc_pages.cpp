@@ -227,6 +227,7 @@ void StepCap(int step) {
 // a preset's own stay with it
 void ResetSpeed() {
     app::Settings& s = app::Get();
+    s.upscaling = app::Settings{}.upscaling;
     if (s.preset != app::presets::Preset::Custom) return;
     s.render_percent = app::Settings{}.render_percent;
     s.fps_cap = app::Settings{}.fps_cap;
@@ -239,6 +240,7 @@ void ResetDisplay() {
     s.colour_blind = defaults.colour_blind;
     s.vsync = defaults.vsync;
     s.hdr_output = defaults.hdr_output;
+    pc::g_ultrawide = 1;
     app::Save();
     LOGR("PC settings: display page restored to its defaults");
     Try({defaults.monitor, defaults.display_mode, defaults.width, defaults.height});
@@ -246,9 +248,27 @@ void ResetDisplay() {
 
 constexpr Row kRenderRow{.kind = Kind::Slider, .label = "Render scale", .help = RenderHelp, .step = StepRender,
                          .get = RenderShare, .set = SetRenderShare};
+constexpr Row kUpscalingRow{.kind = Kind::Choice, .label = "Upscaling",
+                            .help = [] { return std::string(app::Get().render_percent < 100
+                                                                ? "Sharpens the picture drawn at a lower render scale"
+                                                                : "Works at a render scale below 100%"); },
+                            .step = [](int step) {
+                                app::Get().upscaling = app::Upscaling(Wrap(int(app::Get().upscaling), step, 2));
+                                app::Save();
+                            },
+                            .value = [] { return std::string(app::Get().upscaling == app::Upscaling::Fsr1 ? "FSR 1" : "Off"); }};
 constexpr Row kCapRow{.kind = Kind::Choice, .label = "Frame rate cap",
                       .help = [] { return std::string("The most frames drawn in a second. 60 is the console's"); },
                       .step = StepCap, .value = CapName};
+
+constexpr Row kUltrawideRow{.kind = Kind::Toggle, .label = "Ultrawide view",
+                            .help = [] {
+                                const app::Mode m = ModeOf(Current());
+                                return std::string(m.width * 9 > m.height * 17 ? "Off: 16:9 with black at the sides"
+                                                                               : "For screens wider than 16:9");
+                            },
+                            .step = [](int) { pc::g_ultrawide = !pc::g_ultrawide; app::Save(); },
+                            .on = [] { return pc::g_ultrawide != 0; }};
 
 constexpr Row kDisplayRows[] = {
     {.kind = Kind::Choice, .label = "Display mode", .help = WindowHelp, .step = StepMode, .value = ModeName,
@@ -262,9 +282,11 @@ constexpr Row kDisplayRows[] = {
                                                 : "Display mode, resolution and monitor are as chosen"); },
      .step = [](int) { TryChosen(); }, .enabled = [] { return g_choosing; }},
     kRenderRow,
+    kUpscalingRow,
     {.kind = Kind::Toggle, .label = "V-Sync", .help = [] { return std::string("Shows whole frames only, without tearing"); },
      .step = [](int) { app::Get().vsync = !app::Get().vsync; app::Save(); }, .on = [] { return app::Get().vsync; }},
     kCapRow,
+    kUltrawideRow,
     {.kind = Kind::Toggle, .label = "HDR",
      .help = [] { return std::string(gpu::HdrOn() ? "HDR10 output" : "Needs a display with HDR switched on in Windows"); },
      .step = [](int) { app::Get().hdr_output = !app::Get().hdr_output; app::Save(); },
@@ -409,6 +431,7 @@ constexpr Row kPerformanceRows[] = {
      .step = [](int) { pc::g_frame_rate = !pc::g_frame_rate; app::Save(); },
      .on = [] { return pc::g_frame_rate.load(); }},
     kRenderRow,
+    kUpscalingRow,
     kCapRow,
     {.kind = Kind::Action, .label = "Reset to defaults", .help = [] { return std::string("This page only"); },
      .step = [](int) { Ask("Reset the performance settings?", ResetPerformance, nullptr); }},

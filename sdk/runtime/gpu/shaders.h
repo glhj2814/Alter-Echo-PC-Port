@@ -133,7 +133,8 @@ struct DrawConstants {
     std::array<std::array<float, 4>, 16> attr = UnsetAttributes();
     // QuadHlsl: a quad's position inputs, least x and y then greatest; all 0 holds no read
     float quad[4] = {};
-    float wide[4] = {1};  // the bound target's ScaleX over its ScaleY
+    // the bound target's ScaleX over its ScaleY; kWideFrame's float
+    float wide[4] = {1};
 };
 
 }  // namespace gpu

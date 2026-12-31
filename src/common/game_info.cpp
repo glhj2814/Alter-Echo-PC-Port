@@ -137,5 +137,6 @@ const app::GameInfo app::kGame = {
     .ui = Ui,                             // ImGui drawing each frame, the settings panel on F10
     .pad = PollPad,                        // changes a polled pad
     .rumble = Rumble,                     // changes a rumble before it is set
+    .frame_aspect = pc::FrameAspect,      // wider than 16:9 on such a screen
     .launcher = L"AlterEchoLauncher.exe",  // installs the renderers
 };

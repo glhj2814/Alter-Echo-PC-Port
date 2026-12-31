@@ -230,6 +230,24 @@ struct DrawnRect {
     float dy = 0;
 };
 
+// where the frame stands in a window of w x h, in its own shape with black around it
+struct FrameRect {
+    float x, y, w, h;
+};
+FrameRect ShownRect(uint32_t w, uint32_t h, bool wide_frame);
+
+// kWideFrame of the frame being drawn
+struct WideFrame {
+    bool on = false;
+    float narrower = 0;
+    bool Take(uint32_t id, const float* p, uint32_t n) {
+        if (id != kWideFrame) return false;
+        on = true;
+        narrower = n ? p[0] : 0;
+        return true;
+    }
+};
+
 // a drawn copy's taps round down a ratio a hair over a whole number
 constexpr float kTapsSlack = 1e-3f;
 // n x n taps for a w x h picture shown at vw x vh, so one drawn larger is averaged whole

@@ -73,14 +73,19 @@ const std::vector<Row>& Rows() {
         {Page::Display, Kind::Choice, "display_mode", "Display mode", "", "\"borderless\"",
          {{"Borderless", "\"borderless\""}, {"Fullscreen", "\"fullscreen\""}, {"Windowed", "\"windowed\""}}},
         {Page::Display, Kind::Resolution, "width", "Resolution",
-         "A shape of 3:2 or wider shows the game in 16:9, any other in 4:3.", "0", {}},
+         "A shape of 3:2 or wider shows the game in 16:9 or wider, any other in 4:3.", "0", {}},
         {Page::Display, Kind::Percent, "render_percent", "Render resolution",
          "Draws the game larger or smaller than the resolution above. More is sharper and slower.", "100", {}},
+        {Page::Display, Kind::Choice, "upscaling", "Upscaling",
+         "Sharpens the picture when the render resolution is below 100%. FSR 1 works on every graphics card.", "\"fsr1\"",
+         {{"AMD FSR 1", "\"fsr1\""}, {"Off", "\"off\""}}},
         {Page::Display, Kind::Toggle, "vsync", "Vertical sync", "Stops the picture from tearing.", "true", {}},
         {Page::Display, Kind::Choice, "fps_cap", "Maximum frame rate",
          "The game was made for 60. More is smoother and needs a faster PC.", "60",
          {{"30", "30"}, {"60", "60"}, {"75", "75"}, {"90", "90"}, {"120", "120"}, {"144", "144"}, {"165", "165"},
           {"240", "240"}, {"360", "360"}, {"Monitor's refresh rate", "1"}, {"Unlimited", "0"}}},
+        {Page::Display, Kind::Choice, "ultrawide", "Ultrawide view",
+         "On a screen wider than 16:9, such as 21:9, shows more of the level at the sides.", "1", {{"On", "1"}, {"Off", "0"}}},
         {Page::Display, Kind::Toggle, "hdr_output", "HDR output", "Used only on a screen with Windows HDR turned on.", "true", {}},
         {Page::Display, Kind::Choice, "colour_blind", "Colour blind mode", "", "0",
          {{"Off", "0"}, {"Protanopia", "1"}, {"Deuteranopia", "2"}, {"Tritanopia", "3"}}},
@@ -112,6 +117,9 @@ const std::vector<Row>& Rows() {
 
         {Page::System, Kind::Toggle, "pause_on_focus_loss", "Pause in the background",
          "Stops the game and its sound while another window is in front.", "true", {}},
+
+        {Page::System, Kind::Toggle, "mods", "Use mods",
+         "Folders in mods beside the game replace its files. Read when the game starts.", "true", {}},
 
         {Page::Textures, Kind::Toggle, "custom_textures", "Use replacement textures",
          "Draws the .png and .dds images in textures\\replacement in place of the game's own.", "true", {}},
@@ -146,7 +154,7 @@ int OptionIndex(const toml::table& t, const Row& row) {
     std::string_view key = row.key;
     // the game's own limits
     if (key == "colour_blind" || key == "audio_output") now = std::to_string(std::min<int64_t>(Number(t, row), 3));
-    if (key == "modern_controls" || key == "modern_camera") now = std::to_string(std::min<int64_t>(Number(t, row), 1));
+    if (key == "modern_controls" || key == "modern_camera" || key == "ultrawide") now = std::to_string(std::min<int64_t>(Number(t, row), 1));
     if (key == "camera_distance") now = std::to_string(std::min<int64_t>(Number(t, row), 2));
     if (key == "texture_dump_format") now = std::to_string(std::min<int64_t>(Number(t, row), 1));
     int fallback = -1;

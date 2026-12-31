@@ -42,6 +42,8 @@ Renderer ParseRenderer(const toml::table& t, Renderer fallback) {
 
 // by PostAA
 const char* kPostAA[] = {"off", "fxaa", "smaa"};
+// by Upscaling
+const char* kUpscaling[] = {"off", "fsr1"};
 // by RayTracing
 const char* kRayTracing[] = {"off", "low", "high"};
 constexpr std::pair<const char*, RayTracing Settings::*> kRaySettings[] = {
@@ -110,6 +112,9 @@ void Load() {
     std::string post = t["post_aa"].value_or(std::string(kPostAA[uint32_t(s.post_aa)]));
     for (uint32_t i = 0; i < std::size(kPostAA); i++)
         if (post == kPostAA[i]) s.post_aa = PostAA(i);
+    std::string upscaling = t["upscaling"].value_or(std::string(kUpscaling[uint32_t(s.upscaling)]));
+    for (uint32_t i = 0; i < std::size(kUpscaling); i++)
+        if (upscaling == kUpscaling[i]) s.upscaling = Upscaling(i);
     for (auto [key, to] : kRaySettings) {
         std::string rays = t[key].value_or(std::string(kRayTracing[uint32_t(s.*to)]));
         for (uint32_t i = 0; i < std::size(kRayTracing); i++)
@@ -122,6 +127,7 @@ void Load() {
     s.dump_textures = t["dump_textures"].value_or(s.dump_textures);
     s.texture_dump_format = std::min(t["texture_dump_format"].value_or(s.texture_dump_format), 1u);
     s.async_shaders = t["async_shaders"].value_or(s.async_shaders);
+    s.mods = t["mods"].value_or(s.mods);
     s.join_ip = t["join_ip"].value_or(s.join_ip);
     s.pause_on_focus_loss = t["pause_on_focus_loss"].value_or(s.pause_on_focus_loss);
     s.audio_output = std::min(t["audio_output"].value_or(s.audio_output), audio::kOutputMono);
@@ -153,6 +159,7 @@ toml::table Table() {
                   {"msaa_shading", s.msaa_shading},
                   {"ssaa", int64_t(s.ssaa)},
                   {"post_aa", kPostAA[uint32_t(s.post_aa)]},
+                  {"upscaling", kUpscaling[uint32_t(s.upscaling)]},
                   {"anisotropic_filtering", int64_t(s.aniso)},
                   {"renderer", kRenderers[uint32_t(s.renderer)]},
                   {"custom_textures", s.custom_textures},
@@ -160,6 +167,7 @@ toml::table Table() {
                   {"dump_textures", s.dump_textures},
                   {"texture_dump_format", int64_t(s.texture_dump_format)},
                   {"async_shaders", s.async_shaders},
+                  {"mods", s.mods},
                   {"join_ip", s.join_ip},
                   {"pause_on_focus_loss", s.pause_on_focus_loss},
                   {"audio_output", int64_t(s.audio_output)}};

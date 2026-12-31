@@ -6,6 +6,7 @@
 #include <fstream>
 #include <map>
 
+#include "app/mods.h"
 #include "kernel/disc.h"
 #include "kernel/kernel.h"
 #include "kernel/exports.h"
@@ -19,6 +20,7 @@ namespace {
 std::mutex g_links_lock;
 std::map<std::string, std::string> g_links;    // upper case "\??\D:" -> "\Device\CdRom0"
 std::map<std::string, fs::path> g_devices;     // upper case device -> host directory
+std::map<std::string, fs::path> g_mod_files;   // upper case path on the disc, "DATA\\X.BIN" -> a mod's file in its place
 constexpr char kCdRom[] = "\\DEVICE\\CDROM0";
 
 std::string Upper(std::string s) {
@@ -187,7 +189,41 @@ std::string ReadCString(uint32_t va, size_t max) {
     return s;
 }
 
+namespace {
+
+// before the title runs, so nothing takes a lock on them after
+void ListModFiles() {
+    g_mod_files.clear();
+    for (const fs::path& folder : app::mods::Folders("files")) {
+        std::error_code ec;
+        size_t before = g_mod_files.size(), taken = 0;
+        for (fs::recursive_directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+            std::error_code unread;
+            if (!it->is_regular_file(unread)) continue;
+            std::u8string name = it->path().lexically_relative(folder).u8string();
+            std::string key = Upper(Normalize(std::string(name.begin(), name.end())));
+            // the game's code is recompiled ahead, so another executable would not run
+            if (key.ends_with(".XBE")) continue;
+            if (!g_mod_files.emplace(key, it->path()).second) taken++;
+        }
+        std::u8string mod = folder.parent_path().filename().u8string();
+        LOGR("mod %s: %zu files, %zu more already replaced by another mod", reinterpret_cast<const char*>(mod.c_str()),
+             g_mod_files.size() - before, taken);
+    }
+}
+
+const fs::path* ModFile(const std::vector<std::string>& parts) {
+    if (g_mod_files.empty()) return nullptr;
+    std::string key;
+    for (const std::string& part : parts) key += (key.empty() ? "" : "\\") + Upper(part);
+    auto it = g_mod_files.find(key);
+    return it == g_mod_files.end() ? nullptr : &it->second;
+}
+
+}  // namespace
+
 void MountDefaults(const std::string& game_dir, const std::string& data_dir) {
+    ListModFiles();
     std::lock_guard<std::mutex> lock(g_links_lock);
     fs::path d = data_dir;
     g_devices[kCdRom] = game_dir;
@@ -268,8 +304,10 @@ Target Resolve(const std::string& xbox_path, uint32_t root_handle) {
     // no Xbox name holds ':', and fs::path would take "D:" as a host drive
     for (auto& part : parts)
         if (part.find(':') != std::string::npos) return {};
-    if (best->first == kCdRom)
+    if (best->first == kCdRom) {
+        if (const fs::path* mod = ModFile(parts)) return {mod->string()};
         if (const Disc* disc = MountedDisc()) return {{}, true, disc->Find(parts)};
+    }
     return {MatchCase(best->second, parts).string()};
 }
 

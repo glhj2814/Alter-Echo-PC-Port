@@ -29,6 +29,7 @@
 #include <unordered_set>
 
 #include "app/app.h"
+#include "app/mods.h"
 #include "core/log.h"
 #include "gpu/shaders.h"
 
@@ -175,8 +176,9 @@ std::string Utf8(const fs::path& p) {
     return std::string(s.begin(), s.end());
 }
 
+// adds dir's images, those already listed stay
 void ListPack(const fs::path& dir) {
-    g.files.clear();
+    size_t before = g.files.size();
     std::error_code ec;
     fs::recursive_directory_iterator it(dir, ec);
     for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
@@ -185,7 +187,7 @@ void ListPack(const fs::path& dir) {
         uint64_t key = image ? KeyInName(p.stem().wstring()) : 0;
         if (key) g.files.emplace(key, p);
     }
-    LOGR("texture pack: %zu images in %s", g.files.size(), Utf8(dir).c_str());
+    LOGR("texture pack: %zu images in %s", g.files.size() - before, Utf8(dir).c_str());
 }
 
 // DDS files
@@ -502,6 +504,8 @@ bool LatchSettings() {
     g.set = now;
     fs::path root = app::ExeDir() / "textures";
     g.pack_dir = root / "replacement";
+    // listed even when there is no replacement folder to watch
+    if (now.replacing && !app::mods::Folders("textures").empty()) g.changed = Clock::time_point{};
     if (now.dumping) {
         g.dump_dir = root / "dumps";
         std::error_code ec;
@@ -538,7 +542,9 @@ bool UpdatePackFiles() {
     NoteFolderChange(now);
     if (!g.changed || now - *g.changed < kSettle) return false;
     g.changed.reset();
+    g.files.clear();
     ListPack(g.pack_dir);
+    for (const fs::path& dir : app::mods::Folders("textures")) ListPack(dir);
     std::lock_guard l(g.lock);
     g.revision++;
     g.asked.clear();
