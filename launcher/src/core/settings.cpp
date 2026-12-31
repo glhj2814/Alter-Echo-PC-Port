@@ -140,8 +140,8 @@ const std::vector<Row>& Rows() {
         {Page::Controls, Kind::Choice, "camera_distance", "Camera distance", "For the Modern camera.", "1",
          {{"Near", "0"}, {"Normal", "1"}, {"Far", "2"}}},
         {Page::Controls, Kind::Choice, "time_dilation_speed", "Time Dilation speed",
-         "Lower gives you more time for each press. 100% is the original's.", "85",
-         {{"100%", "100"}, {"95%", "95"}, {"90%", "90"}, {"85%", "85"}, {"80%", "80"}, {"75%", "75"}, {"70%", "70"},
+         "100% is the original speed. Lower gives you more time for each press.", "85",
+         {{"100% (original)", "100"}, {"95%", "95"}, {"90%", "90"}, {"85%", "85"}, {"80%", "80"}, {"75%", "75"}, {"70%", "70"},
           {"65%", "65"}, {"60%", "60"}, {"55%", "55"}, {"50%", "50"}}},
     };
     return rows;

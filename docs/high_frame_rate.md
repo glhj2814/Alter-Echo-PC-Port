@@ -37,7 +37,10 @@ length and a player who presses on every beat. Beats without a press were the sa
 change from one to the next at a frame's end, so each can be up to one 60 Hz frame shorter at high rates; their motions are time based.
 On top of that the grid and its attacks run at "Time Dilation speed" (PC Settings, Controls), 85 % of the console's unless changed: the
 whole game's step is scaled while they are up (5C8C0), and the sounds that are fitted to a beat (6FCD0) with it. Whether the console
-itself held 60 there is not known; at 30 its own beats would be 4 to 7 % longer. The log has a line for each grid and its attacks.
+itself held 60 there is not known; at 30 its own beats would be 4 to 7 % longer. The log has a line for each grid and its attacks. The original's disc in an Xbox emulator, at 30 to 45 fps, gave 0.867 s
+for a beat without a press (56 beats). 100 % is therefore the original speed and 85 % a slowdown on purpose.
+A new press of a face button or the D-pad from 0.75 s into the attacks on ends them early, in the original too (135C00). A button still
+held from the grid does not. The log line says when a press did it.
 
 While the grid or its attacks run, holding a button never fast-forwards (`src/game/skip.cpp`).
 

@@ -578,7 +578,8 @@ constexpr Row kControlRows[] = {
                               : std::string("For the Modern camera");
     }, ModernCamera),
     Slider<pc::g_dilation_speed, 5>("Time Dilation speed", [] {
-        return Percent(pc::g_dilation_speed) + " of the original's. Lower gives you more time for each press";
+        return pc::g_dilation_speed == 100 ? std::string("100% is the original speed")
+                                           : Percent(pc::g_dilation_speed) + ". 100% is the original speed, lower gives more time";
     }),
     Slider<pc::g_vibration, 10>("Vibration strength", [] {
         return Percent(pc::g_vibration) + ". The game's own On and Off is in Options";

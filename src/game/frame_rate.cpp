@@ -41,6 +41,7 @@ constexpr uint32_t kStep = 0x1E8F90;                  // seconds, the step the w
 constexpr uint32_t kDilation = 0x5416B0 + 0x9C;       // its state
 constexpr uint32_t kGridUp = 2, kAttacks = 3;
 uint32_t g_beats = 0;
+bool g_cut = false;  // a press ended the attacks early
 
 float DilationSpeed() { return float(pc::g_dilation_speed) / 100; }
 
@@ -51,8 +52,10 @@ void LogDilation(uint32_t state, float step) {
     const double now = std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
     if (state != last) {
         if ((last == kGridUp || last == kAttacks) && now > began)
-            LOGR("Time Dilation: %s %.2f s, %.2f s of the game, %u beats, %.0f fps, speed %u%%", last == kGridUp ? "grid" : "attacks",
-                 now - began, game, g_beats, frames / (now - began), pc::g_dilation_speed.load());
+            LOGR("Time Dilation: %s %.2f s, %.2f s of the game, %u beats, %.0f fps, speed %u%%%s", last == kGridUp ? "grid" : "attacks",
+                 now - began, game, g_beats, frames / (now - began), pc::g_dilation_speed.load(),
+                 g_cut ? ", cut short by a press" : "");
+        g_cut = false;
         last = state;
         began = now;
         game = 0;
@@ -143,6 +146,17 @@ X86_FUNC(sub_00139C70) {
     W32(moving, was | 1);  // still on its way; the button that leaves the grid works as ever
     __imp__sub_00139C70(ctx, base);
     W32(moving, was);
+}
+
+// A frame of the attacks, thiscall (seconds, buttons): a new press of a face button or the D-pad ends them early from
+// 0.75 s on, as on the console. One that is only still held does not. For the log
+X86_EXTERN_FUNC(__imp__sub_00135C00);
+X86_FUNC(sub_00135C00) {
+    constexpr uint32_t kPressed = 0x10, kOver = 0x12;
+    const uint32_t attacks = ctx.ecx, buttons = R32(ctx.esp + 8);
+    const bool on = R32(attacks) != kOver;
+    __imp__sub_00135C00(ctx, base);
+    if (on && (buttons & kPressed) && R32(attacks) == kOver) g_cut = true;
 }
 
 // (sound, seconds): fits a sound of the grid or of its attacks to a beat, whose seconds are the game's
