@@ -21,7 +21,7 @@ It is a fan project, not connected with the game's makers or publisher.
 
 ## Installation
 
-- Unpack `AlterEcho.zip` into a folder of its own.
+- Download `AlterEcho.zip` from the [latest release](https://github.com/glhj2814/Alter-Echo-PC-Port/releases/latest) and unpack it into a folder of its own.
 - Run `AlterEchoLauncher.exe`. Its setup asks for your own copy of the game (the `.iso`, or the folder with the extracted files), checks it and lets you choose the renderer. The game stays where it is, or the launcher copies it into the `assets` folder.
 - Under HD extras, choose whether to add HD textures, HD movies and HD sounds. All are optional and can be added or removed later.
 - Press Play. The first start compiles the game's code for your PC, this only happens once and needs 1 GB of free space. It uses three quarters of the processor threads, `AlterEcho.exe --jobs 4` limits it to four compilers.
