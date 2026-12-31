@@ -151,6 +151,11 @@ late frames in the first 10 s including the one that ends the load, which is all
 | D3D12 | 4 of 586 | 1 of 600, 1 of 600 |
 | Vulkan | 6 of 591 | 1 of 600, 1 of 600 |
 
+Compiled shaders alone do not make a pipeline: on D3D12 the first draw with a new pipeline kept the last picture on screen until a build
+thread had made it, in every run. The pipelines a run draws with are now also kept (`<exe>_d3d12.pipelines` and `.passes`, in the same folder) and
+made on half the build threads as the next run starts, those with the antialiasing that is set. The first time an effect is ever drawn, it still waits.
+The effect on the frame times is not measured yet.
+
 ## Short spikes: another program on the graphics card
 
 In most runs 30 to 40 frames a second took some 3 ms longer, on a 30/60 Hz clock, with every renderer and at every resolution. The game then

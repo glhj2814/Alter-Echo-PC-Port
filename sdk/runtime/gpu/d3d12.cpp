@@ -24,6 +24,9 @@
 #include <optional>
 #include <unordered_map>
 #include <unordered_set>
+#include <utility>
+#include <variant>
+#include <vector>
 
 #include <imgui.h>
 #include <backends/imgui_impl_dx12.h>
@@ -210,6 +213,18 @@ constexpr D3D12_BLEND kPassSrc[] = {D3D12_BLEND_ONE, D3D12_BLEND_ONE, D3D12_BLEN
                                     D3D12_BLEND_ONE};
 constexpr D3D12_BLEND kPassDest[] = {D3D12_BLEND_ZERO, D3D12_BLEND_INV_SRC_ALPHA, D3D12_BLEND_INV_SRC_ALPHA,
                                      D3D12_BLEND_SRC_COLOR, D3D12_BLEND_ONE};
+
+// what a full screen pass's pipeline is made from; written to a file as it lies, so without gaps
+struct PassKey {
+    uint64_t pass = 0;  // in blit_psos_
+    uint64_t vs = 0;    // source hashes
+    uint64_t ps = 0;
+    uint32_t rtv = 0;
+    uint32_t blend = 0;
+    uint32_t samples = 1;
+    uint32_t unused = 0;
+};
+static_assert(sizeof(PassKey) == 40 && sizeof(PsoKey) == 192);
 
 struct Tex {
     ComPtr<ID3D12Resource> res;
@@ -414,6 +429,8 @@ private:
     void PostPipeline(const PsoKey& k, uint64_t hash);
     void TakeBuiltPipelines();
     ComPtr<ID3D12PipelineState> CreatePipeline(const PsoKey& k);
+    ComPtr<ID3D12PipelineState> CreatePassPipeline(const PassKey& k);
+    void WarmPipelines();
     void FillPipelineDesc(const PsoKey& k, ID3DBlob* vs, ID3DBlob* ps, D3D12_GRAPHICS_PIPELINE_STATE_DESC& d) const;
     void ExpandPoints(D3D12_GRAPHICS_PIPELINE_STATE_DESC& d, bool sprite);
     float TargetScale() const;  // the bound target's ScaleY
@@ -607,7 +624,12 @@ private:
     std::mutex built_lock_;
     std::vector<std::pair<uint64_t, ComPtr<ID3D12PipelineState>>> built_;  // under built_lock_
     std::vector<std::pair<uint64_t, ComPtr<ID3D12PipelineState>>> built_streams_;  // for stream_psos_, the same way
+    std::vector<std::pair<uint64_t, ComPtr<ID3D12PipelineState>>> built_passes_;   // for blit_psos_, the same way
     std::atomic<bool> built_ready_{false};
+    // the pipelines drawn with, PsoKey and PassKey, for the next run to make before a frame needs them
+    KeyStore kept_draws_, kept_passes_;
+    bool kept_open_ = false;
+    std::atomic<uint32_t> warm_left_{0};
     bool unfinished_ = false;  // this frame skipped a draw
     std::chrono::steady_clock::time_point shown_t_{};  // the last frame shown
     std::unordered_map<uint64_t, uint32_t> samplers_;
@@ -733,6 +755,7 @@ bool D3D12Backend::Init(uint32_t width, uint32_t height) {
     LoadSettings();
     Begin();
     if (hooks_) hooks_->Reset(*this);
+    WarmPipelines();
     LOGI("d3d12: %ux%u guest, %ux%u window, render scale %.3f", width, height, bb_w_, bb_h_, scale_);
     return true;
 }
@@ -772,6 +795,7 @@ bool D3D12Backend::CreateDevice() {
     g_can_ray_trace = rays_.Init(dev_.Get());
     D3D12_COMMAND_QUEUE_DESC qd{};
     qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+    qd.Priority = D3D12_COMMAND_QUEUE_PRIORITY_HIGH;  // a browser drawing beside the game delayed its frames
     dev_->CreateCommandQueue(&qd, IID_PPV_ARGS(&queue_));
     ComPtr<IDXGIFactory5> f5;
     BOOL tear = FALSE;
@@ -1597,22 +1621,30 @@ bool D3D12Backend::ReadTexel(Picture& picture, uint32_t x, uint32_t y, void* tex
 // kept in blit_psos_; null when it can't be made
 ID3D12PipelineState* D3D12Backend::EnsurePassPipeline(const PassInfo& p, DXGI_FORMAT rtv, uint32_t samples) {
     const uint32_t tail[3] = {uint32_t(rtv), uint32_t(p.blend), samples};
-    auto& pso = blit_psos_[Hash(tail, sizeof(tail), PassSourceHash(p))];
+    PassKey k{.pass = Hash(tail, sizeof(tail), PassSourceHash(p)), .rtv = tail[0], .blend = tail[1], .samples = samples};
+    if (built_ready_) TakeBuiltPipelines();
+    auto& pso = blit_psos_[k.pass];
     if (pso) return pso.Get();
-    uint64_t h;
-    ID3DBlob* vs = Compile(p.hlsl, p.vs, "vs_5_0", h);
-    ID3DBlob* ps = Compile(p.hlsl, p.ps, "ps_5_0", h);
-    if (!vs || !ps) return nullptr;
-    D3D12_GRAPHICS_PIPELINE_STATE_DESC d = FullScreenPipelineDesc(vs, ps, rtv, samples);
+    if (!Compile(p.hlsl, p.vs, "vs_5_0", k.vs) || !Compile(p.hlsl, p.ps, "ps_5_0", k.ps)) return nullptr;
+    pso = CreatePassPipeline(k);
+    if (pso) kept_passes_.Add(&k);
+    return pso.Get();
+}
+
+// any thread; both shaders have compiled
+ComPtr<ID3D12PipelineState> D3D12Backend::CreatePassPipeline(const PassKey& k) {
+    D3D12_GRAPHICS_PIPELINE_STATE_DESC d =
+        FullScreenPipelineDesc(shaders_.Code(k.vs), shaders_.Code(k.ps), DXGI_FORMAT(k.rtv), k.samples);
     auto& b = d.BlendState.RenderTarget[0];
-    b.BlendEnable = p.blend != PassBlend::None;
-    b.SrcBlend = kPassSrc[size_t(p.blend)];
-    b.DestBlend = kPassDest[size_t(p.blend)];
+    b.BlendEnable = PassBlend(k.blend) != PassBlend::None;
+    b.SrcBlend = kPassSrc[k.blend];
+    b.DestBlend = kPassDest[k.blend];
     b.SrcBlendAlpha = D3D12_BLEND_ZERO;
     b.DestBlendAlpha = D3D12_BLEND_ONE;
     b.BlendOp = b.BlendOpAlpha = D3D12_BLEND_OP_ADD;
+    ComPtr<ID3D12PipelineState> pso;
     if (FAILED(dev_->CreateGraphicsPipelineState(&d, IID_PPV_ARGS(&pso)))) return nullptr;
-    return pso.Get();
+    return pso;
 }
 
 // into rtv, whose resource the caller made a render target
@@ -1805,6 +1837,7 @@ ID3D12PipelineState* D3D12Backend::EnsurePipeline(const PsoKey& k, bool wait) {
     uint64_t h = Hash(&k, sizeof(k));
     auto it = psos_.find(h);
     if (it != psos_.end()) return it->second.Get();
+    kept_draws_.Add(&k);
     if (app::Get().async_shaders && !wait && !cap_.file) {
         PostPipeline(k, h);
         return nullptr;
@@ -1834,8 +1867,59 @@ void D3D12Backend::TakeBuiltPipelines() {
         building_.erase(hash);
     }
     built_.clear();
+    for (auto& [hash, pso] : built_passes_) {
+        auto& to = blit_psos_[hash];
+        if (!to) to = std::move(pso);
+    }
+    built_passes_.clear();
     for (auto& [hash, pso] : built_streams_) stream_psos_[hash] = std::move(pso);
     built_streams_.clear();
+}
+
+// Has the build threads make what earlier runs drew with at this antialiasing: a pipeline made when its first draw comes
+// holds the picture until it is there. Those whose shaders are not kept are left to that draw
+void D3D12Backend::WarmPipelines() {
+    if (!app::Get().async_shaders) return;
+    if (!std::exchange(kept_open_, true)) {
+        kept_draws_.Open(shaders_.File(".pipelines"), sizeof(PsoKey));
+        kept_passes_.Open(shaders_.File(".passes"), sizeof(PassKey));
+    }
+    struct Job {
+        uint64_t hash;
+        std::variant<PsoKey, PassKey> key;
+    };
+    std::vector<Job> jobs;
+    auto wanted = [&](uint32_t samples) { return samples <= 1 || samples == msaa_; };
+    for (size_t i = 0; i < kept_draws_.Count(); i++) {
+        PsoKey k;
+        std::memcpy(&k, kept_draws_.At(i), sizeof(k));
+        const uint64_t h = Hash(&k, sizeof(k));
+        if (wanted(k.samples) && !psos_.contains(h)) jobs.push_back({h, k});
+    }
+    for (size_t i = 0; i < kept_passes_.Count(); i++) {
+        PassKey k;
+        std::memcpy(&k, kept_passes_.At(i), sizeof(k));
+        if (wanted(k.samples) && k.blend < std::size(kPassSrc) && !blit_psos_.contains(k.pass)) jobs.push_back({k.pass, k});
+    }
+    if (jobs.empty()) return;
+    LOGR("Pipelines kept from earlier runs: %zu made ahead", jobs.size());
+    warm_left_ += uint32_t(jobs.size());
+    for (Job& j : jobs) {
+        PostBuildLater([this, j = std::move(j)] {
+            const PsoKey* draw = std::get_if<PsoKey>(&j.key);
+            const PassKey* pass = std::get_if<PassKey>(&j.key);
+            ComPtr<ID3D12PipelineState> pso;
+            if (shaders_.Kept(draw ? draw->vs : pass->vs) && shaders_.Kept(draw ? draw->ps : pass->ps)) {
+                pso = draw ? CreatePipeline(*draw) : CreatePassPipeline(*pass);
+            }
+            if (pso) {
+                std::lock_guard lock(built_lock_);
+                (draw ? built_ : built_passes_).emplace_back(j.hash, std::move(pso));
+                built_ready_ = true;
+            }
+            if (--warm_left_ == 0) LOGR("Pipelines kept from earlier runs: done");
+        });
+    }
 }
 
 // any thread
@@ -3559,7 +3643,7 @@ void D3D12Backend::ApplySettings() {
     bool scaled = std::fabs(want - scale_) > 1e-4f || std::fabs(stretch - stretch_) > 1e-4f;
     if (scaled || remake || msaa != msaa_) {
         Flush();
-        msaa_ = msaa;
+        if (std::exchange(msaa_, msaa) != msaa) WarmPipelines();
         for (auto& [key, tg] : targets_) (tg.depth ? free_dsv_ : free_rtv_).push_back(tg.view);
         std::unordered_map<uint64_t, Target> old;
         old.swap(targets_);

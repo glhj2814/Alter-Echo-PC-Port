@@ -15,6 +15,7 @@
 #include <csignal>
 #include <cstdlib>
 #include <cwchar>
+#include <mutex>
 #include <thread>
 
 #include <imgui.h>
@@ -258,6 +259,26 @@ uint32_t RefreshRate() {
     return rate;
 }
 
+// Sleep ends up to a few ms late when other programs keep the processor busy; this timer, from Windows 10 1803 on, is
+// closer
+void SleepFor(std::chrono::nanoseconds t) {
+    static HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    LARGE_INTEGER due;
+    due.QuadPart = -(t.count() / 100);
+    if (timer && SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) WaitForSingleObject(timer, INFINITE);
+    else Sleep(1);
+}
+
+// Once, by the title's thread that presents: ahead of other programs' threads and of the shader builds, and never on the
+// power saving terms Windows 11 has for programs it takes for a background task
+void KeepSteady() {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    PROCESS_POWER_THROTTLING_STATE p{};
+    p.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    p.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
+    SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &p, sizeof(p));
+}
+
 }  // namespace
 
 uint32_t RefreshCap() {
@@ -268,6 +289,8 @@ uint32_t RefreshCap() {
 void Pace() {
     using clock = std::chrono::steady_clock;
     static clock::time_point next = clock::now();
+    static std::once_flag steady;
+    std::call_once(steady, KeepSteady);
     uint32_t cap = Get().fps_cap;
     if (cap == kFpsCapRefresh) cap = RefreshCap();
     auto now = clock::now();
@@ -278,7 +301,8 @@ void Pace() {
     auto period = std::chrono::nanoseconds(1000000000ull / cap);
     next += period;
     if (next < now - period) next = now;
-    while (clock::now() + std::chrono::milliseconds(2) < next) Sleep(1);
+    constexpr std::chrono::milliseconds kClose{1};  // the rest is waited out actively
+    for (now = clock::now(); now + kClose < next; now = clock::now()) SleepFor(next - now - kClose);
     while (clock::now() < next) std::this_thread::yield();
 }
 
