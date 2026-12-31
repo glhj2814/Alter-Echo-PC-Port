@@ -21,6 +21,35 @@ else()
 endif()
 include(${SDK}/cmake/XbeRecomp.cmake)
 
+# Everything that builds without the game, for .github/workflows/build.yml: the port's own code and the SDK's compiled
+# but not linked, since the game's code they call is made from the player's copy, and the launcher with its tests
+option(PORT_CHECK "Compile the port's code without the game, build the launcher and its tests" OFF)
+if(PORT_CHECK)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(CHECK ${CMAKE_BINARY_DIR}/port_check)
+    execute_process(COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/scripts/image_symbols.py ${CHECK}
+        COMMAND_ERROR_IS_FATAL ANY)
+    file(GLOB CHECK_SOURCES CONFIGURE_DEPENDS src/*/*.cpp)
+    list(FILTER CHECK_SOURCES EXCLUDE REGEX "/src/code/")  # includes what script_image made of the game's scripts
+    add_library(port_check OBJECT ${XBE_RUNTIME_SOURCES} ${CHECK_SOURCES})
+    add_dependencies(port_check xbe_renderer_build)
+    target_include_directories(port_check PRIVATE src ${XBE_SDK_DIR}/runtime ${CHECK} ${XBE_RENDERER_BUILD})
+    target_include_directories(port_check SYSTEM PRIVATE ${imgui_SOURCE_DIR})
+    target_compile_options(port_check PRIVATE -fno-strict-aliasing)
+    target_compile_definitions(port_check PRIVATE UNICODE _UNICODE _CRT_SECURE_NO_WARNINGS)
+    target_link_libraries(port_check PRIVATE tomlplusplus::tomlplusplus)
+    enable_testing()
+    set(LAUNCHER_TESTS ON)
+    add_subdirectory(launcher)
+    add_executable(orbit_camera_test tests/orbit_camera_test.cpp)
+    target_include_directories(orbit_camera_test PRIVATE src)
+    add_test(NAME orbit_camera_test COMMAND orbit_camera_test)
+    add_executable(motion_match_test tests/motion_match_test.cpp)
+    target_include_directories(motion_match_test PRIVATE sdk/runtime)
+    add_test(NAME motion_match_test COMMAND motion_match_test)
+    return()
+endif()
+
 file(GLOB XBE_HOST_SOURCES CONFIGURE_DEPENDS src/*/*.cpp)
 list(FILTER XBE_HOST_SOURCES EXCLUDE REGEX "/src/(game|code)/")
 

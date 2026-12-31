@@ -10,6 +10,7 @@
 #include <dxgi1_6.h>
 #include <wrl/client.h>
 
+#include <atomic>
 #include <mutex>
 #include <thread>
 
@@ -27,6 +28,7 @@ namespace {
 std::mutex g_lock;
 Graphics g_picked;  // Automatic's values at the last look
 Preset g_picked_preset = Preset::Medium;
+std::atomic<uint32_t> g_steady{0};  // Ultra's rate at the last look
 
 // the card the renderers take: Windows' fastest. The device is made only for one the table does not have
 void AskCard(presets::Pc& pc) {
@@ -83,6 +85,11 @@ presets::Pc ThisPc() {
     }
     if (s.renderer == Renderer::D3D12)
         for (RayTracing r : {s.ray_tracing, s.ray_shadows, s.ray_bounce, s.ray_glow}) pc.rays += uint32_t(r);
+    // FSR 3 draws and traces fewer pixels than it shows
+    if (const size_t up = size_t(s.upscaling); pc.rays && s.upscaling >= Upscaling::Fsr3Quality && up < size_t(kUpscalings)) {
+        pc.width = uint32_t(float(pc.width) * kUpscalingPart[up]);
+        pc.height = uint32_t(float(pc.height) * kUpscalingPart[up]);
+    }
     return pc;
 }
 
@@ -138,8 +145,14 @@ void ApplyPreset(Preset p) {
     std::lock_guard lock(g_lock);
     Get().preset = p;
     if (p == Preset::Custom) return;
-    if (p != Preset::Automatic) return Set(presets::Values(p));
     const presets::Pc pc = ThisPc();
+    if (p == Preset::Ultra) {
+        const uint32_t steady = presets::SteadyFps(pc);
+        if (g_steady.exchange(steady) != steady)
+            LOGR("Graphics preset: ultra, %u fps for %s at %ux%u and %u Hz (ray tracing %u of 8)", steady,
+                 pc.card.empty() ? "an unknown card" : pc.card.c_str(), pc.width, pc.height, pc.hz, pc.rays);
+    }
+    if (p != Preset::Automatic) return Set(presets::Values(p));
     const presets::Pick pick = presets::Recommend(pc);
     g_picked = pick.graphics;
     g_picked_preset = pick.preset;
@@ -150,8 +163,10 @@ void ApplyPreset(Preset p) {
 }
 
 void RefreshPreset() {
-    if (Get().preset == Preset::Automatic) ApplyPreset(Preset::Automatic);
+    if (Preset p = Get().preset; p == Preset::Automatic || p == Preset::Ultra) ApplyPreset(p);
 }
+
+uint32_t SteadyRate() { return Get().preset == Preset::Ultra ? g_steady.load() : 0; }
 
 Preset AutomaticPreset() {
     std::lock_guard lock(g_lock);

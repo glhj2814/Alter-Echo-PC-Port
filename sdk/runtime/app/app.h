@@ -26,8 +26,15 @@ Renderer DefaultRenderer();
 
 // smooths the finished 3D picture, before the display, texts and menus are drawn over it
 enum class PostAA : uint32_t { Off, Fxaa, Smaa };
+// a picture drawn smaller than it is shown. FSR 1 brings a render_percent under 100 to size, Off stretches it; FSR 3 (where
+// Fsr3() says so, elsewhere FSR 1) has sizes of its own for the 3D picture, kUpscalingPart
+enum class Upscaling : uint32_t { Off, Fsr1, Fsr3Quality, Fsr3Balanced, Fsr3Performance, Fsr3Native };
+constexpr uint32_t kUpscalings = 6, kUpscalingsPlain = 2;  // all, and those every renderer has
+constexpr const char* kUpscalingNames[kUpscalings] = {"Off", "FSR 1", "FSR 3 Quality", "FSR 3 Balanced", "FSR 3 Performance",
+                                                      "FSR 3 Native"};
+constexpr float kUpscalingPart[kUpscalings] = {1, 1, 0.67f, 0.59f, 0.5f, 1};  // of the size shown, a side
 // the ray tracing settings, where gpu::g_can_ray_trace
-enum class RayTracing : uint32_t { Off, Low, High };
+enum class RayTracing : uint32_t { Off, Low, High, Path };  // Path: ray_bounce alone
 
 struct Settings {
     std::string monitor;  // a Monitor::device, empty for the primary
@@ -43,6 +50,8 @@ struct Settings {
     bool msaa_shading = false;       // with msaa: every sample shaded, not only the edges
     uint32_t ssaa = 100;             // percent a side: 100 off, 150 or 200 drawn that much larger and averaged
     PostAA post_aa = PostAA::Off;
+    Upscaling upscaling = Upscaling::Fsr1;
+    bool frame_generation = false;               // a made up frame between two drawn ones, where gpu::kCanGenerate
     RayTracing ray_tracing = RayTracing::Off;    // ambient occlusion: shade where surfaces meet
     RayTracing ray_shadows = RayTracing::Off;    // the characters' shadows, in place of the title's shadow pictures
     RayTracing ray_bounce = RayTracing::Off;     // light and colour from the surfaces around
@@ -54,6 +63,7 @@ struct Settings {
     bool dump_textures = false;      // each texture once into textures\dumps\ beside the exe
     uint32_t texture_dump_format = 0;  // 0 PNG, 1 DDS
     bool async_shaders = true;         // draws wait for new shaders off the render thread, settings file only
+    bool mods = true;                  // folders in mods\ beside the exe replace the game's files, read at the start
     bool pause_on_focus_loss = true;   // the game and its sound stop while the window is in the background
     uint32_t audio_output = 0;         // audio::kOutputAuto, Stereo, Surround or Mono
     presets::Preset preset = presets::Preset::Automatic;  // what set antialiasing, filtering, render_percent, fps_cap and HD
@@ -68,7 +78,10 @@ void LogSystem();    // the machine and the settings, at a run's start
 void ApplyDisplay();  // any thread
 // graphics_preset.cpp, any thread. None of these saves; Save itself turns the preset to Custom when a setting it made was changed
 void ApplyPreset(presets::Preset p);   // Custom leaves the settings as they are
-void RefreshPreset();                  // after a change of monitor or resolution: Automatic picks again
+void RefreshPreset();                  // after a change of monitor or resolution: Automatic and Ultra's rate again
+uint32_t SteadyRate();                 // with Ultra the frame rate this PC holds, else 0
+uint32_t FrameCap();                   // main.cpp: the frames drawn in a second at most, 0 without a cap
+uint32_t RefreshCap();                 // main.cpp: what kFpsCapRefresh stands for now, 0 if Windows doesn't say
 presets::Preset AutomaticPreset();     // what Automatic stands for on this PC
 void SetAa(const presets::Aa& aa);
 int AaIndex();                         // in presets::AaChoices(), -1 for a mix of the player's own
@@ -88,6 +101,10 @@ struct Monitor {
 std::vector<Monitor> Monitors();               // the connected ones in number order, never empty
 void* FindMonitor(const std::string& device);  // HMONITOR, the primary for empty or an unplugged one
 float RenderScale(uint32_t guest_height);
+// FSR 3 is chosen and this renderer has it. render_percent and ssaa then count for nothing
+bool Fsr3();
+Upscaling UsedUpscaling();  // FSR 1 where FSR 3 is chosen and isn't there
+void StepUpscaling(int step);  // over those this renderer has
 // the output is 3:2 or wider: the console reports a widescreen TV and the frame is shown 16:9, else 4:3 as on a 4:3 TV
 bool Widescreen();
 // any thread: the shape the frame is shown at, GameInfo::frame_aspect, else the console's 16:9 or 4:3

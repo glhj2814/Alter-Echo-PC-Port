@@ -27,6 +27,8 @@ constexpr auto kHoldMax = std::chrono::milliseconds(200);
 
 // runs job on a build thread
 void PostBuild(std::function<void()> job);
+// the same for work no frame waits for: after every job of PostBuild, on half the threads
+void PostBuildLater(std::function<void()> job);
 // drops the jobs not started and waits for the running ones, before the renderer they reach goes
 void DropBuilds();
 
@@ -43,6 +45,10 @@ public:
     uint64_t Register(std::string src, const char* entry, const char* profile);
     ID3DBlob* Code(uint64_t hash);  // null when it does not compile, the errors logged once
     bool Ready(uint64_t hash);      // Code returns at once
+    // the same for one that may not have been registered yet, taken from an earlier run's then
+    bool Kept(uint64_t hash);
+    // beside the compiled shaders, named as they are but for the ending
+    std::filesystem::path File(const char* ending) const;
     struct Pair {
         ID3DBlob* vs;
         ID3DBlob* ps;

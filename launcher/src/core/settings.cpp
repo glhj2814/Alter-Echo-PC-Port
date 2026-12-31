@@ -73,14 +73,22 @@ const std::vector<Row>& Rows() {
         {Page::Display, Kind::Choice, "display_mode", "Display mode", "", "\"borderless\"",
          {{"Borderless", "\"borderless\""}, {"Fullscreen", "\"fullscreen\""}, {"Windowed", "\"windowed\""}}},
         {Page::Display, Kind::Resolution, "width", "Resolution",
-         "A shape of 3:2 or wider shows the game in 16:9, any other in 4:3.", "0", {}},
+         "A shape of 3:2 or wider shows the game in 16:9 or wider, any other in 4:3.", "0", {}},
         {Page::Display, Kind::Percent, "render_percent", "Render resolution",
          "Draws the game larger or smaller than the resolution above. More is sharper and slower.", "100", {}},
+        {Page::Display, Kind::Choice, "upscaling", "Upscaling",
+         "FSR 1 sharpens a render resolution below 100%. FSR 3 needs Direct3D 12, smooths edges and sets the render resolution itself.", "\"fsr1\"",
+         {{"AMD FSR 1", "\"fsr1\""}, {"AMD FSR 3 Quality", "\"fsr3_quality\""}, {"AMD FSR 3 Balanced", "\"fsr3_balanced\""},
+          {"AMD FSR 3 Performance", "\"fsr3_performance\""}, {"AMD FSR 3 Native, slower than off", "\"fsr3_native\""}, {"Off", "\"off\""}}},
+        {Page::Display, Kind::Toggle, "frame_generation", "Frame generation",
+         "Shows a made up frame between two drawn ones, by AMD FSR 3. Best from 60 drawn frames up; needs Direct3D 12.", "false", {}},
         {Page::Display, Kind::Toggle, "vsync", "Vertical sync", "Stops the picture from tearing.", "true", {}},
         {Page::Display, Kind::Choice, "fps_cap", "Maximum frame rate",
          "The game was made for 60. More is smoother and needs a faster PC.", "60",
          {{"30", "30"}, {"60", "60"}, {"75", "75"}, {"90", "90"}, {"120", "120"}, {"144", "144"}, {"165", "165"},
           {"240", "240"}, {"360", "360"}, {"Monitor's refresh rate", "1"}, {"Unlimited", "0"}}},
+        {Page::Display, Kind::Choice, "ultrawide", "Ultrawide view",
+         "On a screen wider than 16:9, such as 21:9, shows more of the level at the sides.", "1", {{"On", "1"}, {"Off", "0"}}},
         {Page::Display, Kind::Toggle, "hdr_output", "HDR output", "Used only on a screen with Windows HDR turned on.", "true", {}},
         {Page::Display, Kind::Choice, "colour_blind", "Colour blind mode", "", "0",
          {{"Off", "0"}, {"Protanopia", "1"}, {"Deuteranopia", "2"}, {"Tritanopia", "3"}}},
@@ -96,8 +104,8 @@ const std::vector<Row>& Rows() {
          "Shadows of characters by ray tracing, sharp where they touch the ground. Needs the same.", "\"off\"",
          {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}}},
         {Page::Graphics, Kind::Choice, "ray_traced_bounce_light", "Ray traced bounce light",
-         "Surfaces light each other in their colors. Costs speed and needs the same.", "\"off\"",
-         {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}}},
+         "Surfaces light each other. Path traced follows the light over several, for the fastest cards. Needs the same.", "\"off\"",
+         {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}, {"Path traced", "\"path\""}}},
         {Page::Graphics, Kind::Choice, "ray_traced_effect_light", "Ray traced effect light",
          "Beams, shots and sparks light what is around them. Needs the same.", "\"off\"",
          {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}}},
@@ -113,6 +121,9 @@ const std::vector<Row>& Rows() {
         {Page::System, Kind::Toggle, "pause_on_focus_loss", "Pause in the background",
          "Stops the game and its sound while another window is in front.", "true", {}},
 
+        {Page::System, Kind::Toggle, "mods", "Use mods",
+         "Folders in mods beside the game replace its files. Read when the game starts.", "true", {}},
+
         {Page::Textures, Kind::Toggle, "custom_textures", "Use replacement textures",
          "Draws the .png and .dds images in textures\\replacement in place of the game's own.", "true", {}},
         {Page::Textures, Kind::Toggle, "dump_textures", "Save the game's textures",
@@ -121,13 +132,17 @@ const std::vector<Row>& Rows() {
          "DDS keeps the original compression and smaller sizes.", "0", {{"PNG", "0"}, {"DDS", "1"}}},
 
         {Page::Controls, Kind::Choice, "modern_controls", "Control scheme",
-         "Modern, in the gun form: the triggers fire, LB and RB morph, the D-pad changes guns, a left stick click absorbs bullets.", "1",
+         "Modern, in every form: RT attacks, LT blocks, LB and RB morph. In the gun form the D-pad changes guns.", "1",
          {{"Modern", "1"}, {"Original", "0"}}},
         {Page::Controls, Kind::Choice, "modern_camera", "Camera",
          "Modern turns freely in every direction and comes back behind you as you run on. The D-pad does it at once.", "1",
          {{"Modern", "1"}, {"Original", "0"}}},
         {Page::Controls, Kind::Choice, "camera_distance", "Camera distance", "For the Modern camera.", "1",
          {{"Near", "0"}, {"Normal", "1"}, {"Far", "2"}}},
+        {Page::Controls, Kind::Choice, "time_dilation_speed", "Time Dilation speed",
+         "100% is the original speed. Lower gives you more time for each press.", "85",
+         {{"100% (original)", "100"}, {"95%", "95"}, {"90%", "90"}, {"85%", "85"}, {"80%", "80"}, {"75%", "75"}, {"70%", "70"},
+          {"65%", "65"}, {"60%", "60"}, {"55%", "55"}, {"50%", "50"}}},
     };
     return rows;
 }
@@ -146,7 +161,7 @@ int OptionIndex(const toml::table& t, const Row& row) {
     std::string_view key = row.key;
     // the game's own limits
     if (key == "colour_blind" || key == "audio_output") now = std::to_string(std::min<int64_t>(Number(t, row), 3));
-    if (key == "modern_controls" || key == "modern_camera") now = std::to_string(std::min<int64_t>(Number(t, row), 1));
+    if (key == "modern_controls" || key == "modern_camera" || key == "ultrawide") now = std::to_string(std::min<int64_t>(Number(t, row), 1));
     if (key == "camera_distance") now = std::to_string(std::min<int64_t>(Number(t, row), 2));
     if (key == "texture_dump_format") now = std::to_string(std::min<int64_t>(Number(t, row), 1));
     int fallback = -1;
@@ -195,7 +210,7 @@ uint32_t RaysOf(const toml::table& t) {
     uint32_t rays = 0;
     for (const char* key : {"ray_tracing", "ray_traced_shadows", "ray_traced_bounce_light", "ray_traced_effect_light"}) {
         const std::string value = Text(t, key);
-        rays += value == "high" ? 2 : value == "low" ? 1 : 0;
+        rays += value == "path" ? 3 : value == "high" ? 2 : value == "low" ? 1 : 0;
     }
     return rays;
 }

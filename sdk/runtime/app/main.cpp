@@ -10,11 +10,14 @@
 #include <timeapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <cwchar>
+#include <mutex>
 #include <thread>
+#include <vector>
 
 #include <imgui.h>
 #include <backends/imgui_impl_win32.h>
@@ -241,8 +244,8 @@ namespace {
 // the game window's monitor's refresh rate, read again each second (a mode change, a move to another monitor); 0
 // when unreadable
 uint32_t RefreshRate() {
-    static uint32_t rate = 0;
-    static ULONGLONG next = 0;
+    static std::atomic<uint32_t> rate{0};
+    static std::atomic<ULONGLONG> next{0};
     if (ULONGLONG now = GetTickCount64(); now >= next) {
         next = now + 1000;
         MONITORINFOEXW mi{};
@@ -257,13 +260,85 @@ uint32_t RefreshRate() {
     return rate;
 }
 
+// Sleep ends up to a few ms late when other programs keep the processor busy; this timer, from Windows 10 1803 on, is
+// closer
+void SleepFor(std::chrono::nanoseconds t) {
+    static HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+    LARGE_INTEGER due;
+    due.QuadPart = -(t.count() / 100);
+    if (timer && SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE)) WaitForSingleObject(timer, INFINITE);
+    else Sleep(1);
+}
+
+// Once, by the title's thread that presents: ahead of other programs' threads and of the shader builds, and never on the
+// power saving terms Windows 11 has for programs it takes for a background task
+void KeepSteady() {
+    SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_ABOVE_NORMAL);
+    PROCESS_POWER_THROTTLING_STATE p{};
+    p.Version = PROCESS_POWER_THROTTLING_CURRENT_VERSION;
+    p.ControlMask = PROCESS_POWER_THROTTLING_EXECUTION_SPEED;
+    SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &p, sizeof(p));
+}
+
+// a line in the log every ten seconds: a playtest's report says when and how much the frame rate gave way. Late is a frame
+// that took half as long again as the average of its ten seconds
+void LogFrames(std::chrono::steady_clock::time_point now) {
+    constexpr float kEvery = 10000;  // ms
+    static std::chrono::steady_clock::time_point last = now;
+    static std::vector<float> frames, cards;
+    static float total = 0, card = 0;
+    const float ms = std::chrono::duration<float, std::milli>(now - last).count();
+    last = now;
+    if (ms <= 0) return;
+    frames.push_back(ms);
+    cards.push_back(gpu::g_card_ms);
+    card += cards.back();
+    if ((total += ms) < kEvery) return;
+    const float average = total / float(frames.size());
+    const auto late = std::count_if(frames.begin(), frames.end(), [&](float t) { return t > average * 1.5f; });
+    char rays[96] = "";
+    if (card > 0) {
+        // the card's time for a frame is known three frames later, give or take one. Late by it is one that it worked on
+        // for longer than an average frame lasts; the other late ones are the processor's
+        const float usual = card / float(cards.size());
+        int by_card = 0;
+        for (size_t i = 0; i < frames.size(); i++) {
+            if (frames[i] <= average * 1.5f) continue;
+            float worked = 0;
+            for (size_t k = i + 2; k <= i + 4 && k < cards.size(); k++) worked = std::max(worked, cards[k]);
+            by_card += worked > average * 1.25f;
+        }
+        std::snprintf(rays, sizeof(rays), ", %d of the late by the card, card %.1f ms, rays lowered by %d", by_card, usual,
+                      gpu::g_rays_lowered.load());
+    }
+    LOGR("frames: %.1f fps drawn, %d of %zu late, longest %.1f ms%s%s", 1000 / average, int(late), frames.size(),
+         *std::max_element(frames.begin(), frames.end()), rays, gpu::g_generating ? ", frame generation on" : "");
+    frames.clear();
+    cards.clear();
+    total = card = 0;
+}
+
 }  // namespace
+
+uint32_t RefreshCap() {
+    const uint32_t hz = RefreshRate(), steady = SteadyRate();
+    // with frame generation every frame drawn is shown with a made up one
+    const uint32_t most = gpu::g_generating ? hz / 2 : hz;
+    return most && steady ? std::min(most, steady) : most;
+}
+
+uint32_t FrameCap() {
+    const uint32_t cap = Get().fps_cap;
+    return cap == kFpsCapRefresh ? RefreshCap() : gpu::g_generating ? (cap + 1) / 2 : cap;
+}
 
 void Pace() {
     using clock = std::chrono::steady_clock;
     static clock::time_point next = clock::now();
-    uint32_t cap = Get().fps_cap;
-    if (cap == kFpsCapRefresh) cap = RefreshRate();
+    static std::once_flag steady;
+    std::call_once(steady, KeepSteady);
+    LogFrames(clock::now());
+    const uint32_t cap = FrameCap();
     auto now = clock::now();
     if (!cap) {
         next = now;
@@ -272,7 +347,8 @@ void Pace() {
     auto period = std::chrono::nanoseconds(1000000000ull / cap);
     next += period;
     if (next < now - period) next = now;
-    while (clock::now() + std::chrono::milliseconds(2) < next) Sleep(1);
+    constexpr std::chrono::milliseconds kClose{1};  // the rest is waited out actively
+    for (now = clock::now(); now + kClose < next; now = clock::now()) SleepFor(next - now - kClose);
     while (clock::now() < next) std::this_thread::yield();
 }
 

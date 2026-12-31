@@ -51,11 +51,12 @@ void Menu(bool open);
 void Capture(bool on);
 void GunForm();  // the gun node's aim is up this frame
 
-// The Modern controls: what each of the pad's controls does in the gun form and in a gun node. Everywhere else, and in
-// every menu, each does what the game gave it.
-enum class Layout { Plain, Gun, Node };
+// The Modern controls: what each of the pad's controls does in the sword and stealth forms, in the gun form and in a gun
+// node. In Time Dilation and in every menu each does what the game gave it.
+enum class Layout { Plain, Form, Gun, Node };
 Layout CurrentLayout();
 int ControlFor(int control, Layout layout);  // the control to press for one of the game's, as the prompts call it
+const char* Does(int control);               // in play, in a few words; null for a stick
 
 // How far the player looked round since the last call: the right stick with its curve, -1 to 1 right and up, and the
 // mouse in counts, inversion included. Asked for by the Modern camera while it is in charge; the mouse then no longer

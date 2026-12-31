@@ -22,8 +22,11 @@ struct Pool {
     std::condition_variable wake;
     std::condition_variable idle;  // running fell to 0
     std::deque<std::function<void()>> jobs;
+    std::deque<std::function<void()>> later;
     bool started = false;
     int running = 0;
+    int running_later = 0;
+    int most_later = 1;
 };
 
 // never freed: build threads may still run when the process exits
@@ -36,15 +39,20 @@ void Run() {
     Pool& p = Builds();
     for (;;) {
         std::function<void()> job;
+        bool late;
         {
             std::unique_lock lock(p.lock);
-            p.wake.wait(lock, [&] { return !p.jobs.empty(); });
-            job = std::move(p.jobs.front());
-            p.jobs.pop_front();
+            p.wake.wait(lock, [&] { return !p.jobs.empty() || (!p.later.empty() && p.running_later < p.most_later); });
+            late = p.jobs.empty();
+            auto& from = late ? p.later : p.jobs;
+            job = std::move(from.front());
+            from.pop_front();
             p.running++;
+            p.running_later += late;
         }
         job();
         std::lock_guard lock(p.lock);
+        p.running_later -= late;
         if (--p.running == 0) p.idle.notify_all();
     }
 }
@@ -53,27 +61,32 @@ void StartThreads() {
     // the title's thread, the render thread and audio keep theirs
     int cores = int(std::thread::hardware_concurrency());
     int n = std::clamp(cores - 3, 1, 8);
+    Builds().most_later = std::max(n / 2, 1);
     for (int i = 0; i < n; i++) std::thread(Run).detach();
     LOGR("Shader build threads: %d", n);
 }
 
-}  // namespace
-
-void PostBuild(std::function<void()> job) {
+void Post(std::deque<std::function<void()>> Pool::*to, std::function<void()> job) {
     Pool& p = Builds();
     {
         std::lock_guard lock(p.lock);
-        p.jobs.push_back(std::move(job));
+        (p.*to).push_back(std::move(job));
         if (!p.started) StartThreads();
         p.started = true;
     }
     p.wake.notify_one();
 }
 
+}  // namespace
+
+void PostBuild(std::function<void()> job) { Post(&Pool::jobs, std::move(job)); }
+void PostBuildLater(std::function<void()> job) { Post(&Pool::later, std::move(job)); }
+
 void DropBuilds() {
     Pool& p = Builds();
     std::unique_lock lock(p.lock);
     p.jobs.clear();
+    p.later.clear();
     p.idle.wait(lock, [&] { return p.running == 0; });
 }
 
@@ -88,13 +101,17 @@ ComPtr<ID3DBlob> ShaderBuilds::CompileDxbc(const std::string& src, const std::st
     return nullptr;
 }
 
-void ShaderBuilds::OpenStore() {
-    opened_ = true;
+std::filesystem::path ShaderBuilds::File(const char* ending) const {
     wchar_t exe[MAX_PATH] = {};
     GetModuleFileNameW(nullptr, exe, MAX_PATH);
     std::filesystem::path name = std::filesystem::path(exe).stem();
-    name += std::string("_") + renderer_ + ".shaders";
-    store_.Open(app::ExeDir() / "shadercache" / name, DllStamp(compiler_dll_));
+    name += std::string("_") + renderer_ + ending;
+    return app::ExeDir() / "shadercache" / name;
+}
+
+void ShaderBuilds::OpenStore() {
+    opened_ = true;
+    store_.Open(File(".shaders"), DllStamp(compiler_dll_));
     LOGR("Shaders kept from earlier runs: %zu", store_.Count());
 }
 
@@ -121,6 +138,18 @@ uint64_t ShaderBuilds::Register(std::string src, const char* entry, const char* 
 bool ShaderBuilds::Ready(uint64_t hash) {
     std::lock_guard lock(lock_);
     return shaders_[hash].state == State::Done;
+}
+
+bool ShaderBuilds::Kept(uint64_t hash) {
+    std::lock_guard lock(lock_);
+    if (auto it = shaders_.find(hash); it != shaders_.end()) return it->second.state == State::Done;
+    if (!opened_) OpenStore();
+    ComPtr<ID3DBlob> code = store_.Find(hash);
+    if (!code) return false;
+    Shader& s = shaders_[hash];
+    s.code = std::move(code);
+    s.state = State::Done;
+    return true;
 }
 
 void ShaderBuilds::Prepare(uint64_t hash) {

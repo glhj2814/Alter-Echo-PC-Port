@@ -23,6 +23,10 @@ enum : uint32_t {
 // Command's id for a frame's 3D picture whole in the render target, with nothing flat drawn over it yet: the post_aa
 // setting's passes run there. A game sends it with d3d::Post; its hooks' own ids are others
 constexpr uint32_t kSceneDone = 0x5CE4ED0E;
+// Command's id for a frame a game draws for the whole of a screen wider than 16:9 (GameInfo::frame_aspect); one without
+// it is shown 16:9 there, with black at its sides. Its one float is for what is drawn from here on: 0 as it is, else how
+// much narrower flat pictures made for 16:9 have to be to keep their shape. Corners at the screen's sides stay there
+constexpr uint32_t kWideFrame = 0x5CE4ED0F;
 
 class Backend {
 public:
@@ -77,6 +81,14 @@ private:
 
 // whether the renderer at work can do the ray tracing settings: Direct3D 12 on a card with DXR 1.1
 XBE_HOST_INLINE std::atomic<bool> g_can_ray_trace XBE_HOST_INIT({false});
+// what of gpu/temporal.h this PC has, set by the renderer; the settings pages leave out the rest
+constexpr uint32_t kCanFsr3 = 1, kCanGenerate = 2;
+XBE_HOST_INLINE std::atomic<uint32_t> g_temporal XBE_HOST_INIT({0});
+// each drawn frame is shown with a made up one before it, so half as many are drawn for the same rate
+XBE_HOST_INLINE std::atomic<bool> g_generating XBE_HOST_INIT({false});
+// the graphics card's time for a frame while a ray tracing setting is on, else 0, and RayBudget's level
+XBE_HOST_INLINE std::atomic<float> g_card_ms XBE_HOST_INIT({0});
+XBE_HOST_INLINE std::atomic<int> g_rays_lowered XBE_HOST_INIT({0});
 
 // each in its renderer's own DLL (gpu/renderer_module.h), for the executable to reach through the functions below
 std::unique_ptr<Backend> CreateBackend();  // Direct3D 12

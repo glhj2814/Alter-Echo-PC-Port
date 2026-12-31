@@ -171,22 +171,24 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
 - `msaa_alpha` makes the alpha test at each sample, by the pixel shader's coverage output. The game draws cut-out textures blended
   with a test of alpha >= 1 of 255 (12 levels looked at), so it hardly shows.
 - `msaa_shading` runs the pixel shader for each sample. `ssaa` multiplies `render_percent`, no further than 200 % together.
-- No TAA: the game gives no motion of characters between frames, and the player is always in the middle of the picture.
+- FSR 3 smooths edges from earlier frames: `docs/upscaling_and_frame_generation.md`.
 
 ## Ray tracing
 - Four settings, all off by default (`sdk/runtime/gpu/raytracing.*`, Direct3D 12 with DXR 1.1 only), over the finished 3D picture at
   `gpu::kSceneDone`, before `post_aa`: `ray_tracing` (ambient occlusion), `ray_traced_shadows`, `ray_traced_bounce_light` and
   `ray_traced_effect_light`. All off makes nothing. `gpu::g_can_ray_trace` tells the settings page.
 - Every solid draw of the picture (`KeepForRays`: writes depth, does not add) runs its vertex shader once more with the positions streamed
-  out, and for the last three also its colours and texture coordinates. The structure is built from that each frame (13 to 22 thousand
+  out, and its colours and texture coordinates. The structure is built from that each frame (13 to 22 thousand
   triangles), in the camera's space. The projection comes back from the rows of c32 to c35. No list of names is needed: a program that
   picks a matrix for each vertex draws characters.
 - Traced at half size a side, a third from 2000 lines on (shadows at full size), with the same directions in every frame, so nothing flickers without a temporal
   filter, which the title gives no motion for; blurs along the surface even it out.
+- Most of a level is drawn blended, and so are layers laid just over it that hardly show. As solid ones those left dark slabs on the
+  level behind them, so `sort` looks at the alpha of each blended triangle and rays pass those less than half solid.
 - Occlusion: 3 or 8 rays, 60 units far. Bright pixels are not darkened (`kShadeHlsl`).
 - Shadows: the title draws each character from straight above (perspective, about 90 units up) into a picture of its own, mostly at
   83B9E000, and lays that over the level. With the setting on those last draws are left out (`ShadowPictureOnLevel`), and rays go
-  straight up to characters only, as dark as the title's (27 to 36 %). Up is where most of the level's draws have it (`KeepUp`): single
+  straight up to characters only (`casters_`: meshes the title draws into a shadow picture too, not moving parts of the level), as dark as the title's (27 to 36 %). Up is where most of the level's draws have it (`KeepUp`): single
   objects and characters are tilted. L02_A4, L09_A8 and others reuse the picture's memory for sprites at full strength, which are still
   drawn. Levels cast no shadow: their light is baked in. The title's own points of light (c75 to c81) cast none either: only some
   objects get them, mostly from the character that carries the light, so taking them from the level behind blackened L02_A4.
@@ -195,6 +197,7 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
   more than 8 of 255, on thin edges.
 - Bounce light: a ray's hit has the colour the title gives it, texture times vertex colour, which holds the baked light. At most as much
   again as a surface already has.
+- Path traced bounce light (`path`): more rays, each going on over up to three surfaces.
 - Effect light: each additive draw up to 120 units in size is a light of its average colour. Larger ones are haze and sky.
 - No reflections: in 40 levels and 4222 kinds of draw no texture coordinate is generated, there is no cube map, and only the hidden
   form's programs have a highlight. The title marks nothing as shiny, so a list of surfaces would have to be made up.
@@ -204,10 +207,11 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
 - Speed at 2560x1440 with SMAA on an RTX 3080, L05_A1 and L06_A2 in play, GPU ms a frame: off 1.4 and 1.7; one setting on Low 1.9 to
   2.1 and 3.0 to 3.1, on High 2.0 to 2.3 and 3.2 to 3.7; all on Low 2.4 and 4.2, all on High 3.1 and 6.0. One alone or all on Low hold
   240 frames a second in L05_A1; in L06_A2 all on Low make 220 and all on High 140, so 144 and 120 are their rates.
+- With a frame rate cap, fewer rays are traced while the card has no time for High's (`ray_budget.h`, docs/high_frame_rate.md).
 - With Ultra (MSAA 8x and SMAA), the HD textures and all on High the RTX 3080 holds 120 at 2560x1440 and 60 at 3840x2160
   (`docs/renderer_choice.md`).
-- `XBE_RT_DEBUG` 1 shows the surfaces traced, 2 the light alone. After a change to `raytracing.hlsl` run
-  `tools/scripts/build_rt_shaders.py`.
+- `XBE_RT_DEBUG` 1 shows the surfaces traced, 2 the light alone, 5 also lets rays pass blended triangles that face away. After a change to `raytracing.hlsl` run
+  `tools/scripts/build_rt_shaders.py`. `XBE_RT_SPARE` 0 to 3 holds the rays at that many steps fewer, 3 with a coarser grid too.
 
 ## Test status
 2026-12-23: all 51 level files started directly with `--game`, about 30 s of scripted play each: no crash, no logged error.

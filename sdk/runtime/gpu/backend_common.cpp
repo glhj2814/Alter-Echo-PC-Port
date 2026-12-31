@@ -764,6 +764,14 @@ bool SameScale(const TargetBase& a, const TargetBase& b) {
     return std::fabs(ScaleX(a) - ScaleX(b)) < 1e-3f && std::fabs(ScaleY(a) - ScaleY(b)) < 1e-3f;
 }
 
+FrameRect ShownRect(uint32_t w, uint32_t h, bool wide_frame) {
+    float aspect = app::FrameAspect();
+    if (!wide_frame) aspect = std::min(aspect, 16.0f / 9.0f);
+    float vw = std::min(float(w), h * aspect);
+    float vh = vw / aspect;
+    return {(w - vw) / 2, (h - vh) / 2, vw, vh};
+}
+
 float ScreenStretch(uint32_t guest_w, uint32_t guest_h, float scale) {
     if (scale <= 1 || !guest_w) return 1.0f;
     return std::max(app::FrameAspect() * guest_h / guest_w, 1.0f);

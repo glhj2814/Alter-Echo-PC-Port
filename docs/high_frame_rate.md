@@ -28,8 +28,21 @@ Logic therefore runs once per drawn frame, at any rate.
 | D58B0, player in the air | animation changes after 61 frames of falling. Measured with the condition forced: 1.02 s at 60, 0.52 s at 120, 0.29 s at 240, 0.18 s without a cap; 2.03 s at 30 | count 60 times a second. Measured: 1.01 to 1.03 s at 60, 120, 240 and without a cap; a 30 fps frame counts as two: 1.03 s at 30 |
 | 1D630, 1EF30, loading screens | background and bar move by the frame, but these screens run at 20 to 40 fps at any cap | none needed |
 | 11C930, loading at a cap of 30 | draws the loading screen when two 60 Hz ticks passed since the last drawing began; at 30 fps one drawing takes that long, so loading gets hardly any time. Measured: no title menu within 45 s | loading gets at least the time the last drawing took. Measured: menu at once, level in 0.5 s, 60 fps unchanged |
+| 139C70, the Time Dilation grid | the last part of each beat, where the cursor arrives, drops the time it ran over (1.5 frames on average). A beat at 60 / 120 / 240 fps was 0.868 / 0.867 / 0.858 s with full energy, 0.467 / 0.450 / 0.446 s with a third and 0.417 / 0.411 / 0.407 s with none: up to 4.6 % too fast | the cursor rests until the beat is as long as at 59.94 fps. Then at most 1.2 % off from 90 to 360 fps, see below |
 | 436B0, 3F7B0, screen shake | new random offset each frame | none |
 | E1AD0, script timers | at most one event a frame, so timers of 0.03 s and less repeat faster | perhaps at least 1/60 s |
+
+The beats come from running the original's own code for the grid (13A1A0 and what it calls) in an x86 emulator with frames of a set
+length and a player who presses on every beat. Beats without a press were the same at any rate to 2 %. The attacks that follow the grid
+change from one to the next at a frame's end, so each can be up to one 60 Hz frame shorter at high rates; their motions are time based.
+On top of that the grid and its attacks run at "Time Dilation speed" (PC Settings, Controls), 85 % of the console's unless changed: the
+whole game's step is scaled while they are up (5C8C0), and the sounds that are fitted to a beat (6FCD0) with it. Whether the console
+itself held 60 there is not known; at 30 its own beats would be 4 to 7 % longer. The log has a line for each grid and its attacks. The original's disc in an Xbox emulator, at 30 to 45 fps, gave 0.867 s
+for a beat without a press (56 beats). 100 % is therefore the original speed and 85 % a slowdown on purpose.
+A new press of a face button or the D-pad from 0.75 s into the attacks on ends them early, in the original too (135C00). A button still
+held from the grid does not. The log line says when a press did it.
+
+While the grid or its attacks run, holding a button never fast-forwards (`src/game/skip.cpp`).
 
 Time based in the code: camera paths, normal timers, effects, controller repeats, slow motion.
 Measured with a fixed step in a quiet level (L00_A1): 60, 120 and 240 fps give the same running speed and jump height. Positions differ by at
@@ -144,6 +157,24 @@ late frames in the first 10 s including the one that ends the load, which is all
 | D3D11 | 4 of 587 | 1 of 600, 1 of 600 |
 | D3D12 | 4 of 586 | 1 of 600, 1 of 600 |
 | Vulkan | 6 of 591 | 1 of 600, 1 of 600 |
+
+Compiled shaders alone do not make a pipeline: on D3D12 the first draw with a new pipeline kept the last picture on screen until a build
+thread had made it, in every run. The pipelines a run draws with are now also kept (`<exe>_d3d12.pipelines` and `.passes`, in the same folder) and
+made on half the build threads as the next run starts, those with the antialiasing that is set. The first time an effect is ever drawn, it still waits.
+Ultra at 2560x1440 on the RTX 3080, 22 s of play in three levels: the longest frame was 18 to 56 ms in the first run and 10 to 14 ms in the
+second without ray tracing (limit 240), 21 to 57 ms and 16 ms with all of it on High (limit 120). The average hardly changes.
+
+## Ray tracing where it costs the most
+
+With all of it on High two of those levels held 120, L03_A5 did not: with a wall close to the camera the card took 9.1 ms a frame, and 8.3 are
+there. With a frame rate cap the renderer now takes the card's time for each frame (`sdk/runtime/gpu/ray_budget.h`) and traces half of High's rays, as many as
+Low, or those on a grid a third instead of half as fine as the picture a side, while the load is over 88 %, and all of them again once it stayed under 68 %. Until 31 December 2026 only Ultra
+did, so a cap set by hand (Custom) had no help. Without a cap all rays are traced. D3D12 only, as ray tracing is. The log's "frames:"
+lines tell the card's time, by how much the rays are lowered, and how many of the late frames were the card's: the others are the processor's.
+
+At 1440p with FSR 3 Quality and all of it on High the card needs 5.6 to 6 ms a frame in L03_A5, L05_A1 and L06_A2 with all rays and 4.1 to
+4.6 ms with the fewest, where 240 fps allow 4.17. What is left then is mostly the scene itself, FSR 3 and building the ray structures, so
+those are built side by side and the passes that trace overlap.
 
 ## Short spikes: another program on the graphics card
 

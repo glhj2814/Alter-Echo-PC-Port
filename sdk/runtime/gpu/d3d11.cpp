@@ -35,6 +35,7 @@
 #include "gpu/backend_common.h"
 #include "gpu/capture.h"
 #include "gpu/post_aa.h"
+#include "gpu/upscale.h"
 #include "gpu/render_hooks.h"
 #include "gpu/shader_builds.h"
 #include "gpu/movies.h"
@@ -514,6 +515,8 @@ private:
     float scale_ = 1.0f;
     float stretch_ = 1.0f;  // ScreenStretch; a game's hooks size their own
     PostAA post_aa_;
+    Upscaler upscaler_;
+    WideFrame wide_;
     uint32_t msaa_ = 1;      // samples the screen sized targets take
     uint32_t msaa_set_ = 0;  // the setting they came from
 
@@ -608,6 +611,7 @@ bool D3D11Backend::Init(uint32_t width, uint32_t height) {
     hooks_ = g_render_hooks.get();
     if (!hooks_) stretch_ = ScreenStretch(guest_w_, guest_h_, scale_);
     post_aa_.Prepare(shaders_, "5_0");
+    upscaler_.Prepare(shaders_, "5_0");
     if (hooks_) {
         hooks_->Settings();
         hooks_->Reset(*this);
@@ -1753,6 +1757,7 @@ void D3D11Backend::UploadConstants(const State& s, const DrawShaders& sh, const 
     if (k.topo == uint32_t(Topology::Points)) c.surf[3] = TargetScale();
     const TargetBase& bound = bound_rt_ ? *bound_rt_ : *bound_ds_;
     c.wide[0] = ScaleX(bound) / ScaleY(bound);
+    if (bound.gw == guest_w_ && bound.gh == guest_h_) c.wide[1] = wide_.narrower;
     FillFogConstants(s, sh.prog, c);
     FillCombinerConstants(s, c);
     FillDepthConstants(s, sh, k, c);
@@ -2159,6 +2164,7 @@ void D3D11Backend::ClearRects(Target& t, const ClearArgs& c, const float col[4],
 }
 
 void D3D11Backend::Command(const State& s, uint32_t id, const float* p, uint32_t n) {
+    if (wide_.Take(id, p, n)) return;
     if (!hooks_ && id != kSceneDone) return;
     if (cap_.file) {
         CapStep(s.rt);
@@ -2375,18 +2381,14 @@ void D3D11Backend::UploadGammaRamp() {
 }
 
 void D3D11Backend::BlitFrame(Pic& shown) {
-    float aspect = app::FrameAspect();
-    float w = float(bb_w_);
-    float h = float(bb_h_);
-    float vw = std::min(w, h * aspect);
-    float vh = vw / aspect;
+    FrameRect at = ShownRect(bb_w_, bb_h_, wide_.on);
     float uv[4] = {0, 0, 1, 1};
-    D3D11_VIEWPORT vp{(w - vw) / 2, (h - vh) / 2, vw, vh, 0, 1};
+    D3D11_VIEWPORT vp{at.x, at.y, at.w, at.h, 0, 1};
     D3D11_RECT scissor{0, 0, LONG(bb_w_), LONG(bb_h_)};
     ctx_->RSSetViewports(1, &vp);
     ctx_->RSSetScissorRects(1, &scissor);
     float rows[12];
-    Blit(shown.srv.Get(), uv, {.gamma = gamma_, .taps = FrameTaps(shown.w, shown.h, vw, vh),
+    Blit(shown.srv.Get(), uv, {.gamma = gamma_, .taps = FrameTaps(shown.w, shown.h, at.w, at.h),
          .colour = FrameColour(rows) ? rows : nullptr});
 }
 
@@ -2518,7 +2520,8 @@ void D3D11Backend::Present(const Surface& front) {
     // a target made now has not seen what the CPU wrote before
     bool written = t && fresh && DirtyEpoch(t->data);
     if (t && (written || LatchCpuWrite(*t))) UploadTarget(*t, front);
-    Pic* shown = ShownPicture(t);
+    FrameRect at = ShownRect(bb_w_, bb_h_, wide_.on);
+    Pic* shown = static_cast<Pic*>(upscaler_.Run(*this, ShownPicture(t), at.w, at.h));
     if (ramp_dirty_) UploadGammaRamp();
     DrawFrame(shown);
     // a frame missing draws is not shown, the last whole one stays up
@@ -2536,6 +2539,7 @@ void D3D11Backend::Present(const Surface& front) {
     bound_rt_ = bound_ds_ = nullptr;
 
     DeliverReports();
+    wide_ = {};
     presents_++;
     presents_seen_.store(presents_);
     lent_.clear();
@@ -2552,6 +2556,7 @@ void D3D11Backend::ApplySettings() {
     float stretch = hooks_ ? 1.0f : ScreenStretch(guest_w_, guest_h_, want);
     uint32_t msaa = app::Get().msaa;
     post_aa_.Prepare(shaders_, "5_0");
+    upscaler_.Prepare(shaders_, "5_0");
     bool remake = hooks_ && hooks_->Settings();
     bool scaled = std::fabs(want - scale_) > 1e-4f || std::fabs(stretch - stretch_) > 1e-4f;
     if (!scaled && msaa == msaa_set_ && !remake) return;
@@ -2565,6 +2570,7 @@ void D3D11Backend::ApplySettings() {
     bound_rt_ = bound_ds_ = nullptr;
     pictures_.clear();
     post_aa_.Reset();
+    upscaler_.Reset();
     stencil_ = nullptr;
     // a game's hooks size and fill their own
     if (hooks_) hooks_->Reset(*this);

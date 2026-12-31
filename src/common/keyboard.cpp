@@ -160,17 +160,19 @@ constexpr double kCameraStart = 0.42, kCameraFull = 0.70;
 constexpr uint32_t kPlayer = 0x2500A0, kPlayerState = 0x42C310, kGunForm = 0x2A59, kInGunNode = 0xD;
 constexpr uint32_t kDilation = 0x5416B0 + 0x9C, kNoDilation = 5;  // the Time Dilation screen's state
 
-constexpr int kGunLayout[kPadControls] = {Up, Down, Black, Black, Start, Back, LThumb, RThumb, A, B, X, Y,
-                                          RTrig, LTrig, Y, X};
-constexpr int kNodeLayout[kPadControls] = {Up, Down, Left, Right, Start, Back, LThumb, RThumb, A, B, X, Y,
-                                           RTrig, LTrig, Y, X};
+// RB and LB morph, RT is X and LT guards in every form, so that no button changes its meaning with a morph. Only the
+// gun form's D-pad differs: left and right change guns there
+constexpr int kFormLayout[kPadControls] = {Up, Down, Left, Right, Start, Back, LThumb, RThumb, A, B, X, Y,
+                                           RTrig, LTrig, White, X};
 
 int Target(int control, Layout layout) {
-    return layout == Layout::Gun ? kGunLayout[control] : layout == Layout::Node ? kNodeLayout[control] : control;
+    if (layout == Layout::Plain) return control;
+    if (layout == Layout::Gun && (control == Left || control == Right)) return Black;
+    return kFormLayout[control];
 }
 
 // A control held while the layout changes and that means something else in the new one does nothing until it is let go:
-// the trigger that morphed into the gun form must not fire there
+// the D-pad that looked at an enemy must not change guns there
 void Arrange(input::Pad& pad, Layout layout) {
     static Layout last = Layout::Plain;
     static uint32_t stale = 0;
@@ -469,19 +471,39 @@ Layout CurrentLayout() {
     uint32_t player = kernel::R32(kPlayer);
     if (!player) return Layout::Plain;
     if (kernel::R32(kPlayerState) == kInGunNode) return Layout::Node;
-    return kernel::R32(player + 8) == kGunForm ? Layout::Gun : Layout::Plain;
+    return kernel::R32(player + 8) == kGunForm ? Layout::Gun : Layout::Form;
 }
 
 int ControlFor(int control, Layout layout) {
     if (layout == Layout::Plain) return control;
     switch (control) {
-        case X: return RTrig;
-        case Y: return LTrig;
+        case X: return layout == Layout::Form ? X : RTrig;  // the other forms' moves are told in A, B, X and Y
         case LTrig: return White;
         case RTrig: return Black;
-        case White: return LThumb;
+        case White: return LTrig;
         case Black: return Right;
         default: return control;
+    }
+}
+
+const char* Does(int control) {
+    const bool modern = pc::g_modern_controls != 0;
+    switch (control) {
+        case Up: case Down: return "Looks at an enemy, or puts the camera behind you";
+        case Left: case Right: return modern ? "Looks at an enemy. In the gun form it changes guns" : "Looks at an enemy, or puts the camera behind you";
+        case Start: return "Pauses the game";
+        case Back: return "Back in menus";
+        case LThumb: return modern ? "The same as LT" : "The same as LB";
+        case RThumb: return "Starts and leaves Time Dilation";
+        case A: return "Jumps. In menus it selects";
+        case B: return "An attack. In menus it goes back";
+        case X: return "An attack. Fires in the gun form";
+        case Y: return "An attack. Throws a grenade in the gun form";
+        case Black: return modern ? "Morphs to the next form, in every form" : "Changes guns in the gun form";
+        case White: return modern ? "Morphs to the last form, in every form" : "Blocks, turns invisible or absorbs bullets, by the form";
+        case LTrig: return modern ? "Blocks, turns invisible or absorbs bullets, by the form" : "Morphs to the last form";
+        case RTrig: return modern ? "The same as X, in every form" : "Morphs to the next form";
+        default: return nullptr;
     }
 }
 
@@ -528,12 +550,27 @@ void Load(const void* table) {
             auto name = (*keys)[kControls[i].name].value<std::string>();
             if (int vk = name ? KeyByName(*name) : 0; vk && Bindable(vk)) g_key[i] = vk;
         }
+        // a file written by hand can have one key twice: every control then has its own again
+        for (int i = 0; i < kCount; i++)
+            for (int j = 0; j < i; j++)
+                if (g_key[i] == g_key[j]) {
+                    LOGE("settings: %s and %s had the same key, all keys are back at their defaults", kControls[j].name, kControls[i].name);
+                    ResetKeys();
+                    i = kCount;
+                    break;
+                }
     }
     if (const toml::table* pads = t["controller"].as_table()) {
         for (int i = 0; i < kPadControls; i++) {
             auto name = (*pads)[kControls[i].name].value<std::string>();
             for (int j = 0; name && j < kPadControls; j++)
                 if (*name == kControls[j].name) g_source[i] = j;
+        }
+        uint32_t used = 0;
+        for (const std::atomic<int>& source : g_source) used |= 1u << source;
+        if (used != (1u << kPadControls) - 1) {
+            LOGE("settings: two controls had the same button, all buttons are back at their defaults");
+            ResetPad();
         }
     }
 }

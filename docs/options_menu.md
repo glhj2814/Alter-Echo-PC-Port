@@ -171,7 +171,8 @@ our own window of rows; "More..." can be drawn in the menu font.
   characters 0xE000 to 0xE23F, and `src/game/button_pictures.cpp` draws those from `src/common/button_art.cpp` at the
   screen's size. What one shows (Xbox, PlayStation, keys) is decided each time a text is drawn, so a swap changes texts
   already up. `ALTERECHO_PRETEND_PAD=playstation` or `"xbox;45 playstation"` pretends a controller for tests.
-- In the gun form the Modern controls move buttons round, so there `ControlChar` shows the control to press now
+- The Modern controls move buttons round (every form: RB and LB morph, RT is X, LT is the console's white button; the gun form's
+  D-pad left and right are its black one), so `ControlChar` shows the control to press now
   (`keyboard::ControlFor`). The move list is read in any form: texts about the gun form are known by their English words and use `GunChar`.
 - Our own texts use `buttons::PadChar` and `KeyChar`; `ControlChar` follows the bindings and the device.
 - `TD_TUTOR.BIK` and `SYNCHN.BIK` have the first Xbox's controller in the film. `src/game/movie_buttons.cpp` draws a new

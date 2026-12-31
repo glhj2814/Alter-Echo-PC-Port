@@ -70,7 +70,14 @@ const ShaderHooks& Hooks() {
     return g_shader_hooks ? *g_shader_hooks : plain;
 }
 
-std::string Common() { return kCommonHead + Hooks().Constants() + kCommonTail; }
+// kWideFrame (gpu/backend.h): a full screen picture's corners lie at the sides, where they stay
+const char* kNarrowed = R"(float narrowed(float4 p) {
+    float side = abs(p.x) / abs(p.w);
+    return wide.y > 0 && (side < 0.99 || side > 1.01) ? p.x * wide.y : p.x;
+}
+)";
+
+std::string Common() { return kCommonHead + Hooks().Constants() + kCommonTail + kNarrowed; }
 
 // vertex programs
 
@@ -250,6 +257,7 @@ const char* kVsEpilogue = R"(
         wz = scale * dot(clip_wv, clip_wr - clip_zr) + q.w * (1 - scale - c[59].z * surf.z);
     }
     o.pos = q;
+    o.pos.x = narrowed(o.pos);
     o.d0 = saturate(oD0);
     o.d1 = saturate(oD1);
     o.b0 = saturate(oB0);
@@ -1054,6 +1062,7 @@ std::string FixedVertexHlsl(uint16_t regs, bool pretransformed, uint64_t decode,
     if (surf.w == 0 && abs(sp.x - (surf.x - 0.5)) < 1e-3) cp.x = cp.w;
     if (surf.w == 0 && abs(sp.y - (surf.y - 0.5)) < 1e-3) cp.y = -cp.w;
     o.pos = cp;
+    o.pos.x = narrowed(o.pos);
     o.d0 = saturate(oD0);
     o.d1 = saturate(oD1);
     o.b0 = o.d0;

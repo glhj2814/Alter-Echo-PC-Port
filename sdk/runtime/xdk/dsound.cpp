@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "app/app.h"
+#include "app/mods.h"
 #include "audio/audio.h"
 #include "audio/downmix.h"
 #include "xbe/xbe.h"
@@ -640,11 +641,16 @@ void LoadSoundPack() {
     auto began = std::chrono::steady_clock::now();
     std::error_code ec;
     std::vector<fs::path> files;
-    fs::recursive_directory_iterator it(app::ExeDir() / "sounds" / "replacement", ec), end;
-    for (; !ec && it != end; it.increment(ec)) {
-        if (_wcsicmp(it->path().extension().c_str(), L".wav") == 0) files.push_back(it->path());
+    std::vector<fs::path> folders = app::mods::Folders("sounds");
+    folders.insert(folders.begin(), app::ExeDir() / "sounds" / "replacement");
+    for (const fs::path& folder : folders) {
+        size_t from = files.size();
+        ec.clear();
+        for (fs::recursive_directory_iterator it(folder, ec), end; !ec && it != end; it.increment(ec)) {
+            if (_wcsicmp(it->path().extension().c_str(), L".wav") == 0) files.push_back(it->path());
+        }
+        std::sort(files.begin() + ptrdiff_t(from), files.end());  // of two for one sound the first counts
     }
-    std::sort(files.begin(), files.end());  // of two for one sound the first counts
     auto pack = std::make_unique<SoundPack>();
     uint64_t bytes = 0;
     size_t bad = 0;

@@ -197,7 +197,7 @@ Pointer TakeMouse() {
     GetClientRect(static_cast<HWND>(app::Window()), &r);
     if (r.right <= 0 || r.bottom <= 0) return p;
     // where the renderers put the frame, then the game's safe area in it
-    float w = float(r.right), h = float(r.bottom), aspect = app::FrameAspect();
+    float w = float(r.right), h = float(r.bottom), aspect = pc::MenuAspect();
     float vw = std::min(w, h * aspect), vh = vw / aspect;
     p.u = ((p.x + 0.5f - (w - vw) / 2) / vw * 640 - 30) / 579;
     p.v = ((p.y + 0.5f - (h - vh) / 2) / vh * 480 - 16) / 447;
@@ -411,6 +411,8 @@ void DrawPage(X86Context& ctx, uint32_t state, float fade) {
         std::string help;
         if (l.selected == g_note_row) help = g_note;
         else if (r.help) help = r.help();
+        else if (const char* does = r.kind == Kind::Bind ? keyboard::Does(r.control) : nullptr)
+            help = does;
         else if (r.kind == Kind::Bind)
             help = r.pad ? "Choose it, then press a button or trigger" : "Choose it, then press a key or mouse button";
         if (!help.empty()) Write(ctx, Wide(help), 0.5f, kHelpY, white, hint);

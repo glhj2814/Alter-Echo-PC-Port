@@ -216,7 +216,7 @@ int CapIndex() {
 }
 std::string CapName() {
     uint32_t cap = app::Get().fps_cap;
-    return cap == app::kFpsCapRefresh ? "Refresh rate" : cap ? std::to_string(cap) : "Unlimited";
+    return cap == app::kFpsCapRefresh ? "Refresh rate (" + std::to_string(app::RefreshCap()) + ")" : cap ? std::to_string(cap) : "Unlimited";
 }
 void StepCap(int step) {
     int i = CapIndex();
@@ -227,6 +227,8 @@ void StepCap(int step) {
 // a preset's own stay with it
 void ResetSpeed() {
     app::Settings& s = app::Get();
+    s.upscaling = app::Settings{}.upscaling;
+    s.frame_generation = false;
     if (s.preset != app::presets::Preset::Custom) return;
     s.render_percent = app::Settings{}.render_percent;
     s.fps_cap = app::Settings{}.fps_cap;
@@ -239,6 +241,7 @@ void ResetDisplay() {
     s.colour_blind = defaults.colour_blind;
     s.vsync = defaults.vsync;
     s.hdr_output = defaults.hdr_output;
+    pc::g_ultrawide = 1;
     app::Save();
     LOGR("PC settings: display page restored to its defaults");
     Try({defaults.monitor, defaults.display_mode, defaults.width, defaults.height});
@@ -246,9 +249,36 @@ void ResetDisplay() {
 
 constexpr Row kRenderRow{.kind = Kind::Slider, .label = "Render scale", .help = RenderHelp, .step = StepRender,
                          .get = RenderShare, .set = SetRenderShare};
+constexpr Row kUpscalingRow{.kind = Kind::Choice, .label = "Upscaling",
+                            .help = [] { return std::string(app::Fsr3() ? "Smooths edges too. Quality to Performance are faster, Native is sharper and slower"
+                                                            : app::Get().render_percent < 100
+                                                                ? "Sharpens the picture drawn at a lower render scale"
+                                                                : "Works at a render scale below 100%"); },
+                            .step = [](int step) {
+                                app::StepUpscaling(step);
+                                app::Save();
+                            },
+                            .value = [] { return std::string(app::kUpscalingNames[size_t(app::UsedUpscaling())]); }};
+constexpr Row kGenerateRow{.kind = Kind::Toggle, .label = "Frame generation",
+                           .help = [] {
+                               return std::string(!(gpu::g_temporal & gpu::kCanGenerate) ? "Needs Direct3D 12"
+                                                                                         : "Shows a made up frame between two drawn ones");
+                           },
+                           .step = [](int) { app::Get().frame_generation = !app::Get().frame_generation; app::Save(); },
+                           .on = [] { return app::Get().frame_generation && (gpu::g_temporal & gpu::kCanGenerate); },
+                           .enabled = [] { return (gpu::g_temporal & gpu::kCanGenerate) != 0; }};
 constexpr Row kCapRow{.kind = Kind::Choice, .label = "Frame rate cap",
                       .help = [] { return std::string("The most frames drawn in a second. 60 is the console's"); },
                       .step = StepCap, .value = CapName};
+
+constexpr Row kUltrawideRow{.kind = Kind::Toggle, .label = "Ultrawide view",
+                            .help = [] {
+                                const app::Mode m = ModeOf(Current());
+                                return std::string(m.width * 9 > m.height * 17 ? "Off: 16:9 with black at the sides"
+                                                                               : "For screens wider than 16:9");
+                            },
+                            .step = [](int) { pc::g_ultrawide = !pc::g_ultrawide; app::Save(); },
+                            .on = [] { return pc::g_ultrawide != 0; }};
 
 constexpr Row kDisplayRows[] = {
     {.kind = Kind::Choice, .label = "Display mode", .help = WindowHelp, .step = StepMode, .value = ModeName,
@@ -262,9 +292,12 @@ constexpr Row kDisplayRows[] = {
                                                 : "Display mode, resolution and monitor are as chosen"); },
      .step = [](int) { TryChosen(); }, .enabled = [] { return g_choosing; }},
     kRenderRow,
+    kUpscalingRow,
+    kGenerateRow,
     {.kind = Kind::Toggle, .label = "V-Sync", .help = [] { return std::string("Shows whole frames only, without tearing"); },
      .step = [](int) { app::Get().vsync = !app::Get().vsync; app::Save(); }, .on = [] { return app::Get().vsync; }},
     kCapRow,
+    kUltrawideRow,
     {.kind = Kind::Toggle, .label = "HDR",
      .help = [] { return std::string(gpu::HdrOn() ? "HDR10 output" : "Needs a display with HDR switched on in Windows"); },
      .step = [](int) { app::Get().hdr_output = !app::Get().hdr_output; app::Save(); },
@@ -323,12 +356,12 @@ template <app::RayTracing app::Settings::*kSetting>
 constexpr Row RayRow(const char* label, std::string (*help)()) {
     return {.kind = Kind::Choice, .label = label, .help = help,
             .step = [](int step) {
-                app::Get().*kSetting = app::RayTracing(Wrap(int(app::Get().*kSetting), step, 3));
-                app::RefreshPreset();  // Automatic aims at a rate that holds with it
+                app::Get().*kSetting = app::RayTracing(Wrap(int(app::Get().*kSetting), step, kSetting == &app::Settings::ray_bounce ? 4 : 3));
+                app::RefreshPreset();  // Automatic and Ultra aim at a rate that holds with it
                 app::Save();
             },
             .value = [] {
-                constexpr const char* kNames[] = {"Off", "Low", "High"};  // by app::RayTracing
+                constexpr const char* kNames[] = {"Off", "Low", "High", "Path traced"};  // by app::RayTracing
                 return std::string(kNames[gpu::g_can_ray_trace ? uint32_t(app::Get().*kSetting) : 0]);
             },
             .enabled = [] { return gpu::g_can_ray_trace.load(); }};
@@ -354,7 +387,7 @@ constexpr Row kGraphicsRows[] = {
     RayRow<&app::Settings::ray_shadows>(
         "RT shadows", [] { return RayHelp("Shadows of characters, sharp where they touch the ground"); }),
     RayRow<&app::Settings::ray_bounce>(
-        "RT bounce light", [] { return RayHelp("Surfaces light each other in their colors. Costs speed"); }),
+        "RT bounce light", [] { return RayHelp("Surfaces light each other. Path traced follows light further, for the fastest cards"); }),
     RayRow<&app::Settings::ray_glow>(
         "RT effect light", [] { return RayHelp("Beams, shots and sparks light what is around them"); }),
     {.kind = Kind::Choice, .label = "Texture filtering",
@@ -409,6 +442,8 @@ constexpr Row kPerformanceRows[] = {
      .step = [](int) { pc::g_frame_rate = !pc::g_frame_rate; app::Save(); },
      .on = [] { return pc::g_frame_rate.load(); }},
     kRenderRow,
+    kUpscalingRow,
+    kGenerateRow,
     kCapRow,
     {.kind = Kind::Action, .label = "Reset to defaults", .help = [] { return std::string("This page only"); },
      .step = [](int) { Ask("Reset the performance settings?", ResetPerformance, nullptr); }},
@@ -491,7 +526,8 @@ constexpr Page kAudio{"Audio", kAudioRows};
 void ResetControls() {
     for (std::atomic<uint32_t>* v : {&pc::g_vibration, &pc::g_dead_left, &pc::g_dead_right, &pc::g_camera_speed,
                                      &pc::g_mouse_speed, &pc::g_modern_controls, &pc::g_modern_camera,
-                                     &pc::g_camera_speed_y, &pc::g_camera_distance, &pc::g_field_of_view})
+                                     &pc::g_camera_speed_y, &pc::g_camera_distance, &pc::g_field_of_view,
+                                     &pc::g_dilation_speed})
         *v = NumberOf(*v).fallback;
     pc::g_invert_x = pc::g_invert_y = pc::g_swap_sticks = pc::g_mouse_camera = false;
     pc::g_button_pictures = 0;
@@ -520,7 +556,7 @@ std::string Style(uint32_t modern) { return modern ? "Modern" : "Original"; }
 constexpr Row kControlRows[] = {
     {.kind = Kind::Choice, .label = "Control scheme",
      .help = [] {
-         return std::string(pc::g_modern_controls ? "Gun form: triggers fire, LB and RB morph, D-pad changes guns"
+         return std::string(pc::g_modern_controls ? "LB and RB morph, RT attacks, LT blocks, in every form"
                                                   : "As on the first Xbox: X fires, the triggers morph");
      },
      .step = StepNumber<pc::g_modern_controls>, .value = [] { return Style(pc::g_modern_controls); }},
@@ -541,6 +577,10 @@ constexpr Row kControlRows[] = {
         return ModernCamera() ? std::to_string(pc::g_field_of_view.load()) + ". The game's own is 85"
                               : std::string("For the Modern camera");
     }, ModernCamera),
+    Slider<pc::g_dilation_speed, 5>("Time Dilation speed", [] {
+        return pc::g_dilation_speed == 100 ? std::string("100% is the original speed")
+                                           : Percent(pc::g_dilation_speed) + ". 100% is the original speed, lower gives more time";
+    }),
     Slider<pc::g_vibration, 10>("Vibration strength", [] {
         return Percent(pc::g_vibration) + ". The game's own On and Off is in Options";
     }),

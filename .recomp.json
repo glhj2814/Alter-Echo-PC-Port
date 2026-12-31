@@ -1,0 +1,26 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Alter Echo",
+  "wikidata": "Q4736268",
+  "system": "Xbox",
+  "type": "recomp",
+  "project": "Alter Echo - Unofficial PC Port",
+  "status": "released",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": "Xboxxberecomp",
+  "approach": "Static recompilation of the Xbox program to a native Windows program, with Direct3D 12, Direct3D 11 and Vulkan",
+  "maintainers": [
+    {
+      "name": "glhj2814",
+      "link": "https://github.com/glhj2814"
+    }
+  ],
+  "tags": [
+    "hdr",
+    "ray-tracing",
+    "launcher"
+  ],
+  "notes": "Public release, not played through from start to finish yet. HDR, ray tracing and FSR 3 with frame generation (Direct3D 12), up to 32:9, high frame rates, modern camera and controls, PC settings in the game's own menus, mods, optional HD textures and movies made on your PC, and a launcher. Tested on one PC with an NVIDIA card. Needs your own copy."
+}
