@@ -298,13 +298,15 @@ void LogFrames(std::chrono::steady_clock::time_point now) {
     const auto late = std::count_if(frames.begin(), frames.end(), [&](float t) { return t > average * 1.5f; });
     char rays[96] = "";
     if (card > 0) {
-        // the card's time for a frame is known up to three frames later. The other late ones are the processor's
+        // the card's time for a frame is known three frames later, give or take one. Late by it is one that it worked on
+        // for longer than an average frame lasts; the other late ones are the processor's
         const float usual = card / float(cards.size());
         int by_card = 0;
         for (size_t i = 0; i < frames.size(); i++) {
             if (frames[i] <= average * 1.5f) continue;
-            const auto from = cards.begin() + ptrdiff_t(i);
-            by_card += *std::max_element(from, from + std::min<ptrdiff_t>(4, cards.end() - from)) > usual * 1.4f;
+            float worked = 0;
+            for (size_t k = i + 2; k <= i + 4 && k < cards.size(); k++) worked = std::max(worked, cards[k]);
+            by_card += worked > average * 1.25f;
         }
         std::snprintf(rays, sizeof(rays), ", %d of the late by the card, card %.1f ms, rays lowered by %d", by_card, usual,
                       gpu::g_rays_lowered.load());
