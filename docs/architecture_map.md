@@ -186,7 +186,7 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
 - Occlusion: 3 or 8 rays, 60 units far. Bright pixels are not darkened (`kShadeHlsl`).
 - Shadows: the title draws each character from straight above (perspective, about 90 units up) into a picture of its own, mostly at
   83B9E000, and lays that over the level. With the setting on those last draws are left out (`ShadowPictureOnLevel`), and rays go
-  straight up to characters only, as dark as the title's (27 to 36 %). Up is where most of the level's draws have it (`KeepUp`): single
+  straight up to characters only (`casters_`: meshes the title draws into a shadow picture too, not moving parts of the level), as dark as the title's (27 to 36 %). Up is where most of the level's draws have it (`KeepUp`): single
   objects and characters are tilted. L02_A4, L09_A8 and others reuse the picture's memory for sprites at full strength, which are still
   drawn. Levels cast no shadow: their light is baked in. The title's own points of light (c75 to c81) cast none either: only some
   objects get them, mostly from the character that carries the light, so taking them from the level behind blackened L02_A4.

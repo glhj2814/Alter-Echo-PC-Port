@@ -2,13 +2,13 @@
 
 | Setting | Values | Where |
 |---|---|---|
-| `upscaling` | `off`, `fsr1`, `fsr3` | FSR 1 everywhere, FSR 3 with Direct3D 12 |
+| `upscaling` | `off`, `fsr1`, `fsr3_quality` (67% a side), `fsr3_balanced` (59%), `fsr3_performance` (50%), `fsr3_native` (100%) | FSR 1 everywhere, FSR 3 with Direct3D 12 |
 | `frame_generation` | off by default | Direct3D 12 |
 
 - **FSR 1** (`sdk/runtime/gpu/upscale.*`) sharpens the finished frame when `render_percent` is below 100.
-- **FSR 3** (`temporal.*`) builds each picture from several frames, so it also smooths edges. `render_percent` is then the size of
-  the 3D picture alone, 34 to 100; the display and texts are drawn at full size. At 100 it is anti-aliasing. MSAA, SSAA, FXAA and
-  SMAA are left out with it. Another renderer uses FSR 1 when the setting says `fsr3`.
+- **FSR 3** (`temporal.*`) builds each picture from several frames, so it also smooths edges. The 3D picture is drawn at the size of the
+  setting, the display and texts at full size; `render_percent`, MSAA, SSAA, FXAA and SMAA are left out. Native is anti-aliasing alone and
+  costs speed, the others save it. Another renderer uses FSR 1 when the setting names FSR 3.
 - **Frame generation** shows a made up frame between two drawn ones. The display and texts are taken from the drawn frame, except with
   HDR output, where they move along. The game draws half of the monitor's rate, or half of the frame rate cap. Frames without a
   3D picture (menus, films) are shown as they are.

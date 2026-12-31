@@ -18,6 +18,7 @@
 #include "audio/audio.h"
 #include "core/input.h"
 #include "core/log.h"
+#include "gpu/backend.h"
 #include "kernel/kernel.h"
 
 #include "crash_logger.h"
@@ -107,8 +108,10 @@ void Ui(double fps) {
     if (!pc::g_frame_rate) return;
     ImGuiIO& io = ImGui::GetIO();
     float size = std::max(16.0f, io.DisplaySize.y / 40);
-    char text[24];
-    snprintf(text, sizeof(text), "%.0f fps", fps);
+    char text[48];
+    // with frame generation as many again are shown between the drawn ones
+    if (gpu::g_generating) snprintf(text, sizeof(text), "%.0f fps (%.0f drawn)", fps * 2, fps);
+    else snprintf(text, sizeof(text), "%.0f fps", fps);
     ImVec2 extent = ImGui::GetFont()->CalcTextSizeA(size, FLT_MAX, 0, text);
     ImVec2 at(io.DisplaySize.x - extent.x - size * 0.5f, size * 0.25f);
     ImDrawList* draw = ImGui::GetForegroundDrawList();

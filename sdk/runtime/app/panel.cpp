@@ -297,7 +297,7 @@ void Step(RowId id, int step, Settings& s) {
         case RowId::RenderResolution:
             s.render_percent = uint32_t(StepRange(int(s.render_percent), kRenderMin, kRenderMax, kRenderStep, step));
             break;
-        case RowId::Upscaling: s.upscaling = app::Upscaling(Wrap(int(s.upscaling), step, gpu::g_temporal & gpu::kCanFsr3 ? 3 : 2)); break;
+        case RowId::Upscaling: app::StepUpscaling(step); break;
         case RowId::ColourBlind: s.colour_blind = uint32_t(Wrap(int(s.colour_blind), step, 4)); break;
         case RowId::MaxFps: StepTable(kFpsCaps, s.fps_cap, step); break;
         case RowId::Preset: StepPreset(s, step); break;
@@ -321,6 +321,7 @@ std::string FpsCapText(uint32_t cap) {
 std::string RenderText(const Settings& s) {
     Mode out = ShownMode(CurrentDisplay());
     Mode render{out.width * s.render_percent / 100, out.height * s.render_percent / 100};
+    if (app::Fsr3()) return "SET BY FSR 3";
     return std::to_string(s.render_percent) + "% (" + ModeText(render) + ")";
 }
 
@@ -330,7 +331,7 @@ std::string Text(RowId id, Settings& s) {
     if (bool* flag = ToggleFlag(s, id)) return *flag ? "ON" : "OFF";
     switch (id) {
         case RowId::RenderResolution: return RenderText(s);
-        case RowId::Upscaling: return app::Fsr3() ? "AMD FSR 3" : s.upscaling != app::Upscaling::Off ? "AMD FSR 1" : "OFF";
+        case RowId::Upscaling: return Upper(app::kUpscalingNames[size_t(app::UsedUpscaling())]);
         case RowId::ColourBlind: return kColourBlindNames[std::min(s.colour_blind, 3u)];
         case RowId::MaxFps: return FpsCapText(kFpsCaps[NearestIndex(kFpsCaps, s.fps_cap)]);
         case RowId::Preset: return PresetText(s);

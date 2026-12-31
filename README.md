@@ -34,7 +34,7 @@ It is a fan project, not connected with the game's makers or publisher.
 - **Display Mode** - Switch between Fullscreen, Borderless and Windowed.
 - **Resolution** - Defaults to your desktop resolution, replacing the original 640x480 resolution.
 - **Render Resolution** - Renders the game at 20% to 200% of the output resolution, allowing supersampling or downscaling independent of the window size.
-- **Upscaling** - AMD FSR 1 sharpens the picture at a lower render resolution, with every renderer. AMD FSR 3 also smooths edges and keeps the display and texts at full resolution, with DirectX 12.
+- **Upscaling** - AMD FSR 1 sharpens the picture at a lower render resolution, with every renderer. AMD FSR 3, with DirectX 12, also smooths edges and keeps the display and texts at full resolution, from Quality to Performance or as anti-aliasing alone.
 - **Frame Generation** - Shows a made up frame between two drawn ones, by AMD FSR 3. Works on graphics cards of every maker, needs DirectX 12.
 - **Ultrawide View** - On screens wider than 16:9, up to 32:9, levels and story scenes fill the screen and show more at the sides. The display stays in the middle.
 - **V-Sync** - Reduces screen tearing.

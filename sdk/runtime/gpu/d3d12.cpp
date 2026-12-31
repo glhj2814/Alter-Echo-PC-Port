@@ -655,6 +655,8 @@ private:
     std::vector<Up> ups_;  // this frame's, for KeepUp
     uint32_t up_size_ = 0;
     std::vector<uint32_t> shadow_pictures_;            // the title's of this frame, by physical address
+    std::unordered_set<uint64_t> casters_, casters_before_;  // meshes drawn into them, in this frame and the last
+    bool casters_known_ = false;                       // one of them was in the 3D picture too
     D3D12_VERTEX_BUFFER_VIEW vbv_[16];                 // the last draw's
     ShaderBuilds shaders_{"d3d12", L"d3dcompiler_47.dll"};
     std::unordered_map<uint64_t, uint64_t> shader_src_;  // vertex and pixel program keys to source hash
@@ -3184,7 +3186,11 @@ void D3D12Backend::KeepUp(const State& s, const Assembled& a) {
         return u.way[0] * up.way[0] + u.way[1] * up.way[1] + u.way[2] * up.way[2] > kSame;
     });
     if (it == ups_.end()) it = ups_.insert(it, up);
-    it->size += std::max(a.index_count, a.draw_count);
+    // the title's camera hardly ever rolls, so the level's way up leans to neither side; what an enemy arrives with may
+    // have more triangles than what is seen of the level
+    constexpr float kLeans = 0.02f;
+    constexpr uint32_t kStraight = 16;
+    it->size += std::max(a.index_count, a.draw_count) * (std::fabs(up.way[0]) < kLeans ? kStraight : 1);
     if (it->size <= up_size_) return;
     up_size_ = it->size;
     rays_.SetSun(it->way);
@@ -3220,6 +3226,7 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
         if (std::find(shadow_pictures_.begin(), shadow_pictures_.end(), picture) == shadow_pictures_.end()) {
             shadow_pictures_.push_back(picture);
         }
+        casters_.insert(a.mesh);
         return;
     }
     if (!rays_.Prepared() || !sh.prog || sh.quad || a.pretransformed || !k.has_rt || !k.has_ds || !k.zen || !k.wmask) return;
@@ -3237,6 +3244,16 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
     if (rays_set_.Colours()) {
         if (!adds && MovesJoints(*s.vs)) kind = RayTracing::Kind::Moving;
         if (rays_set_.shadows && kind == RayTracing::Kind::Level) KeepUp(s, a);
+        // plants, doors and other parts of the level that move get no shadow from the title, which its levels are lit for:
+        // only what it draws a shadow picture of casts one
+        if (rays_set_.shadows && kind == RayTracing::Kind::Moving) {
+            const bool casts = casters_.contains(a.mesh) || casters_before_.contains(a.mesh);
+            if (casts && !std::exchange(casters_known_, true)) LOGR("ray traced shadows: from what the game gives one");
+            if (casters_known_ && !casts) {
+                kind = RayTracing::Kind::Level;
+                LOGR_FIRST(8, "ray traced shadows: none from a moving mesh of %u corners", std::max(a.index_count, a.draw_count));
+            }
+        }
         // stage 0 as every program of the title is drawn: a texture, the vertex colour, a constant or two of them multiplied
         constexpr uint32_t kDiffuse = 0, kCurrent = 1, kTexture = 2, kFactor = 3;
         constexpr uint32_t kSelect1 = 2, kSelect2 = 3;
@@ -3927,6 +3944,10 @@ void D3D12Backend::Present(const Surface& front) {
     }
 
     wide_ = {};
+    if (!casters_.empty()) {
+        casters_before_.swap(casters_);
+        casters_.clear();
+    }
     had_scene_ = scene_done_;
     scene_done_ = plain_done_ = false;
     lens_ = {};
@@ -3976,7 +3997,7 @@ void D3D12Backend::ApplyTemporal() {
     const bool generate = set.frame_generation && (g_temporal & kCanGenerate) && !hooks_ && !generate_failed_;
     if (generate != generates_) SetGenerates(generate);
     upscales_ = app::Fsr3() && temporal_.Upscales() && !hooks_;
-    scene_part_ = upscales_ ? app::ScenePart() : 1.0f;
+    scene_part_ = upscales_ ? app::kUpscalingPart[size_t(set.upscaling)] : 1.0f;
     if (!upscales_) jitter_[0] = jitter_[1] = 0;
     const bool moves = upscales_ || generates_;
     if (moves == moves_) return;

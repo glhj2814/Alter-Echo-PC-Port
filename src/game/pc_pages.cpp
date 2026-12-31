@@ -250,15 +250,15 @@ void ResetDisplay() {
 constexpr Row kRenderRow{.kind = Kind::Slider, .label = "Render scale", .help = RenderHelp, .step = StepRender,
                          .get = RenderShare, .set = SetRenderShare};
 constexpr Row kUpscalingRow{.kind = Kind::Choice, .label = "Upscaling",
-                            .help = [] { return std::string(app::Fsr3() ? "Also smooths edges, in place of anti-aliasing"
+                            .help = [] { return std::string(app::Fsr3() ? "Smooths edges too. Quality to Performance are faster, Native is sharper and slower"
                                                             : app::Get().render_percent < 100
                                                                 ? "Sharpens the picture drawn at a lower render scale"
                                                                 : "Works at a render scale below 100%"); },
                             .step = [](int step) {
-                                app::Get().upscaling = app::Upscaling(Wrap(int(app::Get().upscaling), step, gpu::g_temporal & gpu::kCanFsr3 ? 3 : 2));
+                                app::StepUpscaling(step);
                                 app::Save();
                             },
-                            .value = [] { return std::string(app::Fsr3() ? "FSR 3" : app::Get().upscaling != app::Upscaling::Off ? "FSR 1" : "Off"); }};
+                            .value = [] { return std::string(app::kUpscalingNames[size_t(app::UsedUpscaling())]); }};
 constexpr Row kGenerateRow{.kind = Kind::Toggle, .label = "Frame generation",
                            .help = [] {
                                return std::string(!(gpu::g_temporal & gpu::kCanGenerate) ? "Needs Direct3D 12"

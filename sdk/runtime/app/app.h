@@ -26,9 +26,13 @@ Renderer DefaultRenderer();
 
 // smooths the finished 3D picture, before the display, texts and menus are drawn over it
 enum class PostAA : uint32_t { Off, Fxaa, Smaa };
-// a picture drawn smaller than it is shown (render_percent under 100), brought to size by FSR 1, by FSR 3 from the frames
-// before it too (Fsr3 below, elsewhere FSR 1) or plainly stretched
-enum class Upscaling : uint32_t { Off, Fsr1, Fsr3 };
+// a picture drawn smaller than it is shown. FSR 1 brings a render_percent under 100 to size, Off stretches it; FSR 3 (where
+// Fsr3() says so, elsewhere FSR 1) has sizes of its own for the 3D picture, kUpscalingPart
+enum class Upscaling : uint32_t { Off, Fsr1, Fsr3Quality, Fsr3Balanced, Fsr3Performance, Fsr3Native };
+constexpr uint32_t kUpscalings = 6, kUpscalingsPlain = 2;  // all, and those every renderer has
+constexpr const char* kUpscalingNames[kUpscalings] = {"Off", "FSR 1", "FSR 3 Quality", "FSR 3 Balanced", "FSR 3 Performance",
+                                                      "FSR 3 Native"};
+constexpr float kUpscalingPart[kUpscalings] = {1, 1, 0.67f, 0.59f, 0.5f, 1};  // of the size shown, a side
 // the ray tracing settings, where gpu::g_can_ray_trace
 enum class RayTracing : uint32_t { Off, Low, High, Path };  // Path: ray_bounce alone
 
@@ -96,9 +100,10 @@ struct Monitor {
 std::vector<Monitor> Monitors();               // the connected ones in number order, never empty
 void* FindMonitor(const std::string& device);  // HMONITOR, the primary for empty or an unplugged one
 float RenderScale(uint32_t guest_height);
-// FSR 3 is chosen and this renderer has it. render_percent, 100 at most, is then of the 3D picture alone: ScenePart, a side
+// FSR 3 is chosen and this renderer has it. render_percent and ssaa then count for nothing
 bool Fsr3();
-float ScenePart();
+Upscaling UsedUpscaling();  // FSR 1 where FSR 3 is chosen and isn't there
+void StepUpscaling(int step);  // over those this renderer has
 // the output is 3:2 or wider: the console reports a widescreen TV and the frame is shown 16:9, else 4:3 as on a 4:3 TV
 bool Widescreen();
 // any thread: the shape the frame is shown at, GameInfo::frame_aspect, else the console's 16:9 or 4:3

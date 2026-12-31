@@ -43,7 +43,7 @@ Renderer ParseRenderer(const toml::table& t, Renderer fallback) {
 // by PostAA
 const char* kPostAA[] = {"off", "fxaa", "smaa"};
 // by Upscaling
-const char* kUpscaling[] = {"off", "fsr1", "fsr3"};
+const char* kUpscaling[] = {"off", "fsr1", "fsr3_quality", "fsr3_balanced", "fsr3_performance", "fsr3_native"};
 // by RayTracing
 const char* kRayTracing[] = {"off", "low", "high", "path"};
 constexpr std::pair<const char*, RayTracing Settings::*> kRaySettings[] = {
@@ -306,10 +306,14 @@ float FrameAspect() {
     return Widescreen() ? 16.0f / 9.0f : 4.0f / 3.0f;
 }
 
-bool Fsr3() { return Get().upscaling == Upscaling::Fsr3 && (gpu::g_temporal & gpu::kCanFsr3); }
+bool Fsr3() { return Get().upscaling >= Upscaling::Fsr3Quality && (gpu::g_temporal & gpu::kCanFsr3); }
 
-// FSR 3 goes no further than three times the size a side
-float ScenePart() { return float(std::clamp(Get().render_percent, 34u, 100u)) / 100.0f; }
+Upscaling UsedUpscaling() { return Fsr3() ? Get().upscaling : std::min(Get().upscaling, Upscaling::Fsr1); }
+
+void StepUpscaling(int step) {
+    const int n = int(gpu::g_temporal & gpu::kCanFsr3 ? kUpscalings : kUpscalingsPlain);
+    Get().upscaling = Upscaling(((int(UsedUpscaling()) + step) % n + n) % n);
+}
 
 float RenderScale(uint32_t guest_height) {
     const Settings& s = Get();
