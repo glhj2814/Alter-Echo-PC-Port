@@ -167,10 +167,14 @@ second without ray tracing (limit 240), 21 to 57 ms and 16 ms with all of it on 
 ## Ray tracing where it costs the most
 
 With all of it on High two of those levels held 120, L03_A5 did not: with a wall close to the camera the card took 9.1 ms a frame, and 8.3 are
-there. With a frame rate cap the renderer now takes the card's time for each frame (`sdk/runtime/gpu/ray_budget.h`) and traces half of High's rays, or as many
-as Low, while the load is over 88 %, and all of them again once it stayed under 68 %. Until 31 December 2026 only Ultra
+there. With a frame rate cap the renderer now takes the card's time for each frame (`sdk/runtime/gpu/ray_budget.h`) and traces half of High's rays, as many as
+Low, or those on a grid a third instead of half as fine as the picture a side, while the load is over 88 %, and all of them again once it stayed under 68 %. Until 31 December 2026 only Ultra
 did, so a cap set by hand (Custom) had no help. Without a cap all rays are traced. D3D12 only, as ray tracing is. The log's "frames:"
-lines tell the card's time and by how much the rays are lowered.
+lines tell the card's time, by how much the rays are lowered, and how many of the late frames were the card's: the others are the processor's.
+
+At 1440p with FSR 3 Quality and all of it on High the card needs 5.6 to 6 ms a frame in L03_A5, L05_A1 and L06_A2 with all rays and 4.1 to
+4.6 ms with the fewest, where 240 fps allow 4.17. What is left then is mostly the scene itself, FSR 3 and building the ray structures, so
+those are built side by side and the passes that trace overlap.
 
 ## Short spikes: another program on the graphics card
 

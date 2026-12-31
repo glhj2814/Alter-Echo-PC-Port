@@ -285,21 +285,34 @@ void KeepSteady() {
 void LogFrames(std::chrono::steady_clock::time_point now) {
     constexpr float kEvery = 10000;  // ms
     static std::chrono::steady_clock::time_point last = now;
-    static std::vector<float> frames;
+    static std::vector<float> frames, cards;
     static float total = 0, card = 0;
     const float ms = std::chrono::duration<float, std::milli>(now - last).count();
     last = now;
     if (ms <= 0) return;
     frames.push_back(ms);
-    card += gpu::g_card_ms;
+    cards.push_back(gpu::g_card_ms);
+    card += cards.back();
     if ((total += ms) < kEvery) return;
     const float average = total / float(frames.size());
     const auto late = std::count_if(frames.begin(), frames.end(), [&](float t) { return t > average * 1.5f; });
-    char rays[64] = "";
-    if (card > 0) std::snprintf(rays, sizeof(rays), ", card %.1f ms, rays lowered by %d", card / float(frames.size()), gpu::g_rays_lowered.load());
+    char rays[96] = "";
+    if (card > 0) {
+        // the card's time for a frame is known up to three frames later. The other late ones are the processor's
+        const float usual = card / float(cards.size());
+        int by_card = 0;
+        for (size_t i = 0; i < frames.size(); i++) {
+            if (frames[i] <= average * 1.5f) continue;
+            const auto from = cards.begin() + ptrdiff_t(i);
+            by_card += *std::max_element(from, from + std::min<ptrdiff_t>(4, cards.end() - from)) > usual * 1.4f;
+        }
+        std::snprintf(rays, sizeof(rays), ", %d of the late by the card, card %.1f ms, rays lowered by %d", by_card, usual,
+                      gpu::g_rays_lowered.load());
+    }
     LOGR("frames: %.1f fps drawn, %d of %zu late, longest %.1f ms%s%s", 1000 / average, int(late), frames.size(),
          *std::max_element(frames.begin(), frames.end()), rays, gpu::g_generating ? ", frame generation on" : "");
     frames.clear();
+    cards.clear();
     total = card = 0;
 }
 

@@ -143,7 +143,6 @@ private:
     Microsoft::WRL::ComPtr<ID3D12Resource> Buffer(uint64_t bytes, D3D12_RESOURCE_FLAGS flags,
                                                   D3D12_RESOURCE_STATES state) const;
     uint32_t TextureIndex(const Material& m);
-    bool BuildBottom(ID3D12GraphicsCommandList4* cl, const Frame& f, int part, D3D12_GPU_VIRTUAL_ADDRESS indices, size_t count);
     void Build(ID3D12GraphicsCommandList4* cl, const Frame& f, D3D12_GPU_VIRTUAL_ADDRESS indices);
     void Dispatch(ID3D12GraphicsCommandList4* cl, const Frame& f, int pass, const Views& in, Image& out);
     static void Barrier(ID3D12GraphicsCommandList* cl, ID3D12Resource* r, D3D12_RESOURCE_STATES& cur,

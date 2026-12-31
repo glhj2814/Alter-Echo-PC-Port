@@ -8,7 +8,8 @@ namespace gpu {
 
 class RayBudget {
 public:
-    // how far the High settings are lowered: 0 not, 1 half the rays, 2 as many as Low has. used: the card's time for a
+    // how far the High settings are lowered: 0 not, 1 half the rays, 2 as many as Low has, 3 those
+    // on a coarser grid. used: the card's time for a
     // frame, budget: the time between two; 0 when nothing is to be kept to
     int Add(float used, float budget) {
         if (used <= 0 || budget <= 0) {
@@ -19,7 +20,7 @@ public:
         load_ += (part - load_) * (load_ == 0 ? 1.0f : kFollow);
         since_++;
         if (since_ < kSettle) return level_;
-        if (load_ > kFull && level_ < 2) {
+        if (load_ > kFull && level_ < kLeast) {
             // too early back up: longer until the next try
             if (!lowering_ && since_ < kRegret) patience_ = std::min(patience_ * 2, kLongest);
             Go(level_ + 1, true);
@@ -33,6 +34,7 @@ public:
     }
 
 private:
+    static constexpr int kLeast = 3;
     static constexpr float kFollow = 0.12f;  // some 8 frames
     static constexpr float kFull = 0.88f, kRoom = 0.68f;
     static constexpr uint32_t kSettle = 30, kPatience = 60, kLongest = 1920, kRegret = 360;  // frames

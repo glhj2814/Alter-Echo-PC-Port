@@ -29,6 +29,7 @@ constexpr uint32_t kMostGlows = 512;
 constexpr uint32_t kLightBytes = 32;  // raytracing.hlsl's Light
 constexpr uint32_t kNoTexture = ~0u;
 constexpr uint32_t kUsual = 1u << 16;  // vertices and triangles the structures are made for at first
+constexpr uint64_t kUsualScratch = 8u << 20;
 
 enum Pass { kTrace, kBlur, kFinish, kGlows, kGather, kSoften, kMark, kCast, kCompose, kSort, kPasses };
 enum Param { kConstants, kScene, kVerts, kIndices, kOwners, kDraws, kLights, kLightsOut, kPictures, kResult, kTextures,
@@ -349,56 +350,11 @@ bool RayTracing::Stream(const Frame& f) {
     return true;
 }
 
-// blas_[part] of count indices
-bool RayTracing::BuildBottom(ID3D12GraphicsCommandList4* cl, const Frame& f, int part, D3D12_GPU_VIRTUAL_ADDRESS indices, size_t count) {
-    D3D12_RAYTRACING_GEOMETRY_DESC g{};
-    g.Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
-    g.Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
-    g.Triangles.IndexFormat = DXGI_FORMAT_R32_UINT;
-    g.Triangles.VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT;
-    g.Triangles.IndexCount = kUsual * 3;
-    g.Triangles.VertexCount = kUsual;
-    g.Triangles.VertexBuffer.StrideInBytes = kColourBytes;
-    D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC b{};
-    b.Inputs.Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL;
-    b.Inputs.Flags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_BUILD;
-    b.Inputs.NumDescs = 1;
-    b.Inputs.pGeometryDescs = &g;
-    D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO usual{}, info{};
-    if (!blas_[part]) dev_->GetRaytracingAccelerationStructurePrebuildInfo(&b.Inputs, &usual);
-    g.Triangles.IndexCount = UINT(count);
-    g.Triangles.VertexCount = vertex_count_;
-    g.Triangles.IndexBuffer = indices;
-    g.Triangles.VertexBuffer.StartAddress = verts_->GetGPUVirtualAddress();
-    dev_->GetRaytracingAccelerationStructurePrebuildInfo(&b.Inputs, &info);
-    if (info.ResultDataMaxSizeInBytes > blas_bytes_[part]) {
-        if (blas_[part]) f.release(std::move(blas_[part]));
-        blas_bytes_[part] = std::max(usual.ResultDataMaxSizeInBytes, info.ResultDataMaxSizeInBytes * 3 / 2);
-        blas_[part] = Buffer(blas_bytes_[part], D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
-                             D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE);
-    }
-    if (info.ScratchDataSizeInBytes > scratch_bytes_) {
-        if (scratch_) f.release(std::move(scratch_));
-        scratch_bytes_ = std::max(usual.ScratchDataSizeInBytes, info.ScratchDataSizeInBytes * 3 / 2);
-        scratch_ = Buffer(scratch_bytes_, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COMMON);
-    }
-    if (!blas_[part] || !scratch_) return false;
-    D3D12_RESOURCE_STATES scratch = D3D12_RESOURCE_STATE_COMMON;
-    Barrier(cl, scratch_.Get(), scratch, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
-    b.DestAccelerationStructureData = blas_[part]->GetGPUVirtualAddress();
-    b.ScratchAccelerationStructureData = scratch_->GetGPUVirtualAddress();
-    cl->BuildRaytracingAccelerationStructure(&b, 0, nullptr);
-    UavBarrier(cl, blas_[part].Get());
-    UavBarrier(cl, scratch_.Get());
-    Barrier(cl, scratch_.Get(), scratch, D3D12_RESOURCE_STATE_COMMON);
-    return true;
-}
-
 // the frame's structures: the level's triangles, with shadows the moving objects', and the blended ones that raytracing.hlsl's
-// sort put in either list, each in an instance that takes clip coordinates to the camera's space
+// sort put in either list, each in an instance that takes clip coordinates to the camera's space. The card builds the
+// bottom ones side by side, each with a part of scratch_ of its own
 void RayTracing::Build(ID3D12GraphicsCommandList4* cl, const Frame& f, D3D12_GPU_VIRTUAL_ADDRESS indices) {
-    D3D12_RAYTRACING_INSTANCE_DESC i[kStructures]{};
-    uint32_t n = 0;
+    constexpr uint64_t kAlign = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BYTE_ALIGNMENT;
     const size_t level = indices_[kLevelPart].size(), moving = indices_[kMovingPart].size(), blended = indices_[kBlendedPart].size();
     const D3D12_GPU_VIRTUAL_ADDRESS sorted = sorted_->GetGPUVirtualAddress();
     const struct {
@@ -409,19 +365,54 @@ void RayTracing::Build(ID3D12GraphicsCommandList4* cl, const Frame& f, D3D12_GPU
                             {indices + level * sizeof(uint32_t), moving, level, 2},
                             {sorted, blended, level + moving, 1},
                             {sorted + blended * sizeof(uint32_t), blended, level + moving, 4}};
+    D3D12_RAYTRACING_INSTANCE_DESC i[kStructures]{};
+    D3D12_RAYTRACING_GEOMETRY_DESC g[kStructures]{};
+    D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_DESC b[kStructures]{};
+    uint64_t scratch_at[kStructures] = {}, scratch_bytes = 0;
+    uint32_t n = 0;
     for (int part = 0; part < kStructures; part++) {
         const auto& p = parts[part];
         if (!p.count) continue;
-        if (!BuildBottom(cl, f, part, p.from, p.count)) {
+        D3D12_RAYTRACING_GEOMETRY_TRIANGLES_DESC& t = g[n].Triangles;
+        g[n].Type = D3D12_RAYTRACING_GEOMETRY_TYPE_TRIANGLES;
+        g[n].Flags = D3D12_RAYTRACING_GEOMETRY_FLAG_OPAQUE;
+        t.IndexFormat = DXGI_FORMAT_R32_UINT;
+        t.VertexFormat = DXGI_FORMAT_R32G32B32_FLOAT;
+        t.IndexCount = kUsual * 3;
+        t.VertexCount = kUsual;
+        t.VertexBuffer.StrideInBytes = kColourBytes;
+        D3D12_BUILD_RAYTRACING_ACCELERATION_STRUCTURE_INPUTS& in = b[n].Inputs;
+        in.Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_BOTTOM_LEVEL;
+        in.Flags = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_BUILD_FLAG_PREFER_FAST_BUILD;
+        in.NumDescs = 1;
+        in.pGeometryDescs = &g[n];
+        D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO usual{}, info{};
+        if (!blas_[part]) dev_->GetRaytracingAccelerationStructurePrebuildInfo(&in, &usual);
+        t.IndexCount = UINT(p.count);
+        t.VertexCount = vertex_count_;
+        t.IndexBuffer = p.from;
+        t.VertexBuffer.StartAddress = verts_->GetGPUVirtualAddress();
+        dev_->GetRaytracingAccelerationStructurePrebuildInfo(&in, &info);
+        if (info.ResultDataMaxSizeInBytes > blas_bytes_[part]) {
+            if (blas_[part]) f.release(std::move(blas_[part]));
+            blas_bytes_[part] = std::max(usual.ResultDataMaxSizeInBytes, info.ResultDataMaxSizeInBytes * 3 / 2);
+            blas_[part] = Buffer(blas_bytes_[part], D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS,
+                                 D3D12_RESOURCE_STATE_RAYTRACING_ACCELERATION_STRUCTURE);
+        }
+        if (!blas_[part]) {
             failed_ = true;
             return;
         }
+        b[n].DestAccelerationStructureData = blas_[part]->GetGPUVirtualAddress();
+        scratch_at[n] = scratch_bytes;
+        scratch_bytes += (info.ScratchDataSizeInBytes + kAlign - 1) & ~(kAlign - 1);
         i[n].Transform[0][0] = projection_.x;
         i[n].Transform[1][1] = projection_.y;
         i[n].Transform[2][2] = 1;
         i[n].InstanceID = UINT(p.first / 3);
         i[n].InstanceMask = p.mask;
-        i[n++].AccelerationStructure = blas_[part]->GetGPUVirtualAddress();
+        i[n].AccelerationStructure = b[n].DestAccelerationStructureData;
+        n++;
     }
     Alloc a = f.upload(sizeof(i), D3D12_RAYTRACING_INSTANCE_DESCS_BYTE_ALIGNMENT);
     std::memcpy(a.cpu, i, sizeof(i));
@@ -429,10 +420,28 @@ void RayTracing::Build(ID3D12GraphicsCommandList4* cl, const Frame& f, D3D12_GPU
     t.Inputs.Type = D3D12_RAYTRACING_ACCELERATION_STRUCTURE_TYPE_TOP_LEVEL;
     t.Inputs.NumDescs = n;
     t.Inputs.InstanceDescs = a.gpu;
-    t.DestAccelerationStructureData = tlas_->GetGPUVirtualAddress();
-    t.ScratchAccelerationStructureData = scratch_->GetGPUVirtualAddress();
+    D3D12_RAYTRACING_ACCELERATION_STRUCTURE_PREBUILD_INFO top{};
+    dev_->GetRaytracingAccelerationStructurePrebuildInfo(&t.Inputs, &top);
+    scratch_bytes = std::max<uint64_t>(scratch_bytes, top.ScratchDataSizeInBytes);
+    if (scratch_bytes > scratch_bytes_) {
+        if (scratch_) f.release(std::move(scratch_));
+        scratch_bytes_ = std::max(scratch_bytes * 3 / 2, kUsualScratch);
+        scratch_ = Buffer(scratch_bytes_, D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS, D3D12_RESOURCE_STATE_COMMON);
+    }
+    if (!scratch_) {
+        scratch_bytes_ = 0;
+        failed_ = true;
+        return;
+    }
     D3D12_RESOURCE_STATES scratch = D3D12_RESOURCE_STATE_COMMON;
     Barrier(cl, scratch_.Get(), scratch, D3D12_RESOURCE_STATE_UNORDERED_ACCESS);
+    for (uint32_t k = 0; k < n; k++) {
+        b[k].ScratchAccelerationStructureData = scratch_->GetGPUVirtualAddress() + scratch_at[k];
+        cl->BuildRaytracingAccelerationStructure(&b[k], 0, nullptr);
+    }
+    UavBarrier(cl, nullptr);  // all of them and the scratch
+    t.DestAccelerationStructureData = tlas_->GetGPUVirtualAddress();
+    t.ScratchAccelerationStructureData = scratch_->GetGPUVirtualAddress();
     cl->BuildRaytracingAccelerationStructure(&t, 0, nullptr);
     UavBarrier(cl, tlas_.Get());
     Barrier(cl, scratch_.Get(), scratch, D3D12_RESOURCE_STATE_COMMON);
@@ -592,18 +601,18 @@ ID3D12Resource* RayTracing::Trace(const Frame& f, const Scene& s) {
         cl->Dispatch(glows, 1, 1);
         Barrier(cl.Get(), lights_.Get(), lights, D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE);
     }
+    // the passes that trace need nothing of each other: first, so that the card can overlap them
     Dispatch(cl.Get(), f, kTrace, {.depth = s.depth}, raw_);
-    if (on_.occlusion) Dispatch(cl.Get(), f, kBlur, {.depth = s.depth, .traced = &raw_}, soft_);
     if (lit) {
         cl->SetComputeRootShaderResourceView(kDraws, draws);
         Dispatch(cl.Get(), f, kGather, {.depth = s.depth}, gathered_);
+    }
+    if (shadows) Dispatch(cl.Get(), f, kMark, {.depth = s.depth}, marked_);
+    if (on_.occlusion) Dispatch(cl.Get(), f, kBlur, {.depth = s.depth, .traced = &raw_}, soft_);
+    if (lit) {
         Dispatch(cl.Get(), f, kSoften, {.depth = s.depth, .traced = &raw_, .coloured = &gathered_}, evened_);
         constants(w, h, 4);
         Dispatch(cl.Get(), f, kSoften, {.depth = s.depth, .traced = &raw_, .coloured = &evened_}, gathered_);
-    }
-    if (shadows) {
-        constants(w, h, 1);
-        Dispatch(cl.Get(), f, kMark, {.depth = s.depth}, marked_);
     }
     constants(s.w, s.h, 2);
     if (shadows) Dispatch(cl.Get(), f, kCast, {.depth = s.depth, .shadowed = &marked_}, shadow_);
