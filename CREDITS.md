@@ -2,6 +2,10 @@
 
 *Alter Echo* was developed by Outrage Games and published by THQ. This unofficial project contains none of its files.
 
+## Made by
+- **glhj2814**: direction and playtesting
+- **[Claude](https://claude.com/claude-code)** (Anthropic's AI model): much of the port's code, tests and documentation
+
 ## In the port
 | Component | Author | Licence |
 |---|---|---|

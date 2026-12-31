@@ -120,4 +120,6 @@ Everything made from the game stays in `generated` and `out`: never share those 
 
 ## Credits
 
+Made by glhj2814 with [Claude](https://claude.com/claude-code), Anthropic's AI model, which wrote much of the code.
+
 Every author, tool and library is in [CREDITS.md](CREDITS.md), the licences are in [LICENSE.md](LICENSE.md).
