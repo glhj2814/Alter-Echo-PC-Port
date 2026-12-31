@@ -509,7 +509,11 @@ ID3D12Resource* RayTracing::Trace(const Frame& f, const Scene& s) {
     c.full[0] = s.w;
     c.full[1] = s.h;
     c.radius = Radius();
-    c.rays = on_.occlusion == 2 ? 8 : on_.occlusion ? 3 : 0;
+    // by setting, High's by how much is to be spared; the directions still cover every tile of pixels
+    auto count = [&](uint8_t set, uint32_t low, uint32_t half, uint32_t high) {
+        return set == 0 ? 0 : set == 1 || s.fewer > 1 ? low : s.fewer ? half : high;
+    };
+    c.rays = count(on_.occlusion, 3, 4, 8);
     c.fade_from = c.radius * 25;
     c.fade_to = c.radius * 50;
     c.ratio = ratio;
@@ -518,13 +522,13 @@ ID3D12Resource* RayTracing::Trace(const Frame& f, const Scene& s) {
     c.stride = Stride();
     c.moving = uint32_t(indices_[0].size() / 3);
     if (shadows) {
-        c.shadow_rays = on_.shadows == 2 ? 4 : 1;
+        c.shadow_rays = count(on_.shadows, 1, 2, 4);
         c.shadow_dark = sun_dark_;
         c.shadow_reach = kShadowReach;
         std::copy_n(sun_, 3, c.sun);
     }
-    c.bounce_rays = on_.bounce == 2 ? 6 : on_.bounce ? 2 : 0;
-    c.glow_rays = on_.glow == 2 ? 4 : 1;
+    c.bounce_rays = count(on_.bounce, 2, 3, 6);
+    c.glow_rays = std::max(count(on_.glow, 1, 2, 4), 1u);
     c.glow_count = glows;
     auto constants = [&](uint32_t cw, uint32_t ch, uint32_t step) {
         c.size[0] = cw;

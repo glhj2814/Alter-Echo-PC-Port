@@ -39,6 +39,7 @@
 #include "gpu/backend_common.h"
 #include "gpu/capture.h"
 #include "gpu/post_aa.h"
+#include "gpu/ray_budget.h"
 #include "gpu/raytracing.h"
 #include "gpu/render_hooks.h"
 #include "gpu/shader_builds.h"
@@ -328,6 +329,7 @@ private:
         uint64_t fence = 0;
         std::vector<ComPtr<ID3D12Resource>> garbage;
         uint32_t srv = 0;
+        bool timed = false;  // its start is in time_heap_, and no wait since
     };
     struct Alloc {
         ID3D12Resource* res;
@@ -496,6 +498,9 @@ private:
     void ReleaseOldTextures();
     void ResetFrame();
     void CountFps();
+    void StartFrameTime();
+    void EndFrameTime();
+    void TakeFrameTime(Frame& f);
     void ApplySettings();
     void KeepPictures(std::unordered_map<uint64_t, Target>& old);
     ComPtr<ID3D12Resource> Shrink(ID3D12Resource* src, D3D12_RESOURCE_STATES& st, DXGI_FORMAT fmt, uint32_t w,
@@ -720,6 +725,14 @@ private:
         std::vector<Query> queries;
         uint64_t fence;
     };
+    // the card's time for a frame, for ray_fewer_: two timestamps a frame, while a ray tracing setting is on
+    ComPtr<ID3D12QueryHeap> time_heap_;
+    ComPtr<ID3D12Resource> time_rb_;
+    const uint64_t* times_ = nullptr;
+    uint64_t time_rate_ = 0;  // a second's
+    bool time_failed_ = false;
+    RayBudget ray_budget_;
+    int ray_fewer_ = 0;
     ComPtr<ID3D12QueryHeap> query_heap_;
     ComPtr<ID3D12Resource> query_rb_;
     const uint64_t* query_counts_ = nullptr;
@@ -959,6 +972,7 @@ void D3D12Backend::Submit(bool wait) {
     Frame& f = CurrentFrame();
     f.fence = fence_value_;
     if (wait) {
+        f.timed = false;
         WaitFence(fence_value_);
         f.alloc->Reset();
         f.garbage.clear();
@@ -3147,7 +3161,8 @@ void D3D12Backend::TraceRays(Target& t, const State& s) {
     ID3D12Resource* light = rays_.Trace(RayFrame(), {.depth = depth.res,
                                                      .w = t.w,
                                                      .h = t.h,
-                                                     .shift = PixelOffset(t, guest_w_, guest_h_)});
+                                                     .shift = PixelOffset(t, guest_w_, guest_h_),
+                                                     .fewer = ray_fewer_});
     RestartRays();
     // the passes left their own state on the list
     cl_->SetGraphicsRootSignature(root_.Get());
@@ -3531,12 +3546,51 @@ void D3D12Backend::ResetFrame() {
         WaitFence(f.fence);
         g_perf.wait += PerfMs(perf_wait);
     }
+    TakeFrameTime(f);
     f.alloc->Reset();
     f.garbage.clear();
     f.used = 0;
     f.srv = 0;
     cl_->Reset(f.alloc.Get(), nullptr);
     Begin();
+    StartFrameTime();
+}
+
+void D3D12Backend::StartFrameTime() {
+    if (!rays_set_.Any() || time_failed_) return;
+    if (!times_) {
+        D3D12_QUERY_HEAP_DESC qd{D3D12_QUERY_HEAP_TYPE_TIMESTAMP, kFrames * 2, 0};
+        D3D12_HEAP_PROPERTIES hp{D3D12_HEAP_TYPE_READBACK};
+        D3D12_RESOURCE_DESC bd = BufferDesc(kFrames * 2 * sizeof(uint64_t));
+        void* p = nullptr;
+        time_failed_ = FAILED(queue_->GetTimestampFrequency(&time_rate_)) || !time_rate_ ||
+                       FAILED(dev_->CreateQueryHeap(&qd, IID_PPV_ARGS(&time_heap_))) ||
+                       FAILED(dev_->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &bd, D3D12_RESOURCE_STATE_COPY_DEST,
+                                                            nullptr, IID_PPV_ARGS(&time_rb_))) ||
+                       FAILED(time_rb_->Map(0, nullptr, &p));
+        if (time_failed_) return;
+        times_ = static_cast<const uint64_t*>(p);
+    }
+    cl_->EndQuery(time_heap_.Get(), D3D12_QUERY_TYPE_TIMESTAMP, uint32_t(frame_ % kFrames) * 2);
+    CurrentFrame().timed = true;
+}
+
+void D3D12Backend::EndFrameTime() {
+    if (!CurrentFrame().timed) return;
+    const uint32_t at = uint32_t(frame_ % kFrames) * 2;
+    cl_->EndQuery(time_heap_.Get(), D3D12_QUERY_TYPE_TIMESTAMP, at + 1);
+    cl_->ResolveQueryData(time_heap_.Get(), D3D12_QUERY_TYPE_TIMESTAMP, at, 2, time_rb_.Get(), at * sizeof(uint64_t));
+}
+
+// of the last frame that had this place, which the card is done with
+void D3D12Backend::TakeFrameTime(Frame& f) {
+    if (!std::exchange(f.timed, false)) return;
+    const uint64_t* t = times_ + (frame_ % kFrames) * 2;
+    const float ms = t[1] > t[0] ? float(double(t[1] - t[0]) * 1000 / double(time_rate_)) : 0;
+    // only Ultra sets out to keep a rate; with the other presets the rays are the player's to choose
+    const uint32_t rate = app::SteadyRate() ? app::RefreshCap() : 0;
+    const int was = std::exchange(ray_fewer_, ray_budget_.Add(ms, rate ? 1000.0f / float(rate) : 0));
+    if (was != ray_fewer_) LOGR_FIRST(40, "ray tracing: rays lowered by %d, the frame took %.1f ms", ray_fewer_, ms);
 }
 
 void D3D12Backend::CountFps() {
@@ -3578,6 +3632,7 @@ void D3D12Backend::Present(const Surface& front) {
 
     uint32_t bi = swap_->GetCurrentBackBufferIndex();
     DrawFrame(shown, bi);
+    EndFrameTime();
     Submit(false);
     present_fence_[presents_ % (kFrames + 1)].store(fence_value_);
     DeliverReports();

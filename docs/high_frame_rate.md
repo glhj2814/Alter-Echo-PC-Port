@@ -154,7 +154,15 @@ late frames in the first 10 s including the one that ends the load, which is all
 Compiled shaders alone do not make a pipeline: on D3D12 the first draw with a new pipeline kept the last picture on screen until a build
 thread had made it, in every run. The pipelines a run draws with are now also kept (`<exe>_d3d12.pipelines` and `.passes`, in the same folder) and
 made on half the build threads as the next run starts, those with the antialiasing that is set. The first time an effect is ever drawn, it still waits.
-The effect on the frame times is not measured yet.
+Ultra at 2560x1440 on the RTX 3080, 22 s of play in three levels: the longest frame was 18 to 56 ms in the first run and 10 to 14 ms in the
+second without ray tracing (limit 240), 21 to 57 ms and 16 ms with all of it on High (limit 120). The average hardly changes.
+
+## Ray tracing where it costs the most
+
+With all of it on High two of those levels held 120, L03_A5 did not: with a wall close to the camera the card took 9.1 ms a frame, and 8.3 are
+there. With Ultra the renderer now takes the card's time for each frame (`sdk/runtime/gpu/ray_budget.h`) and traces half of High's rays, or as many
+as Low, while the load is over 88 %, and all of them again once it stayed under 68 %. The other presets always trace what is set. D3D12 only, as
+ray tracing is. Not measured in the game yet.
 
 ## Short spikes: another program on the graphics card
 
