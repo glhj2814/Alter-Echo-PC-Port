@@ -7,6 +7,8 @@
 An unofficial native PC port of the original Xbox version of Alter Echo, with extended graphics options and other enhancements.
 It is a fan project, not connected with the game's makers or publisher.
 
+**Coming in the future: Linux and Steam Deck.** The port runs on Windows for now.
+
 <p align="center"><b><a href="#installation">Installation</a> &nbsp;·&nbsp; <a href="#features">Features</a> &nbsp;·&nbsp; <a href="#system-requirements">System Requirements</a> &nbsp;·&nbsp; <a href="#building">Building</a> &nbsp;·&nbsp; <a href="#credits">Credits</a> &nbsp;·&nbsp; <a href="LICENSE.md">Licence</a></b></p>
 
 > [!NOTE]
