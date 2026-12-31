@@ -33,6 +33,7 @@ constexpr uint32_t kTalk = 0x547DB8, kTalkOn = kTalk + 0x58, kTalkScene = kTalk 
                    kTalkTime = kTalk + 0x70, kSeen = 0xA6;
 constexpr uint32_t kBars = 0x1E4A7C;       // 0 off, 1 coming, 2 on, 3 going
 constexpr uint32_t kLocked = 0x42C2B4;     // the player does not answer
+constexpr uint32_t kDilation = 0x5416B0 + 0x9C, kNoDilation = 5;  // the Time Dilation screen's state
 constexpr uint32_t kCamera = 0x427128 + 0x4D84, kCameraPlays = 3;  // the level's scripted cameras
 
 uint8_t& R8(uint32_t va) { return *static_cast<uint8_t*>(kernel::HostPtr(va)); }
@@ -158,10 +159,12 @@ std::atomic<double> g_quiet_until{0};
 
 bool Talking() { return R8(kTalkOn) != 0; }
 bool CameraPlays() { return R32(kCamera) == kCameraPlays; }
+// its grid and its attacks are play, also when a script starts them: never run fast
+bool Dilating() { return R32(kDilation) != kNoDilation; }
 // the player can only watch
 bool SceneOn() {
     uint32_t bars = R32(kBars);
-    return R32(kState) == kInLevel && (Talking() || ((bars == 1 || bars == 2) && R8(kLocked)));
+    return R32(kState) == kInLevel && !Dilating() && (Talking() || ((bars == 1 || bars == 2) && R8(kLocked)));
 }
 // until it has given everything back. The last boss is fought under such a camera, so one counts only while it holds the player
 bool SceneLeft() { return R32(kState) == kInLevel && (Talking() || R32(kBars) || (CameraPlays() && R8(kLocked))); }
@@ -225,7 +228,7 @@ bool FrameBegun(float& step) {
     }
     // scenes follow one another with a few frames between them
     g_free = SceneLeft() ? 0 : g_free + kStep;
-    if (R32(kState) != kInLevel || g_free > kBetween || Now() - g_began > kLongest) EndRun(Run::Last);
+    if (R32(kState) != kInLevel || Dilating() || g_free > kBetween || Now() - g_began > kLongest) EndRun(Run::Last);
     else g_run = g_run == Run::Black ? Run::Black2 : Run::Fast;
     gpu::g_unseen = g_run == Run::Fast ? gpu::kNoDraws | gpu::kNoPicture : g_run == Run::Last ? gpu::kNoPicture : 0u;
     step = kStep;

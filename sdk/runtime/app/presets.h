@@ -88,4 +88,8 @@ struct Pick {
 };
 Pick Recommend(const Pc& pc);
 
+// Ultra at the refresh rate: the rate this PC holds with it, ray tracing included. The refresh rate, its half, its
+// third and so on, but not under 60. What a preset's frame rate cap stands for, so no setting changes with it
+uint32_t SteadyFps(const Pc& pc);
+
 }  // namespace app::presets

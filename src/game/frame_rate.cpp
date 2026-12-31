@@ -1,6 +1,8 @@
 // What the game still ties to 60 frames a second (docs/high_frame_rate.md). Its step is the measured length of the
 // last frame, so most of it runs at any rate as it is; these few places count frames or vertical blanks instead.
 #include <algorithm>
+#include <bit>
+#include <cmath>
 #include <cstring>
 
 #include "game/skip.h"
@@ -13,6 +15,8 @@ using kernel::W32;
 namespace {
 
 constexpr uint32_t kLastFrame = 0x1E7BE0;  // float, seconds
+
+float F32(uint32_t va) { return std::bit_cast<float>(R32(va)); }
 
 uint32_t g_ticks = 1;  // the console's 60ths of a second this frame counts as: 0 to 2, 1 at 60 fps, 2 at 30 fps
 float g_due = 0;       // part of the next one already passed
@@ -78,4 +82,23 @@ X86_FUNC(sub_0011C930) {
         end = now;
         took = now - begin;
     }
+}
+
+// The Time Dilation grid, thiscall (buttons): waits for the cursor to arrive, the last part of a beat. Every other part
+// hands the time it ran over to the next one, but this one drops it: a frame and a half on average. So a beat was as long
+// as the grid's speed says plus 25 ms at the console's 60 frames a second, and only 6 ms at 240, up to 5 % too fast.
+// The cursor now rests until the beat is as long as it was on the console.
+X86_EXTERN_FUNC(__imp__sub_00139C70);
+X86_FUNC(sub_00139C70) {
+    constexpr float kConsole = 59.94f;
+    const uint32_t grid = ctx.ecx, moving = R32(grid + 0x18) + 0x4478;
+    const uint32_t was = R32(moving);
+    if (was & 0xFF) return __imp__sub_00139C70(ctx, base);
+    const float passed = F32(grid + 4), length = F32(grid + 8), beat = F32(grid + 0x2F4);
+    const float rest = (std::ceil(beat * kConsole - 0.01f) + 1) / kConsole - beat;
+    // to the nearest frame. Frames as long as the console's never wait: their own rounding is that rest
+    if (!(passed + F32(kLastFrame) / 2 < length + rest)) return __imp__sub_00139C70(ctx, base);
+    W32(moving, was | 1);  // still on its way; the button that leaves the grid works as ever
+    __imp__sub_00139C70(ctx, base);
+    W32(moving, was);
 }

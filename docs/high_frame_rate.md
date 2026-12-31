@@ -28,8 +28,14 @@ Logic therefore runs once per drawn frame, at any rate.
 | D58B0, player in the air | animation changes after 61 frames of falling. Measured with the condition forced: 1.02 s at 60, 0.52 s at 120, 0.29 s at 240, 0.18 s without a cap; 2.03 s at 30 | count 60 times a second. Measured: 1.01 to 1.03 s at 60, 120, 240 and without a cap; a 30 fps frame counts as two: 1.03 s at 30 |
 | 1D630, 1EF30, loading screens | background and bar move by the frame, but these screens run at 20 to 40 fps at any cap | none needed |
 | 11C930, loading at a cap of 30 | draws the loading screen when two 60 Hz ticks passed since the last drawing began; at 30 fps one drawing takes that long, so loading gets hardly any time. Measured: no title menu within 45 s | loading gets at least the time the last drawing took. Measured: menu at once, level in 0.5 s, 60 fps unchanged |
+| 139C70, the Time Dilation grid | the last part of each beat, where the cursor arrives, drops the time it ran over (1.5 frames on average). A beat at 60 / 120 / 240 fps was 0.868 / 0.867 / 0.858 s with full energy, 0.467 / 0.450 / 0.446 s with a third and 0.417 / 0.411 / 0.407 s with none: up to 4.6 % too fast | the cursor rests until the beat is as long as at 59.94 fps. Then at most 0.8 % off from 90 to 360 fps, see below |
 | 436B0, 3F7B0, screen shake | new random offset each frame | none |
 | E1AD0, script timers | at most one event a frame, so timers of 0.03 s and less repeat faster | perhaps at least 1/60 s |
+
+The beats come from running the original's own code for the grid (13A1A0 and what it calls) in an x86 emulator with frames of a set
+length and a player who presses on every beat. Beats without a press were the same at any rate to 2 %. The attacks that follow the grid
+change from one to the next at a frame's end, so each can be up to one 60 Hz frame shorter at high rates; their motions are time based.
+While the grid or its attacks run, holding a button never fast-forwards (`src/game/skip.cpp`).
 
 Time based in the code: camera paths, normal timers, effects, controller repeats, slow motion.
 Measured with a fixed step in a quiet level (L00_A1): 60, 120 and 240 fps give the same running speed and jump height. Positions differ by at

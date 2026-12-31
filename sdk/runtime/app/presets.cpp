@@ -186,6 +186,14 @@ double AfterRays(uint32_t rays, uint32_t height) {
     return 1 / (1 + (height >= 2000 ? 0.75 : 1) * (0.25 + 0.75 * std::min(rays, 8u) / 8));
 }
 
+// the refresh rate, or less for a processor that is too slow for it
+uint32_t MostFps(const Pc& pc) {
+    const uint32_t hz = pc.hz > 1 ? pc.hz : 60;
+    if (pc.threads && pc.threads <= 4) return std::min(hz, 60u);
+    if (pc.threads && pc.threads <= 8) return std::min(hz, 120u);
+    return hz;
+}
+
 double Memory(double pixels) { return std::max(3.0, pixels * 0.9); }  // GB for 8 samples or 4 times the pixels
 
 }  // namespace
@@ -212,11 +220,8 @@ Weighed Weigh(const Pc& pc) {
     w.speed *= AfterRays(pc.rays, pc.height);
     w.pixels = double(pc.width ? pc.width : 1920) * double(pc.height ? pc.height : 1080) / 1e6;
     const uint32_t hz = pc.hz > 1 ? pc.hz : 60;
-    uint32_t most = hz;
-    if (pc.threads && pc.threads <= 4) most = std::min(most, 60u);
-    else if (pc.threads && pc.threads <= 8) most = std::min(most, 120u);
     auto score = [&](uint32_t fps) { return w.speed / 100 / (w.pixels * fps / kMeasured); };
-    w.fps = most;
+    w.fps = MostFps(pc);
     // with ray tracing a lower rate that holds comes before a high one that doesn't
     const double least = w.rays ? 0.999 : kPlain;
     for (uint32_t less : {120u, 60u})
@@ -259,6 +264,15 @@ Pick Recommend(const Pc& pc) {
     }
     if (w.memory < 2.9) pick.graphics.hd_textures = false;
     return pick;
+}
+
+uint32_t SteadyFps(const Pc& pc) {
+    const Weighed w = Weigh(pc);
+    const uint32_t hz = pc.hz > 1 ? pc.hz : 60, most = MostFps(pc);
+    uint32_t fps = hz;
+    // each frame then stays on the monitor for the same number of refreshes
+    for (uint32_t n = 2; (fps > most || w.score * w.fps / fps < 0.999) && hz / n >= 59; n++) fps = hz / n;
+    return fps;
 }
 
 }  // namespace app::presets

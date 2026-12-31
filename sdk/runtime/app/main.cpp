@@ -10,6 +10,7 @@
 #include <timeapi.h>
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
@@ -241,8 +242,8 @@ namespace {
 // the game window's monitor's refresh rate, read again each second (a mode change, a move to another monitor); 0
 // when unreadable
 uint32_t RefreshRate() {
-    static uint32_t rate = 0;
-    static ULONGLONG next = 0;
+    static std::atomic<uint32_t> rate{0};
+    static std::atomic<ULONGLONG> next{0};
     if (ULONGLONG now = GetTickCount64(); now >= next) {
         next = now + 1000;
         MONITORINFOEXW mi{};
@@ -259,11 +260,16 @@ uint32_t RefreshRate() {
 
 }  // namespace
 
+uint32_t RefreshCap() {
+    const uint32_t hz = RefreshRate(), steady = SteadyRate();
+    return hz && steady ? std::min(hz, steady) : hz;
+}
+
 void Pace() {
     using clock = std::chrono::steady_clock;
     static clock::time_point next = clock::now();
     uint32_t cap = Get().fps_cap;
-    if (cap == kFpsCapRefresh) cap = RefreshRate();
+    if (cap == kFpsCapRefresh) cap = RefreshCap();
     auto now = clock::now();
     if (!cap) {
         next = now;

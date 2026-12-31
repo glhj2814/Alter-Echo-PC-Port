@@ -156,6 +156,19 @@ void PresetTests() {
         CHECK(p.preset == c.preset && p.graphics.fps_cap == c.cap && p.graphics.render_percent == c.percent);
         CHECK(std::string(p.rule->why).ends_with("."));
     }
+    {  // Ultra's own rate
+        auto steady = [&](const char* card, uint32_t w, uint32_t h, uint32_t hz, uint32_t rays, uint32_t threads = 24) {
+            ps::Pc pc = Made(card, 9.8, 121, threads, w, h, hz);
+            pc.rays = rays;
+            return ps::SteadyFps(pc);
+        };
+        const char* card = "NVIDIA GeForce RTX 3080";
+        CHECK(steady(card, 2560, 1440, 240, 0) == 240 && steady(card, 2560, 1440, 240, 8) == 120 && steady(card, 2560, 1440, 144, 8) == 72);
+        CHECK(steady(card, 3840, 2160, 60, 8) == 60 && steady(card, 3840, 2160, 240, 0) == 80 && steady(card, 3840, 2160, 144, 0) == 72);
+        CHECK(steady(card, 2560, 1440, 240, 0, 8) == 120 && steady(card, 2560, 1440, 240, 0, 4) == 60);
+        CHECK(steady("NVIDIA GeForce GTX 1050", 1920, 1080, 60, 0) == 60 && steady("NVIDIA GeForce GTX 1050", 1920, 1080, 75, 0) == 75);
+        CHECK(steady("NVIDIA GeForce GTX 1050", 1920, 1080, 144, 0) == 72 && steady(card, 0, 0, 0, 0) == 60);
+    }
     CHECK(!ps::KnownCard("NVIDIA GeForce RTX 6070") && !ps::KnownCard("RTX 30800") && ps::KnownCard("AMD Radeon(TM) RX 6800M"));
 
     SECTION("the presets in settings.toml");

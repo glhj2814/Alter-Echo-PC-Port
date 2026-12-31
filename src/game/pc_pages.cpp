@@ -216,7 +216,7 @@ int CapIndex() {
 }
 std::string CapName() {
     uint32_t cap = app::Get().fps_cap;
-    return cap == app::kFpsCapRefresh ? "Refresh rate" : cap ? std::to_string(cap) : "Unlimited";
+    return cap == app::kFpsCapRefresh ? "Refresh rate (" + std::to_string(app::RefreshCap()) + ")" : cap ? std::to_string(cap) : "Unlimited";
 }
 void StepCap(int step) {
     int i = CapIndex();
@@ -324,7 +324,7 @@ constexpr Row RayRow(const char* label, std::string (*help)()) {
     return {.kind = Kind::Choice, .label = label, .help = help,
             .step = [](int step) {
                 app::Get().*kSetting = app::RayTracing(Wrap(int(app::Get().*kSetting), step, 3));
-                app::RefreshPreset();  // Automatic aims at a rate that holds with it
+                app::RefreshPreset();  // Automatic and Ultra aim at a rate that holds with it
                 app::Save();
             },
             .value = [] {

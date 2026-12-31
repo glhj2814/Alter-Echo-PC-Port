@@ -105,8 +105,13 @@ without `graphics_preset` is never changed by itself.
 | Low | Off | 4x | 75% | 60 | off |
 | Medium | SMAA | 8x | 100% | refresh rate | on |
 | High | MSAA 4x and SMAA | 16x | 100% | refresh rate | on |
-| Ultra | MSAA 8x and SMAA | 16x | 100% | refresh rate | on |
+| Ultra | MSAA 8x and SMAA | 16x | 100% | the rate this PC holds, see below | on |
 | Max | SSAA 2x | 16x | 100% | refresh rate | on |
+
+Ultra looks for a steady rate rather than a high one: the refresh rate where the score below is 1 or more, else its half, its
+third and so on, but not under 60. Each frame then stays on the monitor for the same number of refreshes. Ray tracing counts, so
+turning it on lowers the rate: on the RTX 3080 at 2560x1440 and 240 Hz from 240 to 120. The settings file keeps "refresh rate", and
+the menus show what it stands for. A frame rate cap set by hand is kept and makes the preset Custom.
 
 The score is the card's speed (RTX 3080: 100) for the pixels a second the monitor shows; 1 is an RTX 3080 at 2560x1440 and
 240 Hz. Below 0.65 the aim falls to 120 and then 60 frames a second. Up to 4 processor threads aim at 60 at most, up to 8 at 120.

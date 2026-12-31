@@ -68,7 +68,9 @@ void LogSystem();    // the machine and the settings, at a run's start
 void ApplyDisplay();  // any thread
 // graphics_preset.cpp, any thread. None of these saves; Save itself turns the preset to Custom when a setting it made was changed
 void ApplyPreset(presets::Preset p);   // Custom leaves the settings as they are
-void RefreshPreset();                  // after a change of monitor or resolution: Automatic picks again
+void RefreshPreset();                  // after a change of monitor or resolution: Automatic and Ultra's rate again
+uint32_t SteadyRate();                 // with Ultra the frame rate this PC holds, else 0
+uint32_t RefreshCap();                 // main.cpp: what kFpsCapRefresh stands for now, 0 if Windows doesn't say
 presets::Preset AutomaticPreset();     // what Automatic stands for on this PC
 void SetAa(const presets::Aa& aa);
 int AaIndex();                         // in presets::AaChoices(), -1 for a mix of the player's own

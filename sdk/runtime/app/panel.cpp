@@ -305,7 +305,7 @@ void Step(RowId id, int step, Settings& s) {
 }
 
 std::string FpsCapText(uint32_t cap) {
-    if (cap == kFpsCapRefresh) return "REFRESH RATE";
+    if (cap == kFpsCapRefresh) return "REFRESH RATE (" + std::to_string(RefreshCap()) + ")";
     return cap ? std::to_string(cap) : "UNLIMITED";
 }
 
