@@ -654,8 +654,15 @@ private:
     };
     std::vector<Up> ups_;  // this frame's, for KeepUp
     uint32_t up_size_ = 0;
-    std::vector<uint32_t> shadow_pictures_;            // the title's of this frame, by physical address
+    struct ShadowPicture {
+        uint32_t data;                 // its physical address
+        bool laid = false;             // over the level since its last mesh
+        bool traced = false;           // the rays cast its shadow
+        std::vector<uint64_t> meshes;  // drawn into it
+    };
+    std::vector<ShadowPicture> shadow_pictures_;             // the title's of this frame
     std::unordered_set<uint64_t> casters_, casters_before_;  // meshes drawn into them, in this frame and the last
+    std::unordered_set<uint64_t> traced_, traced_before_;    // the moving ones rays go to, likewise
     bool casters_known_ = false;                       // one of them was in the 3D picture too
     D3D12_VERTEX_BUFFER_VIEW vbv_[16];                 // the last draw's
     ShaderBuilds shaders_{"d3d12", L"d3dcompiler_47.dll"};
@@ -3201,10 +3208,16 @@ bool D3D12Backend::ShadowPictureOnLevel(const State& s, const PsoKey& k, const D
     constexpr float kDarkest = 0.5f;  // a shadow has 0.27 to 0.36, sprites that reuse the memory are drawn in full
     if (!rays_.HasSun() || !rays_.HasProjection() || !k.has_ds || k.zwrite || !k.blend || c.tfactor[3] > kDarkest) return false;
     TextureDesc d;
-    if (!DescribeStage(s, 0, d) ||
-        std::find(shadow_pictures_.begin(), shadow_pictures_.end(), Physical(d.data)) == shadow_pictures_.end()) {
-        return false;
+    if (!DescribeStage(s, 0, d)) return false;
+    auto it = std::find_if(shadow_pictures_.begin(), shadow_pictures_.end(),
+                           [&](const ShadowPicture& p) { return p.data == Physical(d.data); });
+    if (it == shadow_pictures_.end()) return false;
+    // a character whose meshes the rays know nothing of keeps the title's shadow
+    if (!std::exchange(it->laid, true)) {
+        it->traced = std::any_of(it->meshes.begin(), it->meshes.end(),
+                                 [&](uint64_t m) { return traced_.contains(m) || traced_before_.contains(m); });
     }
+    if (!it->traced) return false;
     rays_.Darken(c.tfactor[3]);
     return true;
 }
@@ -3223,9 +3236,12 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
     constexpr uint32_t kOne = 1;
     if (rays_set_.shadows && sh.prog && s.ps && k.has_rt && !k.has_ds && MovesJoints(*s.vs)) {
         const uint32_t picture = Physical(s.rt.data);
-        if (std::find(shadow_pictures_.begin(), shadow_pictures_.end(), picture) == shadow_pictures_.end()) {
-            shadow_pictures_.push_back(picture);
-        }
+        auto it = std::find_if(shadow_pictures_.begin(), shadow_pictures_.end(),
+                               [&](const ShadowPicture& p) { return p.data == picture; });
+        if (it == shadow_pictures_.end()) it = shadow_pictures_.insert(it, {.data = picture});
+        // one picture serves several characters in turn: laid over the level, it starts anew
+        if (std::exchange(it->laid, false)) it->meshes.clear();
+        it->meshes.push_back(a.mesh);
         casters_.insert(a.mesh);
         return;
     }
@@ -3253,6 +3269,7 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
                 kind = RayTracing::Kind::Level;
                 LOGR_FIRST(8, "ray traced shadows: none from a moving mesh of %u corners", std::max(a.index_count, a.draw_count));
             }
+            if (kind == RayTracing::Kind::Moving) traced_.insert(a.mesh);
         }
         // stage 0 as every program of the title is drawn: a texture, the vertex colour, a constant or two of them multiplied
         constexpr uint32_t kDiffuse = 0, kCurrent = 1, kTexture = 2, kFactor = 3;
@@ -3983,6 +4000,8 @@ void D3D12Backend::Present(const Surface& front) {
     if (!casters_.empty()) {
         casters_before_.swap(casters_);
         casters_.clear();
+        traced_before_.swap(traced_);
+        traced_.clear();
     }
     had_scene_ = scene_done_;
     scene_done_ = plain_done_ = false;

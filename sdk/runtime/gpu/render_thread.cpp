@@ -239,7 +239,8 @@ public:
         last_present_ = id;
         if (!live_) return;
         if (inner_->Lost()) {
-            Recover();
+            // as the game closes, its window can go while a frame is being shown: no reason for another renderer
+            if (IsWindow(static_cast<HWND>(app::Window()))) Recover();
         } else if (Renderer(app::Get().renderer) != renderer_) {
             SwapRenderer();
         }

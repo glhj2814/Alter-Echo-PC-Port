@@ -84,6 +84,47 @@ void PrintStack(FILE* f, const Job& job) {
     }
 }
 
+// the PC's specs from the log's opening lines (LogSystem): the tail below misses them after a long session
+void PrintSpecs(FILE* f) {
+    HANDLE h = CreateFileA(g_log.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                           OPEN_EXISTING, 0, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return;
+    static char buf[4097];
+    DWORD n = 0;
+    ReadFile(h, buf, sizeof(buf) - 1, &n, nullptr);
+    CloseHandle(h);
+    buf[n] = 0;
+    std::fprintf(f, "\nPC specs\n");
+    for (char* line = buf; *line;) {
+        size_t len = std::strcspn(line, "\r\n");
+        char* next = line + len + (line[len] ? 1 : 0);
+        line[len] = 0;
+        for (const char* key : {"] OS: ", "] CPU: ", "] RAM: ", "] GPU ", "] Main screen: ", "] Desktop: "})
+            if (const char* at = std::strstr(line, key)) {
+                std::fprintf(f, "  %s\n", at + 2);
+                break;
+            }
+        line = next;
+    }
+}
+
+// text without the folders in it, of a path only the last name stays: a report must not tell where the player keeps things.
+// No memory of its own: the heap may be what broke
+void PrintWithoutFolders(FILE* f, const char* text, size_t n) {
+    auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+    for (size_t i = 0; i < n; i++) {
+        const bool path = i + 2 < n && letter(text[i]) && (!i || !letter(text[i - 1])) && text[i + 1] == ':' &&
+                          (text[i + 2] == '\\' || text[i + 2] == '/');
+        if (path) {
+            for (size_t k = i + 2; k < n && !std::strchr("\r\n\"<>|*?", text[k]); k++) {
+                if (text[k] == '\\' || text[k] == '/') i = k;
+            }
+            std::fputs("<folder>", f);
+        }
+        std::fputc(text[i], f);
+    }
+}
+
 void PrintLogTail(FILE* f) {
     HANDLE h = CreateFileA(g_log.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_EXISTING, 0, nullptr);
@@ -97,7 +138,7 @@ void PrintLogTail(FILE* f) {
     ReadFile(h, buf, sizeof(buf), &n, nullptr);
     CloseHandle(h);
     std::fprintf(f, "\nEnd of the session log\n");
-    std::fwrite(buf, 1, n, f);
+    PrintWithoutFolders(f, buf, n);
 }
 
 DWORD WINAPI WriteReport(void* p) {
@@ -125,8 +166,10 @@ DWORD WINAPI WriteReport(void* p) {
     } else {
         std::fprintf(f, "Error: abort");
     }
+    std::fprintf(f, "\nThread: %lu\n", job.thread_id);
+    PrintSpecs(f);
     const CONTEXT& c = job.context;
-    std::fprintf(f, "\nThread: %lu\n\nRegisters\n", job.thread_id);
+    std::fprintf(f, "\nRegisters\n");
     std::fprintf(f, "  rax %016llX rbx %016llX rcx %016llX rdx %016llX\n", c.Rax, c.Rbx, c.Rcx, c.Rdx);
     std::fprintf(f, "  rsi %016llX rdi %016llX rbp %016llX rsp %016llX\n", c.Rsi, c.Rdi, c.Rbp, c.Rsp);
     std::fprintf(f, "  r8  %016llX r9  %016llX r10 %016llX r11 %016llX\n", c.R8, c.R9, c.R10, c.R11);

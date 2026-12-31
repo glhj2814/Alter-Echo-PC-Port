@@ -9,7 +9,7 @@ endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(LAUNCHER_VERSION "0.1.0" CACHE STRING "The port's version, compared with the release tags of the update repository")
+set(LAUNCHER_VERSION "0.1.1" CACHE STRING "The port's version, compared with the release tags of the update repository")
 set(LAUNCHER_UPDATE_REPO "glhj2814/Alter-Echo-PC-Port" CACHE STRING "owner/name written into a new launcher.toml, empty: updates are not set up")
 option(LAUNCHER_TESTS "Build the launcher's tests" ${PROJECT_IS_TOP_LEVEL})
 

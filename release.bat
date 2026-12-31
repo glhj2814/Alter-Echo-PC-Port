@@ -37,7 +37,7 @@ if errorlevel 8 (echo Copying the renderers failed & exit /b 1)
 for %%f in ("%OUT%\%GAME_EXE%.exe" "%OUT%\%GAME_EXE%Launcher.exe" README.md CREDITS.md LICENSE.md "%SDK%\THIRD_PARTY.txt" "%D3DCOMPILER%" "%VCRUNTIME%\msvcp140.dll" "%VCRUNTIME%\vcruntime140.dll" "%VCRUNTIME%\vcruntime140_1.dll") do copy /y "%%~f" "%REL%\" >nul || (echo %%~f could not be copied & exit /b 1)
 rem no icon, preview or other picture from the game, neither in the zip nor in the sources beside it
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\check_no_art.ps1 "%REL%" || (echo The release was not packed. & exit /b 1)
-powershell -NoProfile -ExecutionPolicy Bypass -File tools\check_no_art.ps1 "%CD%" out,build,assets,generated,hdd,logs,textures,movies,sounds,mods,.git,.vs || (echo The release was not packed. & exit /b 1)
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\check_no_art.ps1 "%CD%" out,build,assets,generated,hdd,logs,textures,movies,sounds,mods,docs,.git,.vs || (echo The release was not packed. & exit /b 1)
 rem tar comes with Windows and writes a .zip by the name
 "%SystemRoot%\System32\tar.exe" -a -c -f "%GAME_EXE%.zip" -C "%REL%" * || (echo Writing %GAME_EXE%.zip failed & exit /b 1)
 rem the launcher only installs an update whose SHA-256 is published beside it

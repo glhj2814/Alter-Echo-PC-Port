@@ -192,6 +192,8 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
   objects and characters are tilted. L02_A4, L09_A8 and others reuse the picture's memory for sprites at full strength, which are still
   drawn. Levels cast no shadow: their light is baked in. The title's own points of light (c75 to c81) cast none either: only some
   objects get them, mostly from the character that carries the light, so taking them from the level behind blackened L02_A4.
+- Enemies are drawn into their shadow pictures with other meshes than their bodies have, so nothing tells the rays which bodies cast one
+  (L01_A1: none of 12 match, of the player's 41 meshes 30 do). A picture of which no mesh was traced is laid over the level as in the title.
 - `mark` finds at half size where a character may shade anything, and full size shadow rays go only there. The light it gives is the
   same: in three levels a handful of pixels differ. A third instead of half the size at 4K changes 0.4 to 0.7 % of the pixels by
   more than 8 of 255, on thin edges.

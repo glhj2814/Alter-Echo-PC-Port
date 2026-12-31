@@ -68,6 +68,24 @@ std::string CpuName() {
     return s;
 }
 
+// Windows' number of an adapter's driver, for NVIDIA with the one NVIDIA itself names it by
+std::string DriverVersion(const DISPLAY_DEVICEA& d) {
+    constexpr char kMachine[] = "\\Registry\\Machine\\";
+    if (_strnicmp(d.DeviceKey, kMachine, sizeof(kMachine) - 1)) return {};
+    HKEY key = nullptr;
+    if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, d.DeviceKey + sizeof(kMachine) - 1, 0, KEY_READ, &key) != ERROR_SUCCESS) return {};
+    std::string version = RegString(key, "DriverVersion");
+    RegCloseKey(key);
+    if (version.empty() || !std::strstr(d.DeviceString, "NVIDIA")) return version;
+    std::string digits;
+    for (char c : version) {
+        if (c >= '0' && c <= '9') digits += c;
+    }
+    if (digits.size() < 5) return version;
+    digits = digits.substr(digits.size() - 5);
+    return version + " (" + digits.substr(0, 3) + "." + digits.substr(3) + ")";
+}
+
 }  // namespace
 
 void LogSystem() {
@@ -75,7 +93,6 @@ void LogSystem() {
     char date[32] = {};
     std::strftime(date, sizeof(date), "%Y-%m-%d %H:%M:%S", std::localtime(&now));
     LOGR("%ls (%s), %s", kGame.title, IMAGE_XBE, date);
-    LOGR("Path: %ls", ExeDir().c_str());
     LOGR("OS: %s", OsVersion().c_str());
     SYSTEM_INFO si{};
     GetNativeSystemInfo(&si);
@@ -90,7 +107,14 @@ void LogSystem() {
         if (!EnumDisplayDevicesA(nullptr, i, &dd, 0)) break;
         if (std::find(seen.begin(), seen.end(), dd.DeviceString) != seen.end()) continue;
         seen.emplace_back(dd.DeviceString);
-        LOGR("GPU %zu: %s%s", seen.size(), dd.DeviceString, (dd.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) ? " (primary)" : "");
+        const std::string driver = DriverVersion(dd);
+        LOGR("GPU %zu: %s%s%s%s", seen.size(), dd.DeviceString, driver.empty() ? "" : ", driver ", driver.c_str(),
+             (dd.StateFlags & DISPLAY_DEVICE_PRIMARY_DEVICE) ? " (primary)" : "");
+    }
+    DEVMODEW main{};
+    main.dmSize = sizeof(main);
+    if (EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &main)) {
+        LOGR("Main screen: %lux%lu at %lu Hz", main.dmPelsWidth, main.dmPelsHeight, main.dmDisplayFrequency);
     }
     Mode desk = Desktop();
     LOGR("Desktop: %ux%u", desk.width, desk.height);
