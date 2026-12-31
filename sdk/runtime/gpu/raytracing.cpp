@@ -58,6 +58,7 @@ struct Constants {
     uint32_t bounce_rays;
     uint32_t glow_rays;
     uint32_t glow_count;
+    uint32_t bounces;
 };
 
 uint32_t Debug() {
@@ -528,6 +529,7 @@ ID3D12Resource* RayTracing::Trace(const Frame& f, const Scene& s) {
         std::copy_n(sun_, 3, c.sun);
     }
     c.bounce_rays = count(on_.bounce, 2, 3, 6);
+    c.bounces = on_.bounce < 3 || s.fewer > 1 ? 1 : s.fewer ? 2 : 3;
     c.glow_rays = std::max(count(on_.glow, 1, 2, 4), 1u);
     c.glow_count = glows;
     auto constants = [&](uint32_t cw, uint32_t ch, uint32_t step) {

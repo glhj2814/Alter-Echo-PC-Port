@@ -236,7 +236,8 @@ void SettingsTests() {
     f.Load();
     for (const char* key : {"ray_tracing", "ray_traced_shadows", "ray_traced_bounce_light", "ray_traced_effect_light"}) {
         const settings::Row& row = RowOf(key);
-        CHECK(row.page == settings::Page::Graphics && row.options.size() == 3 && settings::OptionIndex(f.Table(), row) == 0);
+        CHECK(row.page == settings::Page::Graphics && row.options.size() == (row.key == std::string("ray_traced_bounce_light") ? 4 : 3) &&
+              settings::OptionIndex(f.Table(), row) == 0);
         CHECK(f.Apply(settings::WithPreset(f, {}, nullptr, {{key, "\"high\""}}), error));
         CHECK(Read(dir / "settings.toml") == std::string(key) + " = \"high\"\n");
         CHECK(f.Apply(settings::Defaults(f.Table(), settings::Page::Graphics), error) && settings::OptionIndex(f.Table(), row) == 0);

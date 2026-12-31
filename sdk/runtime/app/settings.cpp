@@ -45,7 +45,7 @@ const char* kPostAA[] = {"off", "fxaa", "smaa"};
 // by Upscaling
 const char* kUpscaling[] = {"off", "fsr1"};
 // by RayTracing
-const char* kRayTracing[] = {"off", "low", "high"};
+const char* kRayTracing[] = {"off", "low", "high", "path"};
 constexpr std::pair<const char*, RayTracing Settings::*> kRaySettings[] = {
     {"ray_tracing", &Settings::ray_tracing},
     {"ray_traced_shadows", &Settings::ray_shadows},
@@ -119,6 +119,7 @@ void Load() {
         std::string rays = t[key].value_or(std::string(kRayTracing[uint32_t(s.*to)]));
         for (uint32_t i = 0; i < std::size(kRayTracing); i++)
             if (rays == kRayTracing[i]) s.*to = RayTracing(i);
+        if (s.*to == RayTracing::Path && to != &Settings::ray_bounce) s.*to = RayTracing::High;
     }
     s.aniso = t["anisotropic_filtering"].value_or(s.aniso);
     s.renderer = ParseRenderer(t, s.renderer);

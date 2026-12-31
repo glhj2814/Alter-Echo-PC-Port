@@ -101,8 +101,8 @@ const std::vector<Row>& Rows() {
          "Shadows of characters by ray tracing, sharp where they touch the ground. Needs the same.", "\"off\"",
          {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}}},
         {Page::Graphics, Kind::Choice, "ray_traced_bounce_light", "Ray traced bounce light",
-         "Surfaces light each other in their colors. Costs speed and needs the same.", "\"off\"",
-         {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}}},
+         "Surfaces light each other. Path traced follows the light over several, for the fastest cards. Needs the same.", "\"off\"",
+         {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}, {"Path traced", "\"path\""}}},
         {Page::Graphics, Kind::Choice, "ray_traced_effect_light", "Ray traced effect light",
          "Beams, shots and sparks light what is around them. Needs the same.", "\"off\"",
          {{"Off", "\"off\""}, {"Low", "\"low\""}, {"High", "\"high\""}}},
@@ -203,7 +203,7 @@ uint32_t RaysOf(const toml::table& t) {
     uint32_t rays = 0;
     for (const char* key : {"ray_tracing", "ray_traced_shadows", "ray_traced_bounce_light", "ray_traced_effect_light"}) {
         const std::string value = Text(t, key);
-        rays += value == "high" ? 2 : value == "low" ? 1 : 0;
+        rays += value == "path" ? 3 : value == "high" ? 2 : value == "low" ? 1 : 0;
     }
     return rays;
 }

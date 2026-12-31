@@ -345,12 +345,12 @@ template <app::RayTracing app::Settings::*kSetting>
 constexpr Row RayRow(const char* label, std::string (*help)()) {
     return {.kind = Kind::Choice, .label = label, .help = help,
             .step = [](int step) {
-                app::Get().*kSetting = app::RayTracing(Wrap(int(app::Get().*kSetting), step, 3));
+                app::Get().*kSetting = app::RayTracing(Wrap(int(app::Get().*kSetting), step, kSetting == &app::Settings::ray_bounce ? 4 : 3));
                 app::RefreshPreset();  // Automatic and Ultra aim at a rate that holds with it
                 app::Save();
             },
             .value = [] {
-                constexpr const char* kNames[] = {"Off", "Low", "High"};  // by app::RayTracing
+                constexpr const char* kNames[] = {"Off", "Low", "High", "Path traced"};  // by app::RayTracing
                 return std::string(kNames[gpu::g_can_ray_trace ? uint32_t(app::Get().*kSetting) : 0]);
             },
             .enabled = [] { return gpu::g_can_ray_trace.load(); }};
@@ -376,7 +376,7 @@ constexpr Row kGraphicsRows[] = {
     RayRow<&app::Settings::ray_shadows>(
         "RT shadows", [] { return RayHelp("Shadows of characters, sharp where they touch the ground"); }),
     RayRow<&app::Settings::ray_bounce>(
-        "RT bounce light", [] { return RayHelp("Surfaces light each other in their colors. Costs speed"); }),
+        "RT bounce light", [] { return RayHelp("Surfaces light each other. Path traced follows light further, for the fastest cards"); }),
     RayRow<&app::Settings::ray_glow>(
         "RT effect light", [] { return RayHelp("Beams, shots and sparks light what is around them"); }),
     {.kind = Kind::Choice, .label = "Texture filtering",

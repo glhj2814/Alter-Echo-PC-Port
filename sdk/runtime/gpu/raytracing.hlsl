@@ -29,6 +29,7 @@ cbuffer B : register(b0) {
     uint bounce_rays;
     uint glow_rays;
     uint glow_count;  // additive draws
+    uint bounces;     // surfaces a bounced ray goes on to: 1, or more with path tracing
 };
 RaytracingAccelerationStructure scene : register(t0);
 ByteAddressBuffer verts : register(t1);    // clip x and y, z; with colours also the vertex colour and the texture's u and v
@@ -297,6 +298,76 @@ bool Blocked(float3 from, float3 to, float slack) {
     return q.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
 }
 
+// the light of the effects at p on a surface facing n: every effect counts, and rays find out for some of them, picked by
+// their share, how much gets through. first, of 64: which part of the dice's range this place takes
+float3 Effects(float3 p, float3 n, uint first, uint picks) {
+    float3 all = 0;
+    uint picked[4] = {0, 0, 0, 0};
+    float so_far = 0;
+    float dice[4] = {0, 0, 0, 0};
+    for (uint g = 0; g < picks; g++) dice[g] = (first + 64 * g + 0.5) / (64 * picks);
+    for (uint i = 0; i < glow_count; i++) {
+        Light l = lights.Load<Light>(i * sizeof(Light));
+        float3 way = l.place - p;
+        float far2 = dot(way, way), reach = l.size * kGlowReach;
+        float window = saturate(1 - far2 / (reach * reach));
+        float3 c = l.colour * (saturate(dot(n, way) / sqrt(far2 + 1) * 0.8 + 0.2) * window * window * l.size * l.size /
+                               (far2 + l.size * l.size));
+        float share = c.r + c.g + c.b;
+        if (share <= 0) continue;
+        all += c;
+        so_far += share;
+        float take = share / so_far;
+        for (uint g = 0; g < picks; g++) {
+            if (dice[g] < take) {
+                picked[g] = i;
+                dice[g] /= take;
+            } else {
+                dice[g] = (dice[g] - take) / (1 - take);
+            }
+        }
+    }
+    if (so_far <= 0.002) return 0;
+    float through = 0;
+    for (uint g = 0; g < picks; g++) {
+        Light l = lights.Load<Light>(picked[g] * sizeof(Light));
+        through += !Blocked(p, l.place, l.size * 0.5);
+    }
+    return all * (kGlow * through / picks);
+}
+
+// path tracing: follows a ray on from where it hit, up to bounces surfaces in all. baked gets the light the levels hold,
+// effects that of the effects, both as they reach the ray's start. k: the ray's number in its tile of pixels
+void Follow(float3 p, float3 n, float3 colour, float3 lit, uint k, inout float3 baked, inout float3 effects) {
+    float3 through = 1;
+    RayQuery<RAY_FLAG_FORCE_OPAQUE> q;
+    for (uint b = 1; b < bounces; b++) {
+        // the surface's own colour, without the light in it
+        float3 own = min(colour / max(lit, 0.02), 0.95);
+        through *= own * own;
+        if (glow_count) effects += through * Effects(p, n, (k * 29 + b * 23) & 63, 1);
+        // the same directions in every frame, as everywhere here
+        float2 u = frac(0.5 + (k + 1) * (b == 1 ? float2(0.7548776662, 0.5698402910) : float2(0.8191725134, 0.6710436067)));
+        float r = sqrt(u.x), phi = 6.2831853 * u.y;
+        float3 t = normalize(abs(n.y) < 0.9 ? cross(n, float3(0, 1, 0)) : cross(n, float3(1, 0, 0)));
+        RayDesc ray;
+        ray.Origin = p;
+        ray.Direction = t * (r * cos(phi)) + cross(n, t) * (r * sin(phi)) + n * sqrt(1 - u.x);
+        ray.TMin = 1;
+        ray.TMax = kBounceReach;
+        q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, ray);
+        q.Proceed();
+        if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) return;
+        uint tri = Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex());
+        colour = Surface(tri, q.CommittedTriangleBarycentrics(), lit);
+        float away = q.CommittedRayT() / kBounceReach;
+        baked += through * colour * colour * (1 - away * away);
+        n = Normal(tri);
+        if (dot(n, ray.Direction) > 0) n = -n;
+        p = ray.Origin + ray.Direction * q.CommittedRayT() + n * 0.24;
+    }
+}
+
 // light to add to the surface over what its vertex colour holds
 [numthreads(8, 8, 1)]
 void gather(uint2 at : SV_DispatchThreadID) {
@@ -323,7 +394,7 @@ void gather(uint2 at : SV_DispatchThreadID) {
     float3 t = normalize(abs(n.y) < 0.9 ? cross(n, float3(0, 1, 0)) : cross(n, float3(1, 0, 0)));
     float3 s = cross(n, t);
     uint first = kTile8[(at.y & 7) * 8 + (at.x & 7)];
-    float3 sum = 0;
+    float3 sum = 0, far_light = 0;
     for (uint i = 0; i < bounce_rays; i++) {
         uint k = i * 64 + first;
         float u = (k + 0.5) / (bounce_rays * 64), v = reversebits(k) * 2.3283064365386963e-10;
@@ -336,52 +407,25 @@ void gather(uint2 at : SV_DispatchThreadID) {
         q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, ray);
         q.Proceed();
         if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) continue;
-        float3 unused;
-        float3 c = Surface(Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex()),
-                           q.CommittedTriangleBarycentrics(), unused);
+        uint hit = Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex());
+        float3 lit;
+        float3 c = Surface(hit, q.CommittedTriangleBarycentrics(), lit);
         float away = q.CommittedRayT() / kBounceReach;
         sum += c * c * (1 - away * away);
+        if (bounces > 1) {
+            float3 facing = Normal(hit);
+            if (dot(facing, ray.Direction) > 0) facing = -facing;
+            Follow(p + ray.Direction * q.CommittedRayT() + facing * 0.24, facing, c, lit, k, sum, far_light);
+        }
     }
     float3 own2 = max(own * own, 0.02);
     // the baked light has some of it, so no more than as much again
-    if (bounce_rays) sum = min(sum * kBounce / bounce_rays, own2);
-    // every effect counts, and rays find out for some of them, picked by their share, how much gets through
-    if (glow_count) {
-        float3 all = 0;
-        uint picked[4] = {0, 0, 0, 0};
-        float so_far = 0;
-        float dice[4];
-        for (uint g = 0; g < glow_rays; g++) dice[g] = (first + 64 * g + 0.5) / (64 * glow_rays);
-        for (uint i = 0; i < glow_count; i++) {
-            Light l = lights.Load<Light>(i * sizeof(Light));
-            float3 way = l.place - p;
-            float far2 = dot(way, way), reach = l.size * kGlowReach;
-            float window = saturate(1 - far2 / (reach * reach));
-            float3 c = l.colour * (saturate(dot(n, way) / sqrt(far2 + 1) * 0.8 + 0.2) * window * window * l.size * l.size /
-                                   (far2 + l.size * l.size));
-            float share = c.r + c.g + c.b;
-            if (share <= 0) continue;
-            all += c;
-            so_far += share;
-            float take = share / so_far;
-            for (uint g = 0; g < glow_rays; g++) {
-                if (dice[g] < take) {
-                    picked[g] = i;
-                    dice[g] /= take;
-                } else {
-                    dice[g] = (dice[g] - take) / (1 - take);
-                }
-            }
-        }
-        if (so_far > 0.002) {
-            float through = 0;
-            for (uint g = 0; g < glow_rays; g++) {
-                Light l = lights.Load<Light>(picked[g] * sizeof(Light));
-                through += !Blocked(p, l.place, l.size * 0.5);
-            }
-            sum += all * (kGlow * through / glow_rays);
-        }
+    if (bounce_rays) {
+        sum = min(sum * kBounce / bounce_rays, own2);
+        far_light *= kBounce / bounce_rays;
     }
+    sum += far_light;
+    if (glow_count) sum += Effects(p, n, first, glow_rays);
     float fade = saturate((z - fade_from) / (fade_to - fade_from));
     result[at] = float4(min(sum / own2, 8) * (1 - fade), 0);
 }

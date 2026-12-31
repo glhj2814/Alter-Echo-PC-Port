@@ -29,7 +29,7 @@ enum class PostAA : uint32_t { Off, Fxaa, Smaa };
 // a picture drawn smaller than it is shown (render_percent under 100), brought to size by FSR 1 or plainly stretched
 enum class Upscaling : uint32_t { Off, Fsr1 };
 // the ray tracing settings, where gpu::g_can_ray_trace
-enum class RayTracing : uint32_t { Off, Low, High };
+enum class RayTracing : uint32_t { Off, Low, High, Path };  // Path: ray_bounce alone
 
 struct Settings {
     std::string monitor;  // a Monitor::device, empty for the primary

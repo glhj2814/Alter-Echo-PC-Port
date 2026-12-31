@@ -38,7 +38,7 @@ public:
         std::function<D3D12_CPU_DESCRIPTOR_HANDLE(uint32_t)> cpu;
         std::function<D3D12_GPU_DESCRIPTOR_HANDLE(uint32_t)> gpu;
     };
-    // what each setting asks for: 0 off, 1 low, 2 high
+    // what each setting asks for: 0 off, 1 low, 2 high; bounce also 3, path tracing
     struct Features {
         uint8_t occlusion = 0, shadows = 0, bounce = 0, glow = 0;
         bool operator==(const Features&) const = default;
