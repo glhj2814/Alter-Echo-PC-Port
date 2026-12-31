@@ -43,7 +43,7 @@ public:
         uint8_t occlusion = 0, shadows = 0, bounce = 0, glow = 0;
         bool operator==(const Features&) const = default;
         bool Any() const { return occlusion || shadows || bounce || glow; }
-        // the vertices keep their colours and texture coordinates
+        // more than the occlusion, which alone needs one channel
         bool Colours() const { return shadows || bounce || glow; }
     };
     enum class Kind : uint8_t { Level, Moving, Glow };  // Glow: an additive effect, which stops no ray
@@ -51,8 +51,11 @@ public:
     struct Material {
         ID3D12Resource* texture = nullptr;  // readable by compute shaders
         D3D12_SHADER_RESOURCE_VIEW_DESC view{};
-        bool vertex_colour = true, clamp = false, blended = false;
-        float factor[3] = {1, 1, 1};
+        bool vertex_colour = true, clamp = false;
+        bool blended = false;  // over what is behind it, as solid as alpha and what it is multiplied with
+        bool vertex_alpha = false, texture_alpha = false;
+        bool cull = false, counter = false;  // only one side shows, and which
+        float factor[3] = {1, 1, 1}, alpha = 1;
     };
     struct Draw {
         Kind kind;
@@ -61,7 +64,6 @@ public:
         D3D12_GPU_VIRTUAL_ADDRESS constants[2];
         const D3D12_VERTEX_BUFFER_VIEW* buffers;
         const Assembled* geometry;
-        bool blended;  // over what is behind it: seen through in places
     };
     // how the title projects: from a draw's constants, false when they are no perspective view
     struct Projection {
@@ -85,7 +87,7 @@ public:
     const Features& On() const { return on_; }
     void Prepare();
     bool Prepared() const { return prepared_ && !failed_; }
-    // the pipeline that streams a draw's positions, and with On().Colours() the rest of its vertices, from the draw's own
+    // the pipeline that streams a draw's positions, colours and texture coordinates, from the draw's own
     // input layout and vertex shader
     Microsoft::WRL::ComPtr<ID3D12PipelineState> MakeStreamPipeline(ID3D12RootSignature* root,
                                                                    const D3D12_INPUT_ELEMENT_DESC* el, uint32_t n,
@@ -109,9 +111,9 @@ public:
     void Drop(const std::function<void(Microsoft::WRL::ComPtr<ID3D12Resource>)>& release);
 
 private:
-    // the scene's instances, whose masks raytracing.hlsl names. Moving: with shadows the objects that cast them, which else
-    // are part of the level
-    static constexpr int kLevelPart = 0, kMovingPart = 1, kSeenThroughPart = 2, kParts = 3;
+    // the scene's triangles. Moving: with shadows the objects that cast them, which else are part of the level. The blended
+    // ones make two structures, those that are solid and those hardly seen
+    static constexpr int kLevelPart = 0, kMovingPart = 1, kBlendedPart = 2, kParts = 3, kStructures = 4;
 
     struct Image {
         Microsoft::WRL::ComPtr<ID3D12Resource> res;
@@ -128,7 +130,7 @@ private:
     // raytracing.hlsl's Material
     struct Record {
         uint32_t texture, flags, first, count;
-        float factor[3], pad;
+        float factor[3], alpha;
     };
     struct Views {
         ID3D12Resource* depth = nullptr;
@@ -140,9 +142,8 @@ private:
     bool MakeImage(const Frame& f, Image& i, uint32_t w, uint32_t h, DXGI_FORMAT fmt);
     Microsoft::WRL::ComPtr<ID3D12Resource> Buffer(uint64_t bytes, D3D12_RESOURCE_FLAGS flags,
                                                   D3D12_RESOURCE_STATES state) const;
-    uint32_t Stride() const;
     uint32_t TextureIndex(const Material& m);
-    bool BuildBottom(ID3D12GraphicsCommandList4* cl, const Frame& f, int part, D3D12_GPU_VIRTUAL_ADDRESS indices);
+    bool BuildBottom(ID3D12GraphicsCommandList4* cl, const Frame& f, int part, D3D12_GPU_VIRTUAL_ADDRESS indices, size_t count);
     void Build(ID3D12GraphicsCommandList4* cl, const Frame& f, D3D12_GPU_VIRTUAL_ADDRESS indices);
     void Dispatch(ID3D12GraphicsCommandList4* cl, const Frame& f, int pass, const Views& in, Image& out);
     static void Barrier(ID3D12GraphicsCommandList* cl, ID3D12Resource* r, D3D12_RESOURCE_STATES& cur,
@@ -150,12 +151,12 @@ private:
 
     Microsoft::WRL::ComPtr<ID3D12Device5> dev_;
     Microsoft::WRL::ComPtr<ID3D12RootSignature> root_;
-    Microsoft::WRL::ComPtr<ID3D12PipelineState> passes_[9];  // kPasses
+    Microsoft::WRL::ComPtr<ID3D12PipelineState> passes_[10];  // kPasses
     std::atomic<bool> prepared_{false};
     bool failed_ = false;
     Features on_;
-    Microsoft::WRL::ComPtr<ID3D12Resource> verts_, counter_, blas_[kParts], tlas_, scratch_, lights_;
-    uint64_t blas_bytes_[kParts] = {}, scratch_bytes_ = 0;
+    Microsoft::WRL::ComPtr<ID3D12Resource> verts_, counter_, blas_[kStructures], sorted_, tlas_, scratch_, lights_;
+    uint64_t blas_bytes_[kStructures] = {}, scratch_bytes_ = 0;
     Image raw_, soft_, light_, gathered_, evened_, shadow_, marked_;
     std::vector<Pending> pending_;
     std::array<std::vector<uint32_t>, kParts> indices_;

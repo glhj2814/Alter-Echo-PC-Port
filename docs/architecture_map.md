@@ -178,13 +178,13 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
   `gpu::kSceneDone`, before `post_aa`: `ray_tracing` (ambient occlusion), `ray_traced_shadows`, `ray_traced_bounce_light` and
   `ray_traced_effect_light`. All off makes nothing. `gpu::g_can_ray_trace` tells the settings page.
 - Every solid draw of the picture (`KeepForRays`: writes depth, does not add) runs its vertex shader once more with the positions streamed
-  out, and for the last three also its colours and texture coordinates. The structure is built from that each frame (13 to 22 thousand
+  out, and its colours and texture coordinates. The structure is built from that each frame (13 to 22 thousand
   triangles), in the camera's space. The projection comes back from the rows of c32 to c35. No list of names is needed: a program that
   picks a matrix for each vertex draws characters.
 - Traced at half size a side, a third from 2000 lines on (shadows at full size), with the same directions in every frame, so nothing flickers without a temporal
   filter, which the title gives no motion for; blurs along the surface even it out.
-- Blended draws that write depth are layers seen through in places (cut-outs, painted cracks, fades laid just over the ground), so they
-  are an instance of their own that rays pass: as solid ones they left dark slabs on the level behind their empty parts.
+- Most of a level is drawn blended, and so are layers laid just over it that hardly show. As solid ones those left dark slabs on the
+  level behind them, so `sort` looks at the alpha of each blended triangle and rays pass those less than half solid.
 - Occlusion: 3 or 8 rays, 60 units far. Bright pixels are not darkened (`kShadeHlsl`).
 - Shadows: the title draws each character from straight above (perspective, about 90 units up) into a picture of its own, mostly at
   83B9E000, and lays that over the level. With the setting on those last draws are left out (`ShadowPictureOnLevel`), and rays go
@@ -210,7 +210,7 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
 - With Ultra, fewer rays are traced while the card has no time for High's (`ray_budget.h`, docs/high_frame_rate.md).
 - With Ultra (MSAA 8x and SMAA), the HD textures and all on High the RTX 3080 holds 120 at 2560x1440 and 60 at 3840x2160
   (`docs/renderer_choice.md`).
-- `XBE_RT_DEBUG` 1 shows the surfaces traced, 2 the light alone. After a change to `raytracing.hlsl` run
+- `XBE_RT_DEBUG` 1 shows the surfaces traced, 2 the light alone, 5 also lets rays pass blended triangles that face away. After a change to `raytracing.hlsl` run
   `tools/scripts/build_rt_shaders.py`.
 
 ## Test status

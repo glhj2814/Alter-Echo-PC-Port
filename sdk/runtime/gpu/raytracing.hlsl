@@ -21,7 +21,7 @@ cbuffer B : register(b0) {
     uint debug;
     float shift;      // pixels the draws lie right and down of where the shaders put them
     uint stride;      // of verts
-    uint pad;
+    uint blended;     // first triangle of the blended draws
     uint shadow_rays; // 0 none
     float shadow_dark;
     float3 sun;       // towards the light the title's shadows fall from
@@ -74,8 +74,8 @@ float3 Normal(uint triangle_index) {
 }
 // an instance's id is its first triangle
 uint Triangle(uint instance, uint primitive) { return instance + primitive; }
-// instances by mask. What the title draws blended is seen through in places, some of it nearly everywhere, so it has a
-// colour and a normal where a pixel shows it but stops no light
+// instances by mask. The fourth holds the triangles of blended draws that hardly show (sort): they have a normal where a
+// pixel shows them but stop no light
 static const uint kLevel = 1, kMoving = 2, kSolid = kLevel | kMoving, kAll = 0xFF;
 // the traced texel's place in the depth buffer
 uint2 Place(uint2 at) { return at * ratio + ratio / 2; }
@@ -219,7 +219,7 @@ struct Material {
     uint first;    // of an additive draw: its vertices
     uint count;
     float3 factor;
-    uint pad;
+    float alpha;   // the same for how solid it is
 };
 struct Light {
     float3 place;
@@ -228,7 +228,8 @@ struct Light {
     float pad;
 };
 static const uint kNone = 0xFFFFFFFF;
-static const uint kVertexColour = 1, kClamp = 2, kBlend = 4;
+static const uint kVertexColour = 1, kClamp = 2, kBlend = 4, kVertexAlpha = 8, kTextureAlpha = 16, kCull = 32,
+                  kCounter = 64;  // counter clockwise is its front
 
 float4 VertexColour(uint v) { return asfloat(verts.Load4(v * stride + 12)); }
 float2 Texcoord(uint v) { return asfloat(verts.Load2(v * stride + 28)); }
@@ -257,6 +258,38 @@ float3 Surface(uint tri, float2 b, out float3 lit) {
 static const uint kTile8[64] = {0,  32, 8,  40, 2,  34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4,  36, 14, 46,
                                 6,  38, 60, 28, 52, 20, 62, 30, 54, 22, 3,  35, 11, 43, 1,  33, 9,  41, 51, 19, 59, 27,
                                 49, 17, 57, 25, 15, 47, 7,  39, 13, 45, 5,  37, 63, 31, 55, 23, 61, 29, 53, 21};
+
+// The title draws most of its levels blended, and lays layers over them that hardly show or not at all just then. The
+// blended draws' triangles go to one of two lists, the solid ones and the others, a triangle without size in their place
+// in the other list
+[numthreads(64, 1, 1)]
+void sort(uint id : SV_DispatchThreadID) {
+    if (id >= size.x) return;
+    uint tri = blended + id;
+    uint3 v = indices.Load3(tri * 12);
+    Material m = draws.Load<Material>(owners.Load(tri * 4) * sizeof(Material));
+    static const float3 kAt[7] = {{0.34, 0.33, 0.33}, {0.8, 0.1, 0.1}, {0.1, 0.8, 0.1}, {0.1, 0.1, 0.8},
+                                  {0.45, 0.45, 0.1}, {0.45, 0.1, 0.45}, {0.1, 0.45, 0.45}};
+    float solid = 0;
+    for (uint i = 0; i < 7; i++) {
+        float3 w = kAt[i];
+        float a = m.alpha;
+        if (m.flags & kVertexAlpha) a *= dot(w, float3(VertexColour(v.x).a, VertexColour(v.y).a, VertexColour(v.z).a));
+        if ((m.flags & kTextureAlpha) && m.texture != kNone) {
+            float2 uv = Texcoord(v.x) * w.x + Texcoord(v.y) * w.y + Texcoord(v.z) * w.z;
+            if (m.flags & kClamp) uv = saturate(uv);
+            a *= textures[NonUniformResourceIndex(m.texture)].SampleLevel(smooth, uv, 3).a;
+        }
+        solid += saturate(a) / 7;
+    }
+    bool through = solid < 0.5;
+    if (debug == 5 && (m.flags & kCull)) {
+        float side = dot(Normal(tri), Corner(tri * 3));
+        through = through || ((m.flags & kCounter) ? side < 0 : side > 0);
+    }
+    lights_out.Store3(id * 12, through ? 0 : v);
+    lights_out.Store3((size.x + id) * 12, through ? v : 0);
+}
 
 // what an additive draw sends out: its middle, its size, and its colour averaged over its corners and its texture
 [numthreads(1, 1, 1)]

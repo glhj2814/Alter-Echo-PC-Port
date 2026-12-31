@@ -8,7 +8,7 @@ dxc = sys.argv[1] if len(sys.argv) > 1 else root / 'out/build/release/_deps/dxc-
 out = ['// Made from raytracing.hlsl by tools/scripts/build_rt_shaders.py: do not edit', '#pragma once', '#include <cstdint>',
        '', 'namespace gpu {']
 with tempfile.TemporaryDirectory(dir=gpu) as d:
-    for name in ('trace', 'blur', 'finish', 'glows', 'gather', 'soften', 'mark', 'cast', 'compose'):
+    for name in ('trace', 'blur', 'finish', 'glows', 'gather', 'soften', 'mark', 'cast', 'compose', 'sort'):
         f = pathlib.Path(d) / name
         subprocess.run([str(dxc), '-nologo', '-T', 'cs_6_5', '-E', name, '-O3', '-Qstrip_debug', '-Qstrip_reflect', '-WX',
                         '-Fo', str(f), str(gpu / 'raytracing.hlsl')], check=True)

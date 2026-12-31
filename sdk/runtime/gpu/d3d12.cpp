@@ -3093,7 +3093,7 @@ RayTracing::Frame D3D12Backend::RayFrame() {
 ID3D12PipelineState* D3D12Backend::EnsureStreamPipeline(const PsoKey& k, bool motion) {
     if (built_ready_) TakeBuiltPipelines();
     if (!stream_root_) stream_root_ = MakeRootSignature(dev_.Get(), D3D12_ROOT_SIGNATURE_FLAG_ALLOW_STREAM_OUTPUT);
-    const uint64_t hash = Hash(k.elements, sizeof(k.elements), k.vs ^ k.regs ^ uint64_t(motion ? 2 : rays_set_.Colours()) << 32);
+    const uint64_t hash = Hash(k.elements, sizeof(k.elements), k.vs ^ k.regs ^ uint64_t(motion ? 2 : 1) << 32);
     auto [it, made] = stream_psos_.try_emplace(hash);
     if (!made || !stream_root_) return it->second.Get();
     auto make = [this, k, motion] {
@@ -3241,7 +3241,7 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
     }
     RayTracing::Kind kind = adds ? RayTracing::Kind::Glow : RayTracing::Kind::Level;
     RayTracing::Material m;
-    if (rays_set_.Colours()) {
+    {
         if (!adds && MovesJoints(*s.vs)) kind = RayTracing::Kind::Moving;
         if (rays_set_.shadows && kind == RayTracing::Kind::Level) KeepUp(s, a);
         // plants, doors and other parts of the level that move get no shadow from the title, which its levels are lit for:
@@ -3273,10 +3273,23 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
             m.view = stages.sv[0];
         }
         m.clamp = s.tss[0][kTssAddressU] == 3;
-        m.blended = k.blend != 0;
+        // the same for alpha
+        const uint32_t alpha_op = s.tss[0][kTssAlphaOp];
+        for (uint32_t i : {kTssAlphaArg1, kTssAlphaArg2}) {
+            if ((alpha_op == kSelect1 && i == kTssAlphaArg2) || (alpha_op == kSelect2 && i == kTssAlphaArg1)) continue;
+            const uint32_t arg = s.tss[0][i] & 0xF;
+            m.vertex_alpha |= arg == kDiffuse || arg == kCurrent;
+            m.texture_alpha |= arg == kTexture;
+            if (arg == kFactor) m.alpha = c.tfactor[3];
+        }
+        constexpr uint32_t kZero = 0, kInvSrcAlpha = 0x303;
+        m.blended = k.blend && k.dst != kZero;
+        if (k.dst != kInvSrcAlpha) m.alpha = 0;  // tints what is behind it
+        m.cull = k.cull != 0;
+        m.counter = k.ccw != 0;
     }
     if (ID3D12PipelineState* pso = EnsureStreamPipeline(k, false)) {
-        rays_.Add({kind, &m, pso, {last_vsc_gpu_, last_dc_gpu_}, vbv_, &a, k.blend != 0});
+        rays_.Add({kind, &m, pso, {last_vsc_gpu_, last_dc_gpu_}, vbv_, &a});
     }
 }
 
