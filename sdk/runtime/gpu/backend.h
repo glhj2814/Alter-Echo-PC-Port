@@ -81,6 +81,11 @@ private:
 
 // whether the renderer at work can do the ray tracing settings: Direct3D 12 on a card with DXR 1.1
 XBE_HOST_INLINE std::atomic<bool> g_can_ray_trace XBE_HOST_INIT({false});
+// what of gpu/temporal.h this PC has, set by the renderer; the settings pages leave out the rest
+constexpr uint32_t kCanFsr3 = 1, kCanGenerate = 2;
+XBE_HOST_INLINE std::atomic<uint32_t> g_temporal XBE_HOST_INIT({0});
+// each drawn frame is shown with a made up one before it, so half as many are drawn for the same rate
+XBE_HOST_INLINE std::atomic<bool> g_generating XBE_HOST_INIT({false});
 
 // each in its renderer's own DLL (gpu/renderer_module.h), for the executable to reach through the functions below
 std::unique_ptr<Backend> CreateBackend();  // Direct3D 12

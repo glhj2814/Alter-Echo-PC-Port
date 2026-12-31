@@ -38,6 +38,12 @@ if(NOT XBE_DXC_DIR)
     set(XBE_DXC_DIR ${dxc_SOURCE_DIR}/bin/x64)
 endif()
 
+# AMD's FSR 3 and frame generation for the Direct3D 12 renderer (runtime/gpu/temporal.h), signed by AMD, MIT license
+set(XBE_FFX_DLL ${CMAKE_BINARY_DIR}/fidelityfx/amd_fidelityfx_dx12.dll)
+file(DOWNLOAD
+    https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v1.1.4/PrebuiltSignedDLL/amd_fidelityfx_dx12.dll
+    ${XBE_FFX_DLL} EXPECTED_HASH SHA256=12a5081257ec95b0b53ad51b4a87fb3c03f97fe0bbb59f9496968f8d50ef93a6)
+
 # What the game needs to build its code on the player's PC (runtime/app/game_code.cpp), beside the executables: the
 # recompiler, clang and lld from the toolchain building this, the game's configs, the XDK layouts they include and the
 # headers the generated code includes
@@ -87,7 +93,7 @@ set(XBE_IMGUI_SOURCES
     ${imgui_SOURCE_DIR}/backends/imgui_impl_win32.cpp)
 
 file(GLOB XBE_RUNTIME_SOURCES CONFIGURE_DEPENDS ${XBE_SDK_DIR}/runtime/*/*.cpp)
-list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/gpu/(d3d11|d3d12|vulkan|vulkan_api|spirv|raytracing|renderer_module)\\.cpp$")
+list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/gpu/(d3d11|d3d12|vulkan|vulkan_api|spirv|raytracing|motion|temporal|renderer_module)\\.cpp$")
 
 # The renderers, a DLL each that the executable loads when it is installed (runtime/gpu/renderer_module.h). They take the
 # runtime's functions from the executable, so its export list is made from what their objects lack. One source hash of the
@@ -95,6 +101,7 @@ list(FILTER XBE_RUNTIME_SOURCES EXCLUDE REGEX "/gpu/(d3d11|d3d12|vulkan|vulkan_a
 set(XBE_RENDERERS d3d11 d3d12 vulkan)
 set(XBE_RENDERER_d3d11 ${XBE_SDK_DIR}/runtime/gpu/d3d11.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_dx11.cpp)
 set(XBE_RENDERER_d3d12 ${XBE_SDK_DIR}/runtime/gpu/d3d12.cpp ${XBE_SDK_DIR}/runtime/gpu/raytracing.cpp
+    ${XBE_SDK_DIR}/runtime/gpu/motion.cpp ${XBE_SDK_DIR}/runtime/gpu/temporal.cpp
     ${imgui_SOURCE_DIR}/backends/imgui_impl_dx12.cpp)
 set(XBE_RENDERER_vulkan ${XBE_SDK_DIR}/runtime/gpu/vulkan.cpp ${XBE_SDK_DIR}/runtime/gpu/vulkan_api.cpp
     ${XBE_SDK_DIR}/runtime/gpu/spirv.cpp ${imgui_SOURCE_DIR}/backends/imgui_impl_vulkan.cpp)
@@ -153,10 +160,12 @@ function(add_renderers target)
         target_link_libraries(${dll} PRIVATE ${target} ${XBE_RENDERER_LIBS_${renderer}})
         target_link_options(${dll} PRIVATE -fuse-ld=lld -g)
         set(files $<TARGET_FILE:${dll}>)
-        if(renderer STREQUAL vulkan)
-            list(APPEND files ${XBE_DXC_DIR}/dxcompiler.dll)
+        set(library_vulkan ${XBE_DXC_DIR}/dxcompiler.dll)
+        set(library_d3d12 ${XBE_FFX_DLL})
+        if(DEFINED library_${renderer})
+            list(APPEND files ${library_${renderer}})
             add_custom_command(TARGET ${dll} POST_BUILD
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${XBE_DXC_DIR}/dxcompiler.dll ${store})
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different ${library_${renderer}} ${store})
         endif()
         add_custom_command(TARGET ${dll} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E make_directory ${installed}

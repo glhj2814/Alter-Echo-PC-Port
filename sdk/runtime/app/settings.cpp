@@ -43,7 +43,7 @@ Renderer ParseRenderer(const toml::table& t, Renderer fallback) {
 // by PostAA
 const char* kPostAA[] = {"off", "fxaa", "smaa"};
 // by Upscaling
-const char* kUpscaling[] = {"off", "fsr1"};
+const char* kUpscaling[] = {"off", "fsr1", "fsr3"};
 // by RayTracing
 const char* kRayTracing[] = {"off", "low", "high", "path"};
 constexpr std::pair<const char*, RayTracing Settings::*> kRaySettings[] = {
@@ -115,6 +115,7 @@ void Load() {
     std::string upscaling = t["upscaling"].value_or(std::string(kUpscaling[uint32_t(s.upscaling)]));
     for (uint32_t i = 0; i < std::size(kUpscaling); i++)
         if (upscaling == kUpscaling[i]) s.upscaling = Upscaling(i);
+    s.frame_generation = t["frame_generation"].value_or(s.frame_generation);
     for (auto [key, to] : kRaySettings) {
         std::string rays = t[key].value_or(std::string(kRayTracing[uint32_t(s.*to)]));
         for (uint32_t i = 0; i < std::size(kRayTracing); i++)
@@ -161,6 +162,7 @@ toml::table Table() {
                   {"ssaa", int64_t(s.ssaa)},
                   {"post_aa", kPostAA[uint32_t(s.post_aa)]},
                   {"upscaling", kUpscaling[uint32_t(s.upscaling)]},
+                  {"frame_generation", s.frame_generation},
                   {"anisotropic_filtering", int64_t(s.aniso)},
                   {"renderer", kRenderers[uint32_t(s.renderer)]},
                   {"custom_textures", s.custom_textures},
@@ -304,10 +306,16 @@ float FrameAspect() {
     return Widescreen() ? 16.0f / 9.0f : 4.0f / 3.0f;
 }
 
+bool Fsr3() { return Get().upscaling == Upscaling::Fsr3 && (gpu::g_temporal & gpu::kCanFsr3); }
+
+// FSR 3 goes no further than three times the size a side
+float ScenePart() { return float(std::clamp(Get().render_percent, 34u, 100u)) / 100.0f; }
+
 float RenderScale(uint32_t guest_height) {
     const Settings& s = Get();
     // both together no further than either goes alone: twice the output a side is four times its pixels
     uint32_t percent = std::min(s.render_percent * s.ssaa / 100, std::max(s.render_percent, kSsaaMost));
+    if (Fsr3()) percent = 100;
     float h = CachedOutput().height * (percent / 100.0f);
     return guest_height ? std::max(h / guest_height, 0.1f) : 1.0f;
 }

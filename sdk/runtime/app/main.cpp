@@ -283,7 +283,9 @@ void KeepSteady() {
 
 uint32_t RefreshCap() {
     const uint32_t hz = RefreshRate(), steady = SteadyRate();
-    return hz && steady ? std::min(hz, steady) : hz;
+    // with frame generation every frame drawn is shown with a made up one
+    const uint32_t most = gpu::g_generating ? hz / 2 : hz;
+    return most && steady ? std::min(most, steady) : most;
 }
 
 void Pace() {
@@ -293,6 +295,7 @@ void Pace() {
     std::call_once(steady, KeepSteady);
     uint32_t cap = Get().fps_cap;
     if (cap == kFpsCapRefresh) cap = RefreshCap();
+    else if (gpu::g_generating) cap = (cap + 1) / 2;
     auto now = clock::now();
     if (!cap) {
         next = now;

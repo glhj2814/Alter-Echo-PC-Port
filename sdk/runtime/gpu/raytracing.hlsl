@@ -30,6 +30,7 @@ cbuffer B : register(b0) {
     uint glow_rays;
     uint glow_count;  // additive draws
     uint bounces;     // surfaces a bounced ray goes on to: 1, or more with path tracing
+    float2 jitter;    // and this frame alone, after shift
 };
 RaytracingAccelerationStructure scene : register(t0);
 ByteAddressBuffer verts : register(t1);    // clip x and y, z; with colours also the vertex colour and the texture's u and v
@@ -60,7 +61,7 @@ float3 Unocta(float2 e) {
 }
 float Distance(uint2 at) { return depth_k.y / max(depth[min(at, full - 1)] - depth_k.x, 1e-9); }
 float3 Direction(uint2 at) {
-    float2 uv = (float2(at) + 0.5 - shift) / float2(full);
+    float2 uv = (float2(at) + 0.5 - shift - jitter) / float2(full);
     return float3((uv * float2(2, -2) + float2(-1, 1)) * view, 1);
 }
 float3 Corner(uint i) {

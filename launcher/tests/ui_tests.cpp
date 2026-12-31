@@ -161,6 +161,7 @@ int main(int argc, char** argv) {
 
     SECTION("reset asks first");
     Key(ImGuiKey_DownArrow);
+    Key(ImGuiKey_DownArrow);  // past the mods
     Key(ImGuiKey_Enter);
     Key(ImGuiKey_Escape);
     CHECK(Text(g_dir / "settings.toml").find("pause_on_focus_loss = false") != std::string::npos);

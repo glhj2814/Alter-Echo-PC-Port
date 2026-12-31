@@ -59,6 +59,7 @@ struct Constants {
     uint32_t glow_rays;
     uint32_t glow_count;
     uint32_t bounces;
+    float jitter[2];
 };
 
 uint32_t Debug() {
@@ -520,6 +521,8 @@ ID3D12Resource* RayTracing::Trace(const Frame& f, const Scene& s) {
     c.ratio = ratio;
     c.debug = Debug();
     c.shift = s.shift;
+    c.jitter[0] = s.jitter[0];
+    c.jitter[1] = s.jitter[1];
     c.stride = Stride();
     c.moving = uint32_t(indices_[0].size() / 3);
     if (shadows) {

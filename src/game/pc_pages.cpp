@@ -249,14 +249,23 @@ void ResetDisplay() {
 constexpr Row kRenderRow{.kind = Kind::Slider, .label = "Render scale", .help = RenderHelp, .step = StepRender,
                          .get = RenderShare, .set = SetRenderShare};
 constexpr Row kUpscalingRow{.kind = Kind::Choice, .label = "Upscaling",
-                            .help = [] { return std::string(app::Get().render_percent < 100
+                            .help = [] { return std::string(app::Fsr3() ? "Also smooths edges, in place of anti-aliasing"
+                                                            : app::Get().render_percent < 100
                                                                 ? "Sharpens the picture drawn at a lower render scale"
                                                                 : "Works at a render scale below 100%"); },
                             .step = [](int step) {
-                                app::Get().upscaling = app::Upscaling(Wrap(int(app::Get().upscaling), step, 2));
+                                app::Get().upscaling = app::Upscaling(Wrap(int(app::Get().upscaling), step, gpu::g_temporal & gpu::kCanFsr3 ? 3 : 2));
                                 app::Save();
                             },
-                            .value = [] { return std::string(app::Get().upscaling == app::Upscaling::Fsr1 ? "FSR 1" : "Off"); }};
+                            .value = [] { return std::string(app::Fsr3() ? "FSR 3" : app::Get().upscaling != app::Upscaling::Off ? "FSR 1" : "Off"); }};
+constexpr Row kGenerateRow{.kind = Kind::Toggle, .label = "Frame generation",
+                           .help = [] {
+                               return std::string(!(gpu::g_temporal & gpu::kCanGenerate) ? "Needs Direct3D 12"
+                                                                                         : "Shows a made up frame between two drawn ones");
+                           },
+                           .step = [](int) { app::Get().frame_generation = !app::Get().frame_generation; app::Save(); },
+                           .on = [] { return app::Get().frame_generation && (gpu::g_temporal & gpu::kCanGenerate); },
+                           .enabled = [] { return (gpu::g_temporal & gpu::kCanGenerate) != 0; }};
 constexpr Row kCapRow{.kind = Kind::Choice, .label = "Frame rate cap",
                       .help = [] { return std::string("The most frames drawn in a second. 60 is the console's"); },
                       .step = StepCap, .value = CapName};
@@ -283,6 +292,7 @@ constexpr Row kDisplayRows[] = {
      .step = [](int) { TryChosen(); }, .enabled = [] { return g_choosing; }},
     kRenderRow,
     kUpscalingRow,
+    kGenerateRow,
     {.kind = Kind::Toggle, .label = "V-Sync", .help = [] { return std::string("Shows whole frames only, without tearing"); },
      .step = [](int) { app::Get().vsync = !app::Get().vsync; app::Save(); }, .on = [] { return app::Get().vsync; }},
     kCapRow,
@@ -432,6 +442,7 @@ constexpr Row kPerformanceRows[] = {
      .on = [] { return pc::g_frame_rate.load(); }},
     kRenderRow,
     kUpscalingRow,
+    kGenerateRow,
     kCapRow,
     {.kind = Kind::Action, .label = "Reset to defaults", .help = [] { return std::string("This page only"); },
      .step = [](int) { Ask("Reset the performance settings?", ResetPerformance, nullptr); }},

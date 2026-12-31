@@ -121,7 +121,7 @@ uint64_t SourceHash() {
     return hash;
 }
 
-bool On() { return app::Get().upscaling == app::Upscaling::Fsr1; }
+bool On() { return app::Get().upscaling != app::Upscaling::Off && !app::Fsr3(); }
 
 }  // namespace
 

@@ -68,6 +68,7 @@ enum class RowId {
     Resolution,
     RenderResolution,
     Upscaling,
+    FrameGeneration,
     Vsync,
     HdrOutput,
     MaxFps,
@@ -96,6 +97,7 @@ constexpr Row kRows[] = {
     {RowId::Resolution, "RESOLUTION"},
     {RowId::RenderResolution, "RENDER RESOLUTION"},
     {RowId::Upscaling, "UPSCALING"},
+    {RowId::FrameGeneration, "FRAME GENERATION"},
     {RowId::Vsync, "VERTICAL SYNC"},
     {RowId::HdrOutput, "HDR OUTPUT"},
     {RowId::MaxFps, "MAX FRAME RATE"},
@@ -240,6 +242,7 @@ bool* ToggleFlag(Settings& s, RowId id) {
     switch (id) {
         case RowId::Mods: return &s.mods;
         case RowId::Vsync: return &s.vsync;
+        case RowId::FrameGeneration: return &s.frame_generation;
         case RowId::HdrOutput: return &s.hdr_output;
         case RowId::PauseOnFocusLoss: return &s.pause_on_focus_loss;
         case RowId::TextureReplacement: return &s.custom_textures;
@@ -294,7 +297,7 @@ void Step(RowId id, int step, Settings& s) {
         case RowId::RenderResolution:
             s.render_percent = uint32_t(StepRange(int(s.render_percent), kRenderMin, kRenderMax, kRenderStep, step));
             break;
-        case RowId::Upscaling: s.upscaling = app::Upscaling(Wrap(int(s.upscaling), step, 2)); break;
+        case RowId::Upscaling: s.upscaling = app::Upscaling(Wrap(int(s.upscaling), step, gpu::g_temporal & gpu::kCanFsr3 ? 3 : 2)); break;
         case RowId::ColourBlind: s.colour_blind = uint32_t(Wrap(int(s.colour_blind), step, 4)); break;
         case RowId::MaxFps: StepTable(kFpsCaps, s.fps_cap, step); break;
         case RowId::Preset: StepPreset(s, step); break;
@@ -323,10 +326,11 @@ std::string RenderText(const Settings& s) {
 
 std::string Text(RowId id, Settings& s) {
     if (id == RowId::HdrOutput && !gpu::HdrOn()) return "NOT SUPPORTED";
+    if (id == RowId::FrameGeneration && !(gpu::g_temporal & gpu::kCanGenerate)) return "NEEDS DIRECT3D 12";
     if (bool* flag = ToggleFlag(s, id)) return *flag ? "ON" : "OFF";
     switch (id) {
         case RowId::RenderResolution: return RenderText(s);
-        case RowId::Upscaling: return s.upscaling == app::Upscaling::Fsr1 ? "AMD FSR 1" : "OFF";
+        case RowId::Upscaling: return app::Fsr3() ? "AMD FSR 3" : s.upscaling != app::Upscaling::Off ? "AMD FSR 1" : "OFF";
         case RowId::ColourBlind: return kColourBlindNames[std::min(s.colour_blind, 3u)];
         case RowId::MaxFps: return FpsCapText(kFpsCaps[NearestIndex(kFpsCaps, s.fps_cap)]);
         case RowId::Preset: return PresetText(s);
@@ -394,6 +398,7 @@ void RestoreDefaults() {
 bool Greyed(RowId id) {
     if (id == RowId::Renderer) return !RendererChoice();
     if (id == RowId::HdrOutput) return !gpu::HdrOn();
+    if (id == RowId::FrameGeneration) return !(gpu::g_temporal & gpu::kCanGenerate);
     return id == RowId::DumpFormat && !Get().dump_textures;
 }
 

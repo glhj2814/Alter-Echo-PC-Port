@@ -38,6 +38,7 @@
 #include "gpu/backend.h"
 #include "gpu/backend_common.h"
 #include "gpu/capture.h"
+#include "gpu/motion.h"
 #include "gpu/post_aa.h"
 #include "gpu/upscale.h"
 #include "gpu/ray_budget.h"
@@ -45,6 +46,7 @@
 #include "gpu/render_hooks.h"
 #include "gpu/shader_builds.h"
 #include "gpu/shaders.h"
+#include "gpu/temporal.h"
 #include "gpu/texture.h"
 #include "gpu/movies.h"
 #include "gpu/texturedumper.h"
@@ -66,6 +68,7 @@ constexpr uint32_t kSrvCount = 3 * 32768;
 constexpr uint32_t kSamplerCount = 2048;
 constexpr uint32_t kRtvCount = 1024;
 constexpr uint32_t kOutRtv = kRtvCount + 3;  // past the back buffers: HDR OUTPUT's frame and panel targets
+constexpr uint32_t kPlainRtv = kOutRtv + 2;   // plain_'s
 constexpr uint32_t kDsvCount = 256;
 constexpr uint32_t kQueries = 8192;  // occlusion queries in flight, several frames of counted draws
 constexpr uint32_t kNoQuery = ~0u;
@@ -178,6 +181,14 @@ struct Target : TargetBase {
     uint64_t written = 0;  // the renderer's write count when last drawn or cleared
     uint32_t samples = 1;  // above 1 on the screen sized targets under MSAA
     float wscale = 0;      // a depth target's zparams.x from the last w buffer draw that wrote it, 0 when none has
+    // the host texture of the other size, while FSR 3 has the 3D picture drawn smaller than what lies flat over it
+    struct Other {
+        ComPtr<ID3D12Resource> res, fb;
+        uint32_t view = 0;
+        D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON, fb_state = D3D12_RESOURCE_STATE_COPY_DEST;
+        uint32_t w = 0, h = 0;
+    } other;
+    bool small = false;  // the one in use is the 3D picture's
 };
 
 constexpr uint32_t kNoView = ~0u;
@@ -444,7 +455,8 @@ private:
     void SetTextureViewsAndSamplers(const State& s, const Assembled& a, DrawTextures& stages);
     uint32_t EnsureViewSet(const DrawTextures& stages);
     uint32_t EnsureStageSamplers(const State& s, const DrawTextures& stages, bool clamp, bool fixed);
-    void SetViewportScissor(const State& s);
+    void SetViewportScissor(const State& s, bool flat);
+    bool Jitters(bool flat) const;
     void SetBlendFactorStencilRef(const State& s, uint32_t ref);
     void UpdateTargetUsed(uint32_t data);
     void LatchDepthWrite(Target& t);
@@ -457,9 +469,17 @@ private:
     void RestartRays();
     bool MovesJoints(const VertexShader& v);
     bool ShadowPictureOnLevel(const State& s, const PsoKey& k, const DrawConstants& c);
-    ID3D12PipelineState* EnsureStreamPipeline(const PsoKey& k);
+    ID3D12PipelineState* EnsureStreamPipeline(const PsoKey& k, bool motion);
     RayTracing::Frame RayFrame();
     void TraceRays(Target& t, const State& s);
+    // FSR 3 and frame generation: the same draws kept for gpu/motion.h, and what happens once the 3D picture is done
+    void KeepForMotion(const State& s, const Assembled& a, const DrawShaders& sh, const PsoKey& k, const DrawConstants& c);
+    bool FinishScene(Target& t, const State& s);
+    void KeepPlain(Target& t);
+    bool ScreenSized(const Target& t) const;
+    void FitTarget(Target& t, bool keep);
+    void ApplyTemporal();
+    void SetGenerates(bool on);
     void SavePicture(Target& t, const char* name);  // for a capture, at the size it is drawn
     // visibility tests
     bool EnsureQueries();
@@ -536,6 +556,7 @@ private:
     bool TargetStale(uint32_t data) const;
     void ReleaseTarget(std::unordered_map<uint64_t, Target>::iterator it);
     bool CreateTargetResource(Target& t, const Surface& s);
+    bool CreateTargetTexture(Target& t);  // at t.w x t.h
     bool CreateTargetView(Target& t);
     // UploadTarget, then its step
     void UploadTarget(Target& t, const Surface& s);
@@ -611,6 +632,19 @@ private:
     ComPtr<ID3D12RootSignature> stream_root_;  // root_ allowing stream output, made with the first draw kept for rays
     std::unordered_map<uint64_t, ComPtr<ID3D12PipelineState>> stream_psos_;
     RayTracing rays_;
+    // FSR 3 and frame generation
+    Motion motion_;
+    Temporal temporal_;
+    bool upscales_ = false, generates_ = false, generate_failed_ = false, moves_ = false, motion_asked_ = false;
+    bool had_scene_ = false, scene_done_ = false;  // kSceneDone came in the last frame, in this one
+    float scene_part_ = 1, made_part_ = 1;         // the 3D picture's size to the one shown, a side; the targets'
+    float jitter_[2] = {};                         // pixels this frame's 3D picture lies right and down
+    RayTracing::Projection lens_;                  // of this frame
+    std::chrono::steady_clock::time_point scene_t_{};
+    ComPtr<ID3D12Resource> plain_;  // KeepPlain's
+    D3D12_RESOURCE_STATES plain_state_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+    uint32_t plain_w_ = 0, plain_h_ = 0;
+    bool plain_done_ = false;
     RayTracing::Features rays_set_;  // the settings, off where the card has no ray tracing
     bool rays_asked_ = false;        // rays_.Prepare is posted
     std::unordered_map<uint64_t, bool> programs_;  // the title's vertex programs to MovesJoints
@@ -785,6 +819,10 @@ D3D12Backend::~D3D12Backend() {
         std::lock_guard lock(app::UiLock());
         ImGui_ImplDX12_Shutdown();
     }
+    // a swap chain that makes up frames goes before its context
+    for (auto& b : bb_) b.Reset();
+    swap_.Reset();
+    g_generating = false;
     if (event_) CloseHandle(event_);
 }
 
@@ -809,6 +847,8 @@ bool D3D12Backend::CreateDevice() {
     if (adapter) adapter->GetDesc1(&ad);
     LOGR("D3D12 adapter: %ls", adapter ? ad.Description : L"default");
     g_can_ray_trace = rays_.Init(dev_.Get());
+    motion_.Init(dev_.Get());
+    temporal_.Init(dev_.Get());
     D3D12_COMMAND_QUEUE_DESC qd{};
     qd.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
     qd.Priority = D3D12_COMMAND_QUEUE_PRIORITY_HIGH;  // a browser drawing beside the game delayed its frames
@@ -834,6 +874,11 @@ bool D3D12Backend::CreateSwapChain(HWND hwnd) {
     sd.BufferCount = kFrames;
     sd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
     sd.Flags = tearing_ ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+    if (generates_ && temporal_.MakeSwapChain(factory_.Get(), queue_.Get(), hwnd, sd, swap_)) {
+        factory_->MakeWindowAssociation(hwnd, DXGI_MWA_NO_ALT_ENTER);
+        return true;
+    }
+    generates_ = false;
     ComPtr<IDXGISwapChain1> sc1;
     if (FAILED(factory_->CreateSwapChainForHwnd(queue_.Get(), hwnd, &sd, nullptr, nullptr, &sc1))) {
         LOGE("d3d12: no swap chain");
@@ -865,7 +910,7 @@ void D3D12Backend::CreateHeaps() {
     srv_inc_ = CreateHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, kSrvCount, true, srv_heap_);
     smp_inc_ = CreateHeap(D3D12_DESCRIPTOR_HEAP_TYPE_SAMPLER, kSamplerCount, true, smp_heap_);
     static_assert(kOutRtv >= kRtvCount + kFrames);
-    rtv_inc_ = CreateHeap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, kOutRtv + 2, false, rtv_heap_);
+    rtv_inc_ = CreateHeap(D3D12_DESCRIPTOR_HEAP_TYPE_RTV, kPlainRtv + 1, false, rtv_heap_);
     dsv_inc_ = CreateHeap(D3D12_DESCRIPTOR_HEAP_TYPE_DSV, kDsvCount, false, dsv_heap_);
     CreateHeap(D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV, 1, true, ui_heap_);
     for (uint32_t i = kRtvCount; i-- > 0;) free_rtv_.push_back(i);
@@ -967,6 +1012,7 @@ void D3D12Backend::Begin() {
 void D3D12Backend::Submit(bool wait) {
     // the draws kept for rays read this frame's memory, which starts over
     if (wait && rays_set_.Any()) rays_.Stream(RayFrame());
+    if (wait && moves_) motion_.Stream(RayFrame());
     last_vsc_gpu_ = 0;
     last_dc_gpu_ = 0;
     cl_->Close();
@@ -1067,6 +1113,11 @@ void D3D12Backend::ReleaseTarget(std::unordered_map<uint64_t, Target>::iterator 
     (it->second.depth ? free_dsv_ : free_rtv_).push_back(it->second.view);
     CurrentFrame().garbage.push_back(it->second.res);
     if (it->second.fb) CurrentFrame().garbage.push_back(it->second.fb);
+    if (it->second.other.res) {
+        (it->second.depth ? free_dsv_ : free_rtv_).push_back(it->second.other.view);
+        CurrentFrame().garbage.push_back(it->second.other.res);
+        if (it->second.other.fb) CurrentFrame().garbage.push_back(it->second.other.fb);
+    }
     targets_.erase(it);
 }
 
@@ -1082,6 +1133,10 @@ bool D3D12Backend::CreateTargetResource(Target& t, const Surface& s) {
     if (hooks_) hooks_->MakeTarget(s, t.depth, t.gw, t.gh, sc, t.samples, t.fmt);
     t.w = std::max(1u, uint32_t(std::lround(t.gw * sc * across)));
     t.h = std::max(1u, uint32_t(std::lround(t.gh * sc)));
+    return CreateTargetTexture(t);
+}
+
+bool D3D12Backend::CreateTargetTexture(Target& t) {
     D3D12_HEAP_PROPERTIES hp{D3D12_HEAP_TYPE_DEFAULT};
     D3D12_RESOURCE_DESC td = Texture2DDesc(DXGI_FORMAT_UNKNOWN, t.w, t.h);
     td.SampleDesc.Count = t.samples;
@@ -1180,6 +1235,68 @@ Target* D3D12Backend::EnsureTarget(const Surface& s, bool depth) {
     return &ref;
 }
 
+// FSR 3 puts a picture together from several frames, each drawn a part of a pixel elsewhere: the 3D picture, not the
+// pictures copied over the screen
+bool D3D12Backend::Jitters(bool flat) const {
+    const Target* t = bound_rt_ ? bound_rt_ : bound_ds_;
+    return upscales_ && had_scene_ && !scene_done_ && !flat && t && ScreenSized(*t) && t->samples == 1;
+}
+
+bool D3D12Backend::ScreenSized(const Target& t) const { return t.gw == guest_w_ && t.gh == guest_h_; }
+
+// With FSR 3 the 3D picture and its depth are drawn into textures of their own size, what lies flat over it at the size
+// shown. A frame starts out with the one the last frame says it needs; what a target holds goes along
+void D3D12Backend::FitTarget(Target& t, bool keep) {
+    const bool small = upscales_ && scene_part_ < 1 && had_scene_ && !scene_done_;
+    if (small == t.small || !ScreenSized(t) || t.samples != 1) return;
+    bound_rt_ = bound_ds_ = nullptr;
+    const uint32_t w = t.w, h = t.h;
+    Target::Other was{std::move(t.res), std::move(t.fb), t.view, t.state, t.fb_state, w, h};
+    t.fb.Reset();
+    t.small = small;
+    bool ok = true;
+    if (t.other.res) {
+        t.res = std::move(t.other.res);
+        t.fb = std::move(t.other.fb);
+        t.view = t.other.view;
+        t.state = t.other.state;
+        t.fb_state = t.other.fb_state;
+        t.w = t.other.w;
+        t.h = t.other.h;
+    } else {
+        // only ever the first time, from the full size
+        t.w = std::max(1u, uint32_t(std::lround(float(w) * scene_part_)));
+        t.h = std::max(1u, uint32_t(std::lround(float(h) * scene_part_)));
+        t.fb_state = D3D12_RESOURCE_STATE_COPY_DEST;
+        ok = CreateTargetTexture(t) && CreateTargetView(t);
+        if (!ok) {
+            LOG_FIRST(3, "d3d12: no %ux%u texture for the 3D picture", t.w, t.h);
+            t.res = std::move(was.res);
+            t.fb = std::move(was.fb);
+            t.view = was.view;
+            t.state = was.state;
+            t.fb_state = was.fb_state;
+            t.w = w;
+            t.h = h;
+            t.small = !small;
+            return;
+        }
+    }
+    t.other = std::move(was);
+    if (!keep) return;
+    if (t.depth) {
+        Transition(t.other.res.Get(), t.other.state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_DEPTH_WRITE);
+        DepthPass(t.other.res.Get(), false, Cpu(dsv_heap_.Get(), t.view, dsv_inc_), t.w, t.h, 1);
+    } else {
+        Transition(t.other.res.Get(), t.other.state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        SetBlitTarget(Cpu(rtv_heap_.Get(), t.view, rtv_inc_), t.w, t.h);
+        const float whole[4] = {0, 0, 1, 1};
+        Blit(t.other.res.Get(), t.fmt, whole, {.rtv = t.fmt});
+    }
+}
+
 void D3D12Backend::UpdateTargetUsed(uint32_t data) {
     for (const UsedTarget& u : recent_used_) {
         if (u.data == data && u.frame == frame_) return;
@@ -1197,6 +1314,8 @@ void D3D12Backend::LatchDepthWrite(Target& t) {
 bool D3D12Backend::BindTargets(const State& s) {
     Target* rt = EnsureTarget(s.rt, false);
     Target* ds = s.rs[kRsZEnable] || s.rs[kRsStencilEnable] ? EnsureTarget(s.zs, true) : nullptr;
+    if (rt) FitTarget(*rt, true);
+    if (ds) FitTarget(*ds, true);
     if (rt && ds && (rt->w != ds->w || rt->h != ds->h || rt->samples != ds->samples)) ds = nullptr;
     if (!rt && !ds) return false;
     if (rt) {
@@ -2450,6 +2569,10 @@ uint32_t D3D12Backend::EnsureStageSamplers(const State& s, const DrawTextures& s
     D3D12_SAMPLER_DESC sd[4];
     uint32_t aniso = app::Get().aniso;
     for (int i = 0; i < 4; i++) sd[i] = StageSampler(s, i, stages, clamp, fixed, aniso);
+    // textures as sharp as the size shown asks for, which the frames add up to
+    if (upscales_ && scene_part_ < 1 && (bound_rt_ ? bound_rt_ : bound_ds_)->small) {
+        for (auto& d : sd) d.MipLODBias = std::max(d.MipLODBias + std::log2(scene_part_), D3D12_MIP_LOD_BIAS_MIN);
+    }
     uint64_t key = Hash(sd, sizeof(sd));
     auto it = samplers_.find(key);
     if (it != samplers_.end()) return it->second;
@@ -2636,13 +2759,17 @@ void D3D12Backend::SetTextureViewsAndSamplers(const State& s, const Assembled& a
 }
 
 // viewport covers the target, the guest viewport is in the shader; scissor clips to it
-void D3D12Backend::SetViewportScissor(const State& s) {
+void D3D12Backend::SetViewportScissor(const State& s, bool flat) {
     float W = float(bound_rt_ ? bound_rt_->w : bound_ds_->w);
     float H = float(bound_rt_ ? bound_rt_->h : bound_ds_->h);
     float offset = PixelOffset(bound_rt_ ? *bound_rt_ : *bound_ds_, guest_w_, guest_h_);
     float view[4] = {offset, offset, W, H};
     D3D12_RECT rect = ViewportScissorRect(s, bound_rt_ ? *bound_rt_ : *bound_ds_);
     if (hooks_) hooks_->Viewport(s, bound_rt_ ? *bound_rt_ : *bound_ds_, view, rect);
+    if (Jitters(flat)) {
+        view[0] += jitter_[0];
+        view[1] += jitter_[1];
+    }
     D3D12_VIEWPORT vp{view[0], view[1], view[2], view[3], 0, 1};
     bool same = binds_.rasterizer && !std::memcmp(&vp, &binds_.viewport, sizeof(vp)) &&
                 !std::memcmp(&rect, &binds_.scissor, sizeof(rect));
@@ -2854,7 +2981,7 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
 
     // texture views and samplers, viewport and scissor, blend factor and stencil reference
     SetTextureViewsAndSamplers(s, a, stages);
-    SetViewportScissor(s);
+    SetViewportScissor(s, a.pretransformed || sh.quad);
     SetBlendFactorStencilRef(s, stencil_ref);
 
     if (rays_set_.shadows && ShadowPictureOnLevel(s, k, c)) return;
@@ -2864,6 +2991,7 @@ void D3D12Backend::Draw(const State& s, uint32_t prim, uint32_t start, uint32_t 
     DrawGeometry(a);
     EndCountedDraw(s, query);
     if (rays_set_.Any()) KeepForRays(s, a, sh, k, c, stages);
+    if (moves_) KeepForMotion(s, a, sh, k, c);
     if (!hooks_) return;
     last_draw_ = {&a, &k};
     hooks_->Drawn(*this, s, pk);
@@ -2960,18 +3088,20 @@ RayTracing::Frame D3D12Backend::RayFrame() {
 
 // by vertex shader and input layout, null when it can't be made or while a build thread makes it: the object is missing
 // from the shade for a few frames, where waiting would hold the whole picture up
-ID3D12PipelineState* D3D12Backend::EnsureStreamPipeline(const PsoKey& k) {
+ID3D12PipelineState* D3D12Backend::EnsureStreamPipeline(const PsoKey& k, bool motion) {
     if (built_ready_) TakeBuiltPipelines();
     if (!stream_root_) stream_root_ = MakeRootSignature(dev_.Get(), D3D12_ROOT_SIGNATURE_FLAG_ALLOW_STREAM_OUTPUT);
-    const uint64_t hash = Hash(k.elements, sizeof(k.elements), k.vs ^ k.regs ^ uint64_t(rays_set_.Colours()) << 32);
+    const uint64_t hash = Hash(k.elements, sizeof(k.elements), k.vs ^ k.regs ^ uint64_t(motion ? 2 : rays_set_.Colours()) << 32);
     auto [it, made] = stream_psos_.try_emplace(hash);
     if (!made || !stream_root_) return it->second.Get();
-    auto make = [this, k] {
+    auto make = [this, k, motion] {
         D3D12_INPUT_ELEMENT_DESC el[16];
         uint32_t n = FillInputLayout(k, el);
         ID3DBlob* vs = shaders_.Code(k.vs);
-        return vs ? rays_.MakeStreamPipeline(stream_root_.Get(), el, n, {vs->GetBufferPointer(), vs->GetBufferSize()})
-                  : ComPtr<ID3D12PipelineState>{};
+        if (!vs) return ComPtr<ID3D12PipelineState>{};
+        const D3D12_SHADER_BYTECODE code{vs->GetBufferPointer(), vs->GetBufferSize()};
+        return motion ? motion_.MakeStreamPipeline(stream_root_.Get(), el, n, code)
+                      : rays_.MakeStreamPipeline(stream_root_.Get(), el, n, code);
     };
     if (!app::Get().async_shaders || cap_.file) return (it->second = make()).Get();
     PostBuild([this, hash, make] {
@@ -3011,6 +3141,21 @@ static bool FindProjection(const State& s, const DrawConstants& c, RayTracing::P
         p.k1 = -scale * (z[3] - a * w[3]);
     }
     return std::isfinite(p.x) && std::isfinite(p.y) && p.k1 > 0;
+}
+
+// The same rows as the object's place in the picture, for gpu/motion.h: x and y in the clip coordinates the shaders put
+// out and the distance ahead. A game whose programs keep the matrix elsewhere changes this and FindProjection
+static bool FindPlace(const State& s, const DrawConstants& c, motion::Place& p) {
+    constexpr size_t kRows = 96 + 32, kScale = 58, kOffset = 59;
+    RayTracing::Projection unused;
+    if (!FindProjection(s, c, unused)) return false;
+    for (int j = 0; j < 4; j++) {
+        const double w = s.vsc[kRows + 3][size_t(j)];
+        p.m[0][j] = 2 * (double(s.vsc[kScale][0]) * s.vsc[kRows][size_t(j)] + s.vsc[kOffset][0] * w) / c.surf[0] - w;
+        p.m[1][j] = w - 2 * (double(s.vsc[kScale][1]) * s.vsc[kRows + 1][size_t(j)] + s.vsc[kOffset][1] * w) / c.surf[1];
+        p.m[2][j] = w;
+    }
+    return true;
 }
 
 // whether a vertex program of the title places vertices by a matrix it picks for each: characters and other jointed objects
@@ -3113,9 +3258,28 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
         m.clamp = s.tss[0][kTssAddressU] == 3;
         m.blended = k.blend != 0;
     }
-    if (ID3D12PipelineState* pso = EnsureStreamPipeline(k)) {
+    if (ID3D12PipelineState* pso = EnsureStreamPipeline(k, false)) {
         rays_.Add({kind, &m, pso, {last_vsc_gpu_, last_dc_gpu_}, vbv_, &a});
     }
+}
+
+// solid surfaces of the 3D picture, as for the rays
+void D3D12Backend::KeepForMotion(const State& s, const Assembled& a, const DrawShaders& sh, const PsoKey& k,
+                                 const DrawConstants& c) {
+    if (scene_done_ || !sh.prog || sh.quad || a.pretransformed || !k.has_rt || !k.has_ds || !k.zen || !k.wmask || !k.zwrite) return;
+    if (k.topo != uint32_t(Topology::Triangles) || k.fill == kFillWireframe || !ScreenSized(*bound_rt_)) return;
+    if (!lens_.x && !FindProjection(s, c, lens_)) return;
+    motion::Place place;
+    const bool placed = FindPlace(s, c, place);
+    ID3D12PipelineState* pso = EnsureStreamPipeline(k, true);
+    if (!pso) return;
+    // the title's own registers of jointed objects, whose matrix says little, or the matrix
+    constexpr size_t kFirst = 96, kRows = 96 + 32;
+    const bool joints = MovesJoints(*s.vs);
+    const uint64_t key = Hash(&a.mesh, sizeof(a.mesh), k.vs);
+    motion_.Add({.key = key, .place = placed ? &place : nullptr, .constants = s.vsc[joints ? kFirst : kRows].data(),
+                 .constant_count = joints ? 96u * 4 : 16u, .pso = pso, .buffers_constants = {last_vsc_gpu_, last_dc_gpu_},
+                 .buffers = vbv_, .geometry = &a});
 }
 
 // t0: what RayTracing::Trace returns, t1: the picture. Bright pixels are lights and effects, which nothing around them
@@ -3167,6 +3331,7 @@ void D3D12Backend::TraceRays(Target& t, const State& s) {
                                                      .w = t.w,
                                                      .h = t.h,
                                                      .shift = PixelOffset(t, guest_w_, guest_h_),
+                                                     .jitter = {upscales_ && had_scene_ ? jitter_[0] : 0, upscales_ && had_scene_ ? jitter_[1] : 0},
                                                      .fewer = ray_fewer_});
     RestartRays();
     // the passes left their own state on the list
@@ -3193,6 +3358,107 @@ void D3D12Backend::TraceRays(Target& t, const State& s) {
     if (cap_.file) SavePicture(t, "rays_after");
 }
 
+// the 3D picture is done: how it moved, FSR 3 over it, and what the made up frame needs. False when post_aa's turn has
+// come instead
+bool D3D12Backend::FinishScene(Target& t, const State& s) {
+    if (!moves_ || scene_done_) return false;
+    const bool jittered = upscales_ && had_scene_;
+    scene_done_ = true;
+    Target* z = FindTarget(s.zs, true);
+    Readable depth{};
+    if (z && z->w == t.w && z->h == t.h && lens_.x) depth = ReadableResource(*z);
+    Temporal::Picture p{};
+    Motion::Result moved;
+    bool ok = depth.res != nullptr;
+    if (ok) {
+        p.w = t.w;
+        p.h = t.h;
+        // the full size of a target that was drawn small, or the same
+        p.to_w = t.small ? t.other.w : t.w;
+        p.to_h = t.small ? t.other.h : t.h;
+        p.jitter[0] = jittered ? jitter_[0] : 0;
+        p.jitter[1] = jittered ? jitter_[1] : 0;
+        const auto now = std::chrono::steady_clock::now();
+        p.ms = std::clamp(std::chrono::duration<float, std::milli>(now - scene_t_).count(), 1.0f, 100.0f);
+        scene_t_ = now;
+        // depth 1 is the nearest, 0 the farthest or without end
+        p.near_z = lens_.k1 / std::max(1 - lens_.k0, 1e-6f);
+        p.far_z = lens_.k0 < -1e-9f ? std::min(-lens_.k1 / lens_.k0, 1e6f) : 1e6f;
+        p.fov = 2 * std::atan(lens_.y);
+        if (jittered && !temporal_.Fits(p)) {
+            Flush();
+            temporal_.Release();
+        }
+        Transition(depth.res, *depth.state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+        const float shift = PixelOffset(t, guest_w_, guest_h_);
+        ok = motion_.Run(RayFrame(), {.depth = depth.res, .w = t.w, .h = t.h, .jitter = {p.jitter[0] + shift, p.jitter[1] + shift},
+                                      .k0 = lens_.k0, .k1 = lens_.k1}, shaders_, moved);
+    }
+    ID3D12Resource* larger = nullptr;
+    D3D12_RESOURCE_STATES* state = nullptr;
+    if (ok) {
+        p.cl = cl_.Get();
+        p.motion = moved.motion;
+        p.depth = moved.depth;
+        p.cut = moved.cut;
+        if (generates_) temporal_.Prepare(p, bb_w_, bb_h_, hdr_out_ ? kHdr10Format : kBgra);
+        if (jittered) {
+            constexpr D3D12_RESOURCE_STATES kNone{};
+            D3D12_RESOURCE_STATES read = kNone;
+            read |= D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+            read |= D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+            Transition(t.res.Get(), t.state, read);
+            p.color = t.res.Get();
+            larger = temporal_.Upscale(p, &state);
+        }
+    }
+    // the passes left their own state and heaps on the list
+    Begin();
+    if (z) FitTarget(*z, true);
+    // the picture at the size shown: made by FSR 3, or stretched
+    FitTarget(t, !larger);
+    if (!larger) return false;
+    Transition(larger, *state, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    Transition(t.res.Get(), t.state, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    SetBlitTarget(Cpu(rtv_heap_.Get(), t.view, rtv_inc_), t.w, t.h);
+    const float whole[4] = {0, 0, 1, 1};
+    Blit(larger, DXGI_FORMAT_R8G8B8A8_UNORM, whole, {.rtv = t.fmt});
+    t.written = ++writes_;
+    return true;
+}
+
+// the frame as it will be shown, before the display and texts go over it: the made up frame moves the one and not the other
+void D3D12Backend::KeepPlain(Target& t) {
+    plain_done_ = false;
+    if (hdr_out_) return;  // brought to HDR10 with the panel, so here the display moves along
+    if (!plain_ || plain_w_ != bb_w_ || plain_h_ != bb_h_) {
+        if (plain_) CurrentFrame().garbage.push_back(std::move(plain_));
+        plain_.Reset();
+        plain_w_ = bb_w_;
+        plain_h_ = bb_h_;
+        D3D12_HEAP_PROPERTIES hp{D3D12_HEAP_TYPE_DEFAULT};
+        D3D12_RESOURCE_DESC d = Texture2DDesc(kBgra, bb_w_, bb_h_);
+        d.Flags = D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET;
+        plain_state_ = D3D12_RESOURCE_STATE_RENDER_TARGET;
+        if (FAILED(dev_->CreateCommittedResource(&hp, D3D12_HEAP_FLAG_NONE, &d, plain_state_, nullptr, IID_PPV_ARGS(&plain_)))) return;
+        dev_->CreateRenderTargetView(plain_.Get(), nullptr, Cpu(rtv_heap_.Get(), kPlainRtv, rtv_inc_));
+    }
+    Pic* p = static_cast<Pic*>(ReadTarget(t));
+    if (!p) return;
+    Transition(plain_.Get(), plain_state_, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    const D3D12_CPU_DESCRIPTOR_HANDLE rtv = Cpu(rtv_heap_.Get(), kPlainRtv, rtv_inc_);
+    const float black[4] = {0, 0, 0, 1};
+    cl_->ClearRenderTargetView(rtv, black, 0, nullptr);
+    cl_->OMSetRenderTargets(1, &rtv, FALSE, nullptr);
+    bound_rt_ = bound_ds_ = nullptr;
+    BlitFrame(*p);
+    D3D12_RESOURCE_STATES read{};
+    read |= D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+    read |= D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+    Transition(plain_.Get(), plain_state_, read);
+    plain_done_ = true;
+}
+
 void D3D12Backend::Command(const State& s, uint32_t id, const float* p, uint32_t n) {
     if (wide_.Take(id, p, n)) return;
     if (!hooks_ && id != kSceneDone) return;
@@ -3203,7 +3469,8 @@ void D3D12Backend::Command(const State& s, uint32_t id, const float* p, uint32_t
     if (id == kSceneDone) {
         if (Target* t = FindTarget(s.rt, false)) {
             if (rays_set_.Any()) TraceRays(*t, s);
-            post_aa_.Run(*this, *t);
+            if (!FinishScene(*t, s)) post_aa_.Run(*this, *t);
+            if (generates_) KeepPlain(*t);
         }
         return;
     }
@@ -3227,9 +3494,13 @@ void D3D12Backend::Clear(const State& s, uint32_t count, const uint8_t* rects, u
     ClearArgs c{.count = count, .rects = rects, .flags = flags, .color = color, .z = z, .stencil = stencil};
     for (Target* t : {rt, ds}) {
         if (!t) continue;
+        FitTarget(*t, true);
         ClearTarget(*t, s, c, rs);
         if (t->depth) {
-            if ((flags & kClearZ) && t->gw == guest_w_ && t->gh == guest_h_) RestartRays();
+            if ((flags & kClearZ) && t->gw == guest_w_ && t->gh == guest_h_) {
+                RestartRays();
+                if (moves_ && !scene_done_) motion_.Restart();
+            }
             LatchDepthWrite(*t);
         } else {
             t->written = ++writes_;
@@ -3645,6 +3916,10 @@ void D3D12Backend::Present(const Surface& front) {
     unfinished_ = false;
     if (!hold) {
         bool vsync = app::Get().vsync;
+        if (generates_) {
+            temporal_.Shows({.plain = plain_done_ ? plain_.Get() : nullptr, .x = int32_t(at.x), .y = int32_t(at.y),
+                             .w = int32_t(at.w), .h = int32_t(at.h), .on = scene_done_});
+        }
         auto perf_swap = PerfClock::now();
         swap_->Present(vsync ? 1 : 0, !vsync && tearing_ ? DXGI_PRESENT_ALLOW_TEARING : 0);
         g_perf.swap += PerfMs(perf_swap);
@@ -3652,6 +3927,11 @@ void D3D12Backend::Present(const Surface& front) {
     }
 
     wide_ = {};
+    had_scene_ = scene_done_;
+    scene_done_ = plain_done_ = false;
+    lens_ = {};
+    if (moves_) motion_.EndFrame();
+    if (upscales_) motion::Jitter(presents_, motion::Phases(scene_part_), jitter_);
     presents_++;
     presents_seen_.store(presents_);
     frame_++;
@@ -3670,7 +3950,46 @@ void D3D12Backend::WaitGpuFrame(uint64_t n) {
     if (fence > fence_->GetCompletedValue()) fence_->SetEventOnCompletion(fence, nullptr);
 }
 
+// the swap chain is another one with made up frames than without
+void D3D12Backend::SetGenerates(bool on) {
+    Flush();
+    for (auto& f : frames_) {
+        if (f.fence) WaitFence(f.fence);
+    }
+    for (auto& b : bb_) b.Reset();
+    swap_.Reset();
+    temporal_.ReleaseSwapChain();
+    generates_ = on;
+    hdr_want_ = hdr_out_ = false;  // ResizeSwap turns it on again
+    if (!CreateSwapChain(static_cast<HWND>(app::Window()))) return;
+    CreateBackBufferViews();
+    g_generating = generates_;
+    generate_failed_ = on && !generates_;
+    if (!generates_ && plain_) Release(std::move(plain_));
+    if (!on) LOGR("Frame generation: off");
+}
+
+// FSR 3 and frame generation, and with either how things move
+void D3D12Backend::ApplyTemporal() {
+    const app::Settings& set = app::Get();
+    if (!set.frame_generation) generate_failed_ = false;
+    const bool generate = set.frame_generation && (g_temporal & kCanGenerate) && !hooks_ && !generate_failed_;
+    if (generate != generates_) SetGenerates(generate);
+    upscales_ = app::Fsr3() && temporal_.Upscales() && !hooks_;
+    scene_part_ = upscales_ ? app::ScenePart() : 1.0f;
+    if (!upscales_) jitter_[0] = jitter_[1] = 0;
+    const bool moves = upscales_ || generates_;
+    if (moves == moves_) return;
+    moves_ = moves;
+    if (!moves) {
+        motion_.Drop([this](ComPtr<ID3D12Resource> r) { Release(std::move(r)); });
+    } else if (!std::exchange(motion_asked_, true)) {
+        PostBuild([this] { Motion::Prepare(shaders_); });
+    }
+}
+
 void D3D12Backend::ApplySettings() {
+    ApplyTemporal();
     if (texturedumper::Update()) ReleasePackTextures();
     RayTracing::Features rays;
     if (rays_.Ready()) {
@@ -3696,21 +4015,28 @@ void D3D12Backend::ApplySettings() {
     upscaler_.Prepare(shaders_, "5_0");
     bool remake = hooks_ && hooks_->Settings();
     uint32_t msaa = msaa_;
-    if (app::Get().msaa != msaa_set_) {
-        msaa_set_ = app::Get().msaa;
+    // FSR 3 smooths edges itself and takes one sample a pixel
+    if (const uint32_t set = upscales_ ? 0 : app::Get().msaa; set != msaa_set_) {
+        msaa_set_ = set;
         msaa = Samples(msaa_set_);
     }
-    bool scaled = std::fabs(want - scale_) > 1e-4f || std::fabs(stretch - stretch_) > 1e-4f;
+    bool scaled = std::fabs(want - scale_) > 1e-4f || std::fabs(stretch - stretch_) > 1e-4f ||
+                  std::fabs(scene_part_ - made_part_) > 1e-4f;
     if (scaled || remake || msaa != msaa_) {
         Flush();
         if (std::exchange(msaa_, msaa) != msaa) WarmPipelines();
-        for (auto& [key, tg] : targets_) (tg.depth ? free_dsv_ : free_rtv_).push_back(tg.view);
+        for (auto& [key, tg] : targets_) {
+            (tg.depth ? free_dsv_ : free_rtv_).push_back(tg.view);
+            if (tg.other.res) (tg.depth ? free_dsv_ : free_rtv_).push_back(tg.other.view);
+        }
         std::unordered_map<uint64_t, Target> old;
         old.swap(targets_);
         for (auto& [data, m] : target_mips_) ReleaseTargetMips(m);
         target_mips_.clear();
         scale_ = want;
         stretch_ = stretch;
+        made_part_ = scene_part_;
+        had_scene_ = false;
         bound_rt_ = bound_ds_ = nullptr;
         ReleasePictures();
         post_aa_.Reset();

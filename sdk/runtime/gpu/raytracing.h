@@ -71,6 +71,7 @@ public:
         ID3D12Resource* depth;  // one sample, readable by compute shaders
         uint32_t w, h;
         float shift;  // pixels the draws lie right and down of their clip coordinates
+        float jitter[2] = {};  // and further, right and down, for this frame alone
         int fewer = 0;  // RayBudget's level
     };
 

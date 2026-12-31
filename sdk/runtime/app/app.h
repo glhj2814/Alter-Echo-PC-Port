@@ -26,8 +26,9 @@ Renderer DefaultRenderer();
 
 // smooths the finished 3D picture, before the display, texts and menus are drawn over it
 enum class PostAA : uint32_t { Off, Fxaa, Smaa };
-// a picture drawn smaller than it is shown (render_percent under 100), brought to size by FSR 1 or plainly stretched
-enum class Upscaling : uint32_t { Off, Fsr1 };
+// a picture drawn smaller than it is shown (render_percent under 100), brought to size by FSR 1, by FSR 3 from the frames
+// before it too (Fsr3 below, elsewhere FSR 1) or plainly stretched
+enum class Upscaling : uint32_t { Off, Fsr1, Fsr3 };
 // the ray tracing settings, where gpu::g_can_ray_trace
 enum class RayTracing : uint32_t { Off, Low, High, Path };  // Path: ray_bounce alone
 
@@ -46,6 +47,7 @@ struct Settings {
     uint32_t ssaa = 100;             // percent a side: 100 off, 150 or 200 drawn that much larger and averaged
     PostAA post_aa = PostAA::Off;
     Upscaling upscaling = Upscaling::Fsr1;
+    bool frame_generation = false;               // a made up frame between two drawn ones, where gpu::kCanGenerate
     RayTracing ray_tracing = RayTracing::Off;    // ambient occlusion: shade where surfaces meet
     RayTracing ray_shadows = RayTracing::Off;    // the characters' shadows, in place of the title's shadow pictures
     RayTracing ray_bounce = RayTracing::Off;     // light and colour from the surfaces around
@@ -94,6 +96,9 @@ struct Monitor {
 std::vector<Monitor> Monitors();               // the connected ones in number order, never empty
 void* FindMonitor(const std::string& device);  // HMONITOR, the primary for empty or an unplugged one
 float RenderScale(uint32_t guest_height);
+// FSR 3 is chosen and this renderer has it. render_percent, 100 at most, is then of the 3D picture alone: ScenePart, a side
+bool Fsr3();
+float ScenePart();
 // the output is 3:2 or wider: the console reports a widescreen TV and the frame is shown 16:9, else 4:3 as on a 4:3 TV
 bool Widescreen();
 // any thread: the shape the frame is shown at, GameInfo::frame_aspect, else the console's 16:9 or 4:3

@@ -24,7 +24,7 @@ namespace gpu {
 namespace {
 
 // the header variables the DLLs read: an inline one nothing here names would not be in the executable
-[[gnu::used]] const void* const kShared[] = {&g_capture, &g_can_ray_trace, &g_msaa_most, &g_msaa_shades,
+[[gnu::used]] const void* const kShared[] = {&g_capture, &g_can_ray_trace, &g_temporal, &g_generating, &g_msaa_most, &g_msaa_shades,
                                             &g_render_hooks, &g_reversed_depth,
                                             &g_shader_hooks, &g_unseen};
 
