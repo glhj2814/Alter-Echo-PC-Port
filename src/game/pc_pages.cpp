@@ -526,7 +526,8 @@ constexpr Page kAudio{"Audio", kAudioRows};
 void ResetControls() {
     for (std::atomic<uint32_t>* v : {&pc::g_vibration, &pc::g_dead_left, &pc::g_dead_right, &pc::g_camera_speed,
                                      &pc::g_mouse_speed, &pc::g_modern_controls, &pc::g_modern_camera,
-                                     &pc::g_camera_speed_y, &pc::g_camera_distance, &pc::g_field_of_view})
+                                     &pc::g_camera_speed_y, &pc::g_camera_distance, &pc::g_field_of_view,
+                                     &pc::g_dilation_speed})
         *v = NumberOf(*v).fallback;
     pc::g_invert_x = pc::g_invert_y = pc::g_swap_sticks = pc::g_mouse_camera = false;
     pc::g_button_pictures = 0;
@@ -555,7 +556,7 @@ std::string Style(uint32_t modern) { return modern ? "Modern" : "Original"; }
 constexpr Row kControlRows[] = {
     {.kind = Kind::Choice, .label = "Control scheme",
      .help = [] {
-         return std::string(pc::g_modern_controls ? "Gun form: triggers fire, LB and RB morph, D-pad changes guns"
+         return std::string(pc::g_modern_controls ? "LB and RB morph, RT attacks, LT blocks, in every form"
                                                   : "As on the first Xbox: X fires, the triggers morph");
      },
      .step = StepNumber<pc::g_modern_controls>, .value = [] { return Style(pc::g_modern_controls); }},
@@ -576,6 +577,9 @@ constexpr Row kControlRows[] = {
         return ModernCamera() ? std::to_string(pc::g_field_of_view.load()) + ". The game's own is 85"
                               : std::string("For the Modern camera");
     }, ModernCamera),
+    Slider<pc::g_dilation_speed, 5>("Time Dilation speed", [] {
+        return Percent(pc::g_dilation_speed) + " of the original's. Lower gives you more time for each press";
+    }),
     Slider<pc::g_vibration, 10>("Vibration strength", [] {
         return Percent(pc::g_vibration) + ". The game's own On and Off is in Options";
     }),

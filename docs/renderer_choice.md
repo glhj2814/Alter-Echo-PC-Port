@@ -110,7 +110,7 @@ without `graphics_preset` is never changed by itself.
 
 Ultra looks for a steady rate rather than a high one: the refresh rate where the score below is 1 or more, else its half, its
 third and so on, but not under 60. Each frame then stays on the monitor for the same number of refreshes. Ray tracing counts, so
-turning it on lowers the rate: on the RTX 3080 at 2560x1440 and 240 Hz from 240 to 120. The settings file keeps "refresh rate", and
+turning it on lowers the rate: on the RTX 3080 at 2560x1440 and 240 Hz from 240 to 120, and with FSR 3, which traces fewer pixels, back to 240. The settings file keeps "refresh rate", and
 the menus show what it stands for. A frame rate cap set by hand is kept and makes the preset Custom.
 
 The score is the card's speed (RTX 3080: 100) for the pixels a second the monitor shows; 1 is an RTX 3080 at 2560x1440 and

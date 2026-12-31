@@ -132,13 +132,17 @@ const std::vector<Row>& Rows() {
          "DDS keeps the original compression and smaller sizes.", "0", {{"PNG", "0"}, {"DDS", "1"}}},
 
         {Page::Controls, Kind::Choice, "modern_controls", "Control scheme",
-         "Modern, in the gun form: the triggers fire, LB and RB morph, the D-pad changes guns, a left stick click absorbs bullets.", "1",
+         "Modern, in every form: RT attacks, LT blocks, LB and RB morph. In the gun form the D-pad changes guns.", "1",
          {{"Modern", "1"}, {"Original", "0"}}},
         {Page::Controls, Kind::Choice, "modern_camera", "Camera",
          "Modern turns freely in every direction and comes back behind you as you run on. The D-pad does it at once.", "1",
          {{"Modern", "1"}, {"Original", "0"}}},
         {Page::Controls, Kind::Choice, "camera_distance", "Camera distance", "For the Modern camera.", "1",
          {{"Near", "0"}, {"Normal", "1"}, {"Far", "2"}}},
+        {Page::Controls, Kind::Choice, "time_dilation_speed", "Time Dilation speed",
+         "Lower gives you more time for each press. 100% is the original's.", "85",
+         {{"100%", "100"}, {"95%", "95"}, {"90%", "90"}, {"85%", "85"}, {"80%", "80"}, {"75%", "75"}, {"70%", "70"},
+          {"65%", "65"}, {"60%", "60"}, {"55%", "55"}, {"50%", "50"}}},
     };
     return rows;
 }

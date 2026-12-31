@@ -485,7 +485,7 @@ ID3D12Resource* RayTracing::Trace(const Frame& f, const Scene& s) {
     ComPtr<ID3D12GraphicsCommandList4> cl;
     if (FAILED(f.cl->QueryInterface(IID_PPV_ARGS(&cl)))) return nullptr;
     // from 4K on a ray's place is 3 pixels wide, which there is less than 2 are at 1440p
-    const uint32_t ratio = s.h >= 2000 ? 3 : 2;
+    const uint32_t ratio = (s.h >= 2000 ? 3 : 2) + (s.fewer > 2);
     const uint32_t w = (s.w + ratio - 1) / ratio, h = (s.h + ratio - 1) / ratio;
     const bool shadows = on_.shadows && HasSun() && sun_dark_ > 0 && !indices_[kMovingPart].empty();
     const uint32_t glows = on_.glow ? uint32_t(glows_.size()) : 0;

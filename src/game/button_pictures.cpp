@@ -96,7 +96,9 @@ Shown Resolve(uint32_t code) {
     bool pad = pcmenu::CurrentDevice() == pcmenu::Device::Pad;
     if (code >= kPad) return PadPicture(int(code - kPad));
     if (code >= kKeys) return KeyPicture(int(code - kKeys));
-    const Layout layout = CurrentLayout();
+    Layout layout = CurrentLayout();
+    // the texts of the menus and of Time Dilation tell what the buttons do in play
+    if (layout == Layout::Plain && pc::g_modern_controls) layout = Layout::Form;
     if (code < kGroups) {
         int control = code >= kGun ? ControlFor(int(code - kGun), pc::g_modern_controls ? Layout::Gun : Layout::Plain)
                                    : ControlFor(int(code - kControls), layout);

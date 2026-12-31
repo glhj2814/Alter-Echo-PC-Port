@@ -85,6 +85,11 @@ presets::Pc ThisPc() {
     }
     if (s.renderer == Renderer::D3D12)
         for (RayTracing r : {s.ray_tracing, s.ray_shadows, s.ray_bounce, s.ray_glow}) pc.rays += uint32_t(r);
+    // FSR 3 draws and traces fewer pixels than it shows
+    if (const size_t up = size_t(s.upscaling); pc.rays && s.upscaling >= Upscaling::Fsr3Quality && up < size_t(kUpscalings)) {
+        pc.width = uint32_t(float(pc.width) * kUpscalingPart[up]);
+        pc.height = uint32_t(float(pc.height) * kUpscalingPart[up]);
+    }
     return pc;
 }
 

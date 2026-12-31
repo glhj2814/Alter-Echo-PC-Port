@@ -61,8 +61,9 @@ It is a fan project, not connected with the game's makers or publisher.
 ### Controller
 Supports Xbox, PlayStation and Switch controllers, with hot plugging and rumble.
 
-- **Control Scheme** - Modern puts the gun form on the triggers: right fires, left throws grenades, LB and RB morph, the D-pad changes guns. In a gun node the right stick aims. Original is the console's layout. The other forms are the same in both.
+- **Control Scheme** - Modern keeps every button the same in all three forms: RT attacks or fires, LT blocks, turns invisible or absorbs bullets, LB and RB morph. In the gun form the D-pad changes guns, and in a gun node the right stick aims. Original is the console's layout.
 - **Camera** - Modern turns freely with the right stick or the mouse, comes back behind you as you run on, keeps clear of walls and has a distance and a field of view of your choice. The mouse leaves it where you point it. Original is the console's.
+- **Time Dilation Speed** - How fast the grid and its attacks run, from 50 to 100% of the original's. 85% by default.
 - **Invert Camera X, Y** - Turns the camera's directions round, in play as well as in the gun form.
 
 - **Button Pictures** - The game shows the buttons of today's Xbox or PlayStation controllers, by the one in use, or the

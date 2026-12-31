@@ -314,6 +314,7 @@ Upscaling UsedUpscaling() { return Fsr3() ? Get().upscaling : std::min(Get().ups
 void StepUpscaling(int step) {
     const int n = int(gpu::g_temporal & gpu::kCanFsr3 ? kUpscalings : kUpscalingsPlain);
     Get().upscaling = Upscaling(((int(UsedUpscaling()) + step) % n + n) % n);
+    RefreshPreset();  // Automatic and Ultra aim at a rate that holds with it
 }
 
 float RenderScale(uint32_t guest_height) {

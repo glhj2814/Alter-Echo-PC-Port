@@ -286,18 +286,21 @@ void LogFrames(std::chrono::steady_clock::time_point now) {
     constexpr float kEvery = 10000;  // ms
     static std::chrono::steady_clock::time_point last = now;
     static std::vector<float> frames;
-    static float total = 0;
+    static float total = 0, card = 0;
     const float ms = std::chrono::duration<float, std::milli>(now - last).count();
     last = now;
     if (ms <= 0) return;
     frames.push_back(ms);
+    card += gpu::g_card_ms;
     if ((total += ms) < kEvery) return;
     const float average = total / float(frames.size());
     const auto late = std::count_if(frames.begin(), frames.end(), [&](float t) { return t > average * 1.5f; });
-    LOGR("frames: %.1f fps drawn, %d of %zu late, longest %.1f ms%s", 1000 / average, int(late), frames.size(),
-         *std::max_element(frames.begin(), frames.end()), gpu::g_generating ? ", frame generation on" : "");
+    char rays[64] = "";
+    if (card > 0) std::snprintf(rays, sizeof(rays), ", card %.1f ms, rays lowered by %d", card / float(frames.size()), gpu::g_rays_lowered.load());
+    LOGR("frames: %.1f fps drawn, %d of %zu late, longest %.1f ms%s%s", 1000 / average, int(late), frames.size(),
+         *std::max_element(frames.begin(), frames.end()), rays, gpu::g_generating ? ", frame generation on" : "");
     frames.clear();
-    total = 0;
+    total = card = 0;
 }
 
 }  // namespace
@@ -309,15 +312,18 @@ uint32_t RefreshCap() {
     return most && steady ? std::min(most, steady) : most;
 }
 
+uint32_t FrameCap() {
+    const uint32_t cap = Get().fps_cap;
+    return cap == kFpsCapRefresh ? RefreshCap() : gpu::g_generating ? (cap + 1) / 2 : cap;
+}
+
 void Pace() {
     using clock = std::chrono::steady_clock;
     static clock::time_point next = clock::now();
     static std::once_flag steady;
     std::call_once(steady, KeepSteady);
     LogFrames(clock::now());
-    uint32_t cap = Get().fps_cap;
-    if (cap == kFpsCapRefresh) cap = RefreshCap();
-    else if (gpu::g_generating) cap = (cap + 1) / 2;
+    const uint32_t cap = FrameCap();
     auto now = clock::now();
     if (!cap) {
         next = now;

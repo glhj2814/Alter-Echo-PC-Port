@@ -86,6 +86,9 @@ constexpr uint32_t kCanFsr3 = 1, kCanGenerate = 2;
 XBE_HOST_INLINE std::atomic<uint32_t> g_temporal XBE_HOST_INIT({0});
 // each drawn frame is shown with a made up one before it, so half as many are drawn for the same rate
 XBE_HOST_INLINE std::atomic<bool> g_generating XBE_HOST_INIT({false});
+// the graphics card's time for a frame while a ray tracing setting is on, else 0, and RayBudget's level
+XBE_HOST_INLINE std::atomic<float> g_card_ms XBE_HOST_INIT({0});
+XBE_HOST_INLINE std::atomic<int> g_rays_lowered XBE_HOST_INIT({0});
 
 // each in its renderer's own DLL (gpu/renderer_module.h), for the executable to reach through the functions below
 std::unique_ptr<Backend> CreateBackend();  // Direct3D 12

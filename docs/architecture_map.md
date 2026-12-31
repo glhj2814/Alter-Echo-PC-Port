@@ -207,11 +207,11 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
 - Speed at 2560x1440 with SMAA on an RTX 3080, L05_A1 and L06_A2 in play, GPU ms a frame: off 1.4 and 1.7; one setting on Low 1.9 to
   2.1 and 3.0 to 3.1, on High 2.0 to 2.3 and 3.2 to 3.7; all on Low 2.4 and 4.2, all on High 3.1 and 6.0. One alone or all on Low hold
   240 frames a second in L05_A1; in L06_A2 all on Low make 220 and all on High 140, so 144 and 120 are their rates.
-- With Ultra, fewer rays are traced while the card has no time for High's (`ray_budget.h`, docs/high_frame_rate.md).
+- With a frame rate cap, fewer rays are traced while the card has no time for High's (`ray_budget.h`, docs/high_frame_rate.md).
 - With Ultra (MSAA 8x and SMAA), the HD textures and all on High the RTX 3080 holds 120 at 2560x1440 and 60 at 3840x2160
   (`docs/renderer_choice.md`).
 - `XBE_RT_DEBUG` 1 shows the surfaces traced, 2 the light alone, 5 also lets rays pass blended triangles that face away. After a change to `raytracing.hlsl` run
-  `tools/scripts/build_rt_shaders.py`.
+  `tools/scripts/build_rt_shaders.py`. `XBE_RT_SPARE` 0 to 3 holds the rays at that many steps fewer, 3 with a coarser grid too.
 
 ## Test status
 2026-12-23: all 51 level files started directly with `--game`, about 30 s of scripted play each: no crash, no logged error.

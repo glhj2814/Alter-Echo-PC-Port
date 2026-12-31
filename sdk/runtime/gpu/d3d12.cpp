@@ -3875,7 +3875,10 @@ void D3D12Backend::ResetFrame() {
 }
 
 void D3D12Backend::StartFrameTime() {
-    if (!rays_set_.Any() || time_failed_) return;
+    if (!rays_set_.Any() || time_failed_) {
+        g_card_ms = 0;
+        return;
+    }
     if (!times_) {
         D3D12_QUERY_HEAP_DESC qd{D3D12_QUERY_HEAP_TYPE_TIMESTAMP, kFrames * 2, 0};
         D3D12_HEAP_PROPERTIES hp{D3D12_HEAP_TYPE_READBACK};
@@ -3905,9 +3908,14 @@ void D3D12Backend::TakeFrameTime(Frame& f) {
     if (!std::exchange(f.timed, false)) return;
     const uint64_t* t = times_ + (frame_ % kFrames) * 2;
     const float ms = t[1] > t[0] ? float(double(t[1] - t[0]) * 1000 / double(time_rate_)) : 0;
-    // only Ultra sets out to keep a rate; with the other presets the rays are the player's to choose
-    const uint32_t rate = app::SteadyRate() ? app::RefreshCap() : 0;
-    const int was = std::exchange(ray_fewer_, ray_budget_.Add(ms, rate ? 1000.0f / float(rate) : 0));
+    // the frame rate cap is the rate to keep; without one every ray is traced
+    const uint32_t rate = app::FrameCap();
+    // XBE_RT_SPARE: 0 to 3, always that many steps fewer rays, to measure each
+    static const int forced = [] { const char* v = std::getenv("XBE_RT_SPARE"); return v ? std::clamp(std::atoi(v), 0, 3) : -1; }();
+    const int want = ray_budget_.Add(ms, rate ? 1000.0f / float(rate) : 0);
+    const int was = std::exchange(ray_fewer_, forced >= 0 ? forced : want);
+    g_card_ms = ms;
+    g_rays_lowered = ray_fewer_;
     if (was != ray_fewer_) LOGR_FIRST(40, "ray tracing: rays lowered by %d, the frame took %.1f ms", ray_fewer_, ms);
 }
 

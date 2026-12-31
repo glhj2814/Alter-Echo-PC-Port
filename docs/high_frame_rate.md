@@ -35,6 +35,10 @@ Logic therefore runs once per drawn frame, at any rate.
 The beats come from running the original's own code for the grid (13A1A0 and what it calls) in an x86 emulator with frames of a set
 length and a player who presses on every beat. Beats without a press were the same at any rate to 2 %. The attacks that follow the grid
 change from one to the next at a frame's end, so each can be up to one 60 Hz frame shorter at high rates; their motions are time based.
+On top of that the grid and its attacks run at "Time Dilation speed" (PC Settings, Controls), 85 % of the console's unless changed: the
+whole game's step is scaled while they are up (5C8C0), and the sounds that are fitted to a beat (6FCD0) with it. Whether the console
+itself held 60 there is not known; at 30 its own beats would be 4 to 7 % longer. The log has a line for each grid and its attacks.
+
 While the grid or its attacks run, holding a button never fast-forwards (`src/game/skip.cpp`).
 
 Time based in the code: camera paths, normal timers, effects, controller repeats, slow motion.
@@ -160,9 +164,10 @@ second without ray tracing (limit 240), 21 to 57 ms and 16 ms with all of it on 
 ## Ray tracing where it costs the most
 
 With all of it on High two of those levels held 120, L03_A5 did not: with a wall close to the camera the card took 9.1 ms a frame, and 8.3 are
-there. With Ultra the renderer now takes the card's time for each frame (`sdk/runtime/gpu/ray_budget.h`) and traces half of High's rays, or as many
-as Low, while the load is over 88 %, and all of them again once it stayed under 68 %. The other presets always trace what is set. D3D12 only, as
-ray tracing is. Not measured in the game yet.
+there. With a frame rate cap the renderer now takes the card's time for each frame (`sdk/runtime/gpu/ray_budget.h`) and traces half of High's rays, or as many
+as Low, while the load is over 88 %, and all of them again once it stayed under 68 %. Until 31 December 2026 only Ultra
+did, so a cap set by hand (Custom) had no help. Without a cap all rays are traced. D3D12 only, as ray tracing is. The log's "frames:"
+lines tell the card's time and by how much the rays are lowered.
 
 ## Short spikes: another program on the graphics card
 

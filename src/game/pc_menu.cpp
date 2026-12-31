@@ -411,6 +411,8 @@ void DrawPage(X86Context& ctx, uint32_t state, float fade) {
         std::string help;
         if (l.selected == g_note_row) help = g_note;
         else if (r.help) help = r.help();
+        else if (const char* does = r.kind == Kind::Bind ? keyboard::Does(r.control) : nullptr)
+            help = does;
         else if (r.kind == Kind::Bind)
             help = r.pad ? "Choose it, then press a button or trigger" : "Choose it, then press a key or mouse button";
         if (!help.empty()) Write(ctx, Wide(help), 0.5f, kHelpY, white, hint);
