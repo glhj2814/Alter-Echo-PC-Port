@@ -8,6 +8,7 @@
 | [XboxXBERecomp](https://github.com/TGP482/XboxXBERecomp), recompiler and runtime | TGP482 | MIT |
 | [Dear ImGui](https://github.com/ocornut/imgui) | Omar Cornut and contributors | MIT |
 | [SDL 3](https://github.com/libsdl-org/SDL) | Sam Lantinga and contributors | zlib |
+| [HIDAPI](https://github.com/libusb/hidapi), in SDL | Alan Ott, Signal 11 Software | BSD-style |
 | [SMAA](https://github.com/iryoku/smaa) | Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro, Diego Gutierrez | MIT |
 | [FidelityFX SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK): FSR 1, FSR 3 and frame generation | Advanced Micro Devices, Inc. | MIT |
 | [toml++](https://github.com/marzer/tomlplusplus) | Mark Gillard | MIT |

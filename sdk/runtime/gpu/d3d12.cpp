@@ -188,7 +188,7 @@ struct Target : TargetBase {
         D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_COMMON, fb_state = D3D12_RESOURCE_STATE_COPY_DEST;
         uint32_t w = 0, h = 0;
     } other;
-    bool small = false;  // the one in use is the 3D picture's
+    bool scene_size = false;  // the one in use is the 3D picture's
 };
 
 constexpr uint32_t kNoView = ~0u;
@@ -1247,13 +1247,13 @@ bool D3D12Backend::ScreenSized(const Target& t) const { return t.gw == guest_w_ 
 // With FSR 3 the 3D picture and its depth are drawn into textures of their own size, what lies flat over it at the size
 // shown. A frame starts out with the one the last frame says it needs; what a target holds goes along
 void D3D12Backend::FitTarget(Target& t, bool keep) {
-    const bool small = upscales_ && scene_part_ < 1 && had_scene_ && !scene_done_;
-    if (small == t.small || !ScreenSized(t) || t.samples != 1) return;
+    const bool wanted = upscales_ && scene_part_ < 1 && had_scene_ && !scene_done_;
+    if (wanted == t.scene_size || !ScreenSized(t) || t.samples != 1) return;
     bound_rt_ = bound_ds_ = nullptr;
     const uint32_t w = t.w, h = t.h;
     Target::Other was{std::move(t.res), std::move(t.fb), t.view, t.state, t.fb_state, w, h};
     t.fb.Reset();
-    t.small = small;
+    t.scene_size = wanted;
     bool ok = true;
     if (t.other.res) {
         t.res = std::move(t.other.res);
@@ -1278,7 +1278,7 @@ void D3D12Backend::FitTarget(Target& t, bool keep) {
             t.fb_state = was.fb_state;
             t.w = w;
             t.h = h;
-            t.small = !small;
+            t.scene_size = !wanted;
             return;
         }
     }
@@ -2570,7 +2570,7 @@ uint32_t D3D12Backend::EnsureStageSamplers(const State& s, const DrawTextures& s
     uint32_t aniso = app::Get().aniso;
     for (int i = 0; i < 4; i++) sd[i] = StageSampler(s, i, stages, clamp, fixed, aniso);
     // textures as sharp as the size shown asks for, which the frames add up to
-    if (upscales_ && scene_part_ < 1 && (bound_rt_ ? bound_rt_ : bound_ds_)->small) {
+    if (upscales_ && scene_part_ < 1 && (bound_rt_ ? bound_rt_ : bound_ds_)->scene_size) {
         for (auto& d : sd) d.MipLODBias = std::max(d.MipLODBias + std::log2(scene_part_), D3D12_MIP_LOD_BIAS_MIN);
     }
     uint64_t key = Hash(sd, sizeof(sd));
@@ -3374,8 +3374,8 @@ bool D3D12Backend::FinishScene(Target& t, const State& s) {
         p.w = t.w;
         p.h = t.h;
         // the full size of a target that was drawn small, or the same
-        p.to_w = t.small ? t.other.w : t.w;
-        p.to_h = t.small ? t.other.h : t.h;
+        p.to_w = t.scene_size ? t.other.w : t.w;
+        p.to_h = t.scene_size ? t.other.h : t.h;
         p.jitter[0] = jittered ? jitter_[0] : 0;
         p.jitter[1] = jittered ? jitter_[1] : 0;
         const auto now = std::chrono::steady_clock::now();
