@@ -115,6 +115,7 @@ void Load() {
     std::string upscaling = t["upscaling"].value_or(std::string(kUpscaling[uint32_t(s.upscaling)]));
     for (uint32_t i = 0; i < std::size(kUpscaling); i++)
         if (upscaling == kUpscaling[i]) s.upscaling = Upscaling(i);
+    if (upscaling == "fsr3") s.upscaling = Upscaling::Fsr3Quality;  // of a playtest build, before it had steps
     s.frame_generation = t["frame_generation"].value_or(s.frame_generation);
     for (auto [key, to] : kRaySettings) {
         std::string rays = t[key].value_or(std::string(kRayTracing[uint32_t(s.*to)]));
