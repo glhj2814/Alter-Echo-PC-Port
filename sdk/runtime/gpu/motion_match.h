@@ -26,9 +26,10 @@ struct Drawn {
 
 constexpr uint32_t kNew = UINT32_MAX;  // not in the last frame
 
-inline double Apart(const std::vector<float>& a, const std::vector<float>& b) {
+// past enough it stops counting
+inline double Apart(const std::vector<float>& a, const std::vector<float>& b, double enough = INFINITY) {
     double sum = 0;
-    for (size_t i = 0, n = std::min(a.size(), b.size()); i < n; i++) {
+    for (size_t i = 0, n = std::min(a.size(), b.size()); i < n && sum < enough; i++) {
         const double d = double(a[i]) - b[i];
         if (std::isfinite(d)) sum += d * d;
     }
@@ -65,10 +66,30 @@ inline void MatchBy(uint64_t Drawn::*name, const std::vector<Drawn>& before, con
     }
 }
 
+// a mesh written elsewhere each frame can lie where another one lay in the last: such a pair by key is taken apart when a
+// mesh of the same shape was far nearer, so that two alike enemies don't move to each other's places
+inline void DropSwapped(const std::vector<Drawn>& before, const std::vector<Drawn>& now, std::vector<uint32_t>& out) {
+    constexpr double kFarNearer = 1.0 / 16;  // of the distance squared
+    std::unordered_map<uint64_t, std::vector<uint32_t>> by_shape;
+    for (uint32_t i = 0; i < before.size(); i++)
+        if (before[i].shape) by_shape[before[i].shape].push_back(i);
+    for (uint32_t i = 0; i < now.size(); i++) {
+        if (out[i] == kNew || !now[i].shape) continue;
+        const double enough = Apart(before[out[i]].constants, now[i].constants) * kFarNearer;
+        for (uint32_t j : by_shape[now[i].shape]) {
+            const Drawn& b = before[j];
+            if (b.key == now[i].key || b.count != now[i].count || !(Apart(b.constants, now[i].constants, enough) < enough)) continue;
+            out[i] = kNew;
+            break;
+        }
+    }
+}
+
 // for each draw of now the one of before that shows the same mesh, the nearest of several, each taken once
 inline std::vector<uint32_t> Match(const std::vector<Drawn>& before, const std::vector<Drawn>& now) {
     std::vector<uint32_t> out(now.size(), kNew);
     MatchBy(&Drawn::key, before, now, out);
+    DropSwapped(before, now, out);
     MatchBy(&Drawn::shape, before, now, out);
     return out;
 }

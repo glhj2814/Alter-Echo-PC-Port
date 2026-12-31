@@ -10,6 +10,10 @@ class PostAA {
 public:
     // smooths what t holds, a multisampled target's samples all to the same
     void Run(RenderContext& ctx, TargetBase& t);
+    // smooths what moves on the picture before an upscaler builds on it: where something was just uncovered there is no
+    // earlier frame to smooth it by. motion: pixels since the last frame. Its shaders first, before the first frame
+    static void PrepareMoving(ShaderBuilds& builds, const char* model);
+    static void Moving(RenderContext& ctx, TargetBase& t, const Picture& motion);
     // has the setting's shaders compiled before the first picture needs them; model: "5_0" or "6_0"
     void Prepare(ShaderBuilds& builds, const char* model);
     // the renderer dropped its pictures

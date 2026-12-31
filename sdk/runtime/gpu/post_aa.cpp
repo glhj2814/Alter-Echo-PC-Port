@@ -76,6 +76,16 @@ float4 psmain(O i) : SV_Target {
     shift = max(shift, single * single * kSingle);
     return float4(t0.SampleLevel(ls, uv + side * shift, 0).rgb, colour.a);
 }
+// t1: how far each pixel moved, in pixels
+float4 moving(O i) : SV_Target {
+    int2 at = int2(i.p.xy);
+    float most = length(t1.Load(int3(at, 0)).xy);
+    most = max(most, max(length(t1.Load(int3(at.x - 1, at.y, 0)).xy), length(t1.Load(int3(at.x + 1, at.y, 0)).xy)));
+    most = max(most, max(length(t1.Load(int3(at.x, at.y - 1, 0)).xy), length(t1.Load(int3(at.x, at.y + 1, 0)).xy)));
+    float much = smoothstep(1, 4, most);
+    float4 colour = t0.SampleLevel(ps, i.uv, 0);
+    return much > 0 ? lerp(colour, psmain(i), much) : colour;
+}
 )";
 
 // Subpixel morphological antialiasing, SMAA 1x at its ultra preset with edges from colour (gpu/smaa/SMAA.hlsl)
@@ -168,6 +178,19 @@ void PostAA::Prepare(ShaderBuilds& builds, const char* model) {
     }
     for (const char* entry : {"edge_vs", "weight_vs", "blend_vs"}) add(SmaaSource(), entry, "vs_");
     for (const char* entry : {"edge_ps", "weight_ps", "blend_ps"}) add(SmaaSource(), entry, "ps_");
+}
+
+void PostAA::PrepareMoving(ShaderBuilds& builds, const char* model) {
+    builds.Prepare(builds.Register(FxaaSource().text, "vs", (std::string("vs_") + model).c_str()));
+    builds.Prepare(builds.Register(FxaaSource().text, "moving", (std::string("ps_") + model).c_str()));
+}
+
+void PostAA::Moving(RenderContext& ctx, TargetBase& t, const Picture& motion) {
+    const float size[4] = {1.0f / float(t.w), 1.0f / float(t.h), float(t.w), float(t.h)};
+    PassInfo p = Pass(FxaaSource(), "vs", "moving", size);
+    p.in[0] = ctx.CopyTarget(t);
+    p.in[1] = &motion;
+    if (!p.in[0] || !ctx.RunPass(p, t)) LOG_FIRST(1, "post_aa: what moves could not be smoothed");
 }
 
 void PostAA::Reset() { edges_ = weights_ = area_ = search_ = nullptr; }

@@ -3418,6 +3418,21 @@ bool D3D12Backend::FinishScene(Target& t, const State& s) {
         p.motion = moved.motion;
         p.depth = moved.depth;
         p.cut = moved.cut;
+        if (jittered && !p.cut) {
+            Begin();
+            D3D12_RESOURCE_STATES read{};
+            read |= D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+            read |= D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+            D3D12_RESOURCE_STATES state_now = read;
+            Pic motion;
+            motion.w = t.w;
+            motion.h = t.h;
+            motion.fmt = DXGI_FORMAT_R16G16_FLOAT;
+            motion.res = moved.motion;
+            motion.state = &state_now;
+            PostAA::Moving(*this, t, motion);
+            Transition(moved.motion, state_now, read);
+        }
         if (generates_) temporal_.Prepare(p, bb_w_, bb_h_, hdr_out_ ? kHdr10Format : kBgra);
         if (jittered) {
             constexpr D3D12_RESOURCE_STATES kNone{};
@@ -4006,6 +4021,7 @@ void D3D12Backend::ApplyTemporal() {
         motion_.Drop([this](ComPtr<ID3D12Resource> r) { Release(std::move(r)); });
     } else if (!std::exchange(motion_asked_, true)) {
         PostBuild([this] { Motion::Prepare(shaders_); });
+        PostAA::PrepareMoving(shaders_, "5_0");
     }
 }
 
