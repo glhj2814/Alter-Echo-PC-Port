@@ -3276,7 +3276,7 @@ void D3D12Backend::KeepForRays(const State& s, const Assembled& a, const DrawSha
         m.blended = k.blend != 0;
     }
     if (ID3D12PipelineState* pso = EnsureStreamPipeline(k, false)) {
-        rays_.Add({kind, &m, pso, {last_vsc_gpu_, last_dc_gpu_}, vbv_, &a});
+        rays_.Add({kind, &m, pso, {last_vsc_gpu_, last_dc_gpu_}, vbv_, &a, k.blend != 0});
     }
 }
 

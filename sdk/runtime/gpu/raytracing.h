@@ -61,6 +61,7 @@ public:
         D3D12_GPU_VIRTUAL_ADDRESS constants[2];
         const D3D12_VERTEX_BUFFER_VIEW* buffers;
         const Assembled* geometry;
+        bool blended;  // over what is behind it: seen through in places
     };
     // how the title projects: from a draw's constants, false when they are no perspective view
     struct Projection {
@@ -108,6 +109,10 @@ public:
     void Drop(const std::function<void(Microsoft::WRL::ComPtr<ID3D12Resource>)>& release);
 
 private:
+    // the scene's instances, whose masks raytracing.hlsl names. Moving: with shadows the objects that cast them, which else
+    // are part of the level
+    static constexpr int kLevelPart = 0, kMovingPart = 1, kSeenThroughPart = 2, kParts = 3;
+
     struct Image {
         Microsoft::WRL::ComPtr<ID3D12Resource> res;
         D3D12_RESOURCE_STATES state = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
@@ -131,6 +136,7 @@ private:
     };
     bool Make();  // the buffers, should Drop have taken them
     void MakeBuffers();
+    size_t Indices() const { return indices_[0].size() + indices_[1].size() + indices_[2].size(); }
     bool MakeImage(const Frame& f, Image& i, uint32_t w, uint32_t h, DXGI_FORMAT fmt);
     Microsoft::WRL::ComPtr<ID3D12Resource> Buffer(uint64_t bytes, D3D12_RESOURCE_FLAGS flags,
                                                   D3D12_RESOURCE_STATES state) const;
@@ -148,13 +154,12 @@ private:
     std::atomic<bool> prepared_{false};
     bool failed_ = false;
     Features on_;
-    Microsoft::WRL::ComPtr<ID3D12Resource> verts_, counter_, blas_[2], tlas_, scratch_, lights_;
-    uint64_t blas_bytes_[2] = {}, scratch_bytes_ = 0;
+    Microsoft::WRL::ComPtr<ID3D12Resource> verts_, counter_, blas_[kParts], tlas_, scratch_, lights_;
+    uint64_t blas_bytes_[kParts] = {}, scratch_bytes_ = 0;
     Image raw_, soft_, light_, gathered_, evened_, shadow_, marked_;
     std::vector<Pending> pending_;
-    // [1]: with shadows the moving objects, which cast them; else everything is in [0]
-    std::array<std::vector<uint32_t>, 2> indices_;
-    std::array<std::vector<uint32_t>, 2> owners_;  // a triangle's record
+    std::array<std::vector<uint32_t>, kParts> indices_;
+    std::array<std::vector<uint32_t>, kParts> owners_;  // a triangle's record
     std::vector<Record> records_;                  // of the solid draws
     std::vector<Record> glows_;                    // of the additive ones
     std::vector<std::pair<Microsoft::WRL::ComPtr<ID3D12Resource>, D3D12_SHADER_RESOURCE_VIEW_DESC>> textures_;

@@ -21,7 +21,7 @@ cbuffer B : register(b0) {
     uint debug;
     float shift;      // pixels the draws lie right and down of where the shaders put them
     uint stride;      // of verts
-    uint moving;      // first triangle of the moving objects, which are the second instance
+    uint pad;
     uint shadow_rays; // 0 none
     float shadow_dark;
     float3 sun;       // towards the light the title's shadows fall from
@@ -72,7 +72,11 @@ float3 Normal(uint triangle_index) {
     float3 a = Corner(triangle_index * 3), b = Corner(triangle_index * 3 + 1), c = Corner(triangle_index * 3 + 2);
     return normalize(cross(b - a, c - a));
 }
-uint Triangle(uint instance, uint primitive) { return primitive + (instance ? moving : 0); }
+// an instance's id is its first triangle
+uint Triangle(uint instance, uint primitive) { return instance + primitive; }
+// instances by mask. What the title draws blended is seen through in places, some of it nearly everywhere, so it has a
+// colour and a normal where a pixel shows it but stops no light
+static const uint kLevel = 1, kMoving = 2, kSolid = kLevel | kMoving, kAll = 0xFF;
 // the traced texel's place in the depth buffer
 uint2 Place(uint2 at) { return at * ratio + ratio / 2; }
 
@@ -92,10 +96,10 @@ void trace(uint2 at : SV_DispatchThreadID) {
     eye.Direction = d;
     eye.TMin = debug == 1 ? 0 : z * 0.997;
     eye.TMax = debug == 1 ? 1e9 : z * 1.003;
-    q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, eye);
+    q.TraceRayInline(scene, RAY_FLAG_NONE, kAll, eye);
     q.Proceed();
     if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) return;
-    float3 n = Normal(Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex()));
+    float3 n = Normal(Triangle(q.CommittedInstanceID(), q.CommittedPrimitiveIndex()));
     if (dot(n, d) > 0) n = -n;
     if (debug == 1) {
         result[at] = float4(n * 0.5 + 0.5, 1);
@@ -124,7 +128,7 @@ void trace(uint2 at : SV_DispatchThreadID) {
         ray.TMin = radius * 0.03;  // past the other side of cables and of cloth
         // shorter for most rays, so that any hit will do: what lies t away counts 1 - (t / radius) squared
         ray.TMax = max(radius * sqrt(frac((k + 0.5) * 0.61803399)), ray.TMin);
-        near.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, ray);
+        near.TraceRayInline(scene, RAY_FLAG_NONE, kSolid, ray);
         near.Proceed();
         hidden += near.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
     }
@@ -294,7 +298,7 @@ bool Blocked(float3 from, float3 to, float slack) {
     ray.TMin = 0.5;
     ray.TMax = max(far - slack, 0.5);
     RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
-    q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, ray);
+    q.TraceRayInline(scene, RAY_FLAG_NONE, kSolid, ray);
     q.Proceed();
     return q.CommittedStatus() == COMMITTED_TRIANGLE_HIT;
 }
@@ -356,10 +360,10 @@ void Follow(float3 p, float3 n, float3 colour, float3 lit, uint k, inout float3 
         ray.Direction = t * (r * cos(phi)) + cross(n, t) * (r * sin(phi)) + n * sqrt(1 - u.x);
         ray.TMin = 1;
         ray.TMax = kBounceReach;
-        q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, ray);
+        q.TraceRayInline(scene, RAY_FLAG_NONE, kSolid, ray);
         q.Proceed();
         if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) return;
-        uint tri = Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex());
+        uint tri = Triangle(q.CommittedInstanceID(), q.CommittedPrimitiveIndex());
         colour = Surface(tri, q.CommittedTriangleBarycentrics(), lit);
         float away = q.CommittedRayT() / kBounceReach;
         baked += through * colour * colour * (1 - away * away);
@@ -384,10 +388,10 @@ void gather(uint2 at : SV_DispatchThreadID) {
     eye.Direction = d;
     eye.TMin = z * 0.997;
     eye.TMax = z * 1.003;
-    q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, eye);
+    q.TraceRayInline(scene, RAY_FLAG_NONE, kAll, eye);
     q.Proceed();
     if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) return;
-    uint tri = Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex());
+    uint tri = Triangle(q.CommittedInstanceID(), q.CommittedPrimitiveIndex());
     float3 n = Normal(tri), own;
     if (dot(n, d) > 0) n = -n;
     Surface(tri, q.CommittedTriangleBarycentrics(), own);
@@ -405,10 +409,10 @@ void gather(uint2 at : SV_DispatchThreadID) {
         ray.Direction = t * (r * cos(phi)) + s * (r * sin(phi)) + n * sqrt(1 - v);
         ray.TMin = 1;
         ray.TMax = kBounceReach;
-        q.TraceRayInline(scene, RAY_FLAG_NONE, 0xFF, ray);
+        q.TraceRayInline(scene, RAY_FLAG_NONE, kSolid, ray);
         q.Proceed();
         if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) continue;
-        uint hit = Triangle(q.CommittedInstanceIndex(), q.CommittedPrimitiveIndex());
+        uint hit = Triangle(q.CommittedInstanceID(), q.CommittedPrimitiveIndex());
         float3 lit;
         float3 c = Surface(hit, q.CommittedTriangleBarycentrics(), lit);
         float away = q.CommittedRayT() / kBounceReach;
@@ -479,7 +483,7 @@ void mark(uint2 at : SV_DispatchThreadID) {
     ray.TMin = z * 0.002 + 0.2;
     ray.TMax = shadow_reach;
     RayQuery<RAY_FLAG_FORCE_OPAQUE | RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH> q;
-    q.TraceRayInline(scene, RAY_FLAG_NONE, 2, ray);
+    q.TraceRayInline(scene, RAY_FLAG_NONE, kMoving, ray);
     q.Proceed();
     if (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT) result[at] = 0;
 }
@@ -513,14 +517,14 @@ void cast(uint2 at : SV_DispatchThreadID) {
         ray.Direction = normalize(sun + t * (r * cos(phi)) + s * (r * sin(phi)));
         ray.TMin = z * 0.002 + 0.2;
         ray.TMax = shadow_reach;
-        q.TraceRayInline(scene, RAY_FLAG_NONE, 2, ray);
+        q.TraceRayInline(scene, RAY_FLAG_NONE, kMoving, ray);
         q.Proceed();
         if (q.CommittedStatus() != COMMITTED_TRIANGLE_HIT) continue;
         float far = q.CommittedRayT();
         // a floor in between keeps the shadow to itself
         ray.TMin += 2;
         ray.TMax = max(far, ray.TMin);
-        q.TraceRayInline(scene, RAY_FLAG_NONE, 1, ray);
+        q.TraceRayInline(scene, RAY_FLAG_NONE, kLevel, ray);
         q.Proceed();
         if (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT) continue;
         dark += 1 - smoothstep(0.5, 1, far / shadow_reach);
@@ -531,7 +535,7 @@ void cast(uint2 at : SV_DispatchThreadID) {
     eye.Direction = d;
     eye.TMin = z * 0.997;
     eye.TMax = z * 1.003;
-    q.TraceRayInline(scene, RAY_FLAG_NONE, 2, eye);
+    q.TraceRayInline(scene, RAY_FLAG_NONE, kMoving, eye);
     q.Proceed();
     if (q.CommittedStatus() == COMMITTED_TRIANGLE_HIT) return;
     result[at] = 1 - dark / shadow_rays;

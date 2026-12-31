@@ -183,6 +183,8 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
   picks a matrix for each vertex draws characters.
 - Traced at half size a side, a third from 2000 lines on (shadows at full size), with the same directions in every frame, so nothing flickers without a temporal
   filter, which the title gives no motion for; blurs along the surface even it out.
+- Blended draws that write depth are layers seen through in places (cut-outs, painted cracks, fades laid just over the ground), so they
+  are an instance of their own that rays pass: as solid ones they left dark slabs on the level behind their empty parts.
 - Occlusion: 3 or 8 rays, 60 units far. Bright pixels are not darkened (`kShadeHlsl`).
 - Shadows: the title draws each character from straight above (perspective, about 90 units up) into a picture of its own, mostly at
   83B9E000, and lays that over the level. With the setting on those last draws are left out (`ShadowPictureOnLevel`), and rays go
