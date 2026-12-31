@@ -31,6 +31,12 @@ It is a fan project, not connected with the game's makers or publisher.
 
 ## Features
 
+The same moment twice: with the original's resolution and textures, and with this port's enhancements.
+
+<p align="center"><img src="docs/images/before_after_level.jpg" alt="A fight at 640x480 with the original textures, and at 1440p with HD textures and anti-aliasing" width="100%"></p>
+<p align="center"><img src="docs/images/before_after_first_level.jpg" alt="The first level at 640x480 with the original textures, and at 1440p with HD textures and anti-aliasing" width="100%"></p>
+<p align="center"><img src="docs/images/before_after_ultrawide.jpg" alt="The original 4:3 view, and the ultrawide view" width="100%"></p>
+
 ### Display
 - **Monitor** - Picks the monitor the game shows on, for Fullscreen and Borderless (and where Windowed opens). Lists every connected monitor by its Windows number and desktop resolution.
 - **Display Mode** - Switch between Fullscreen, Borderless and Windowed.
