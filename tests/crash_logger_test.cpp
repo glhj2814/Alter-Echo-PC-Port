@@ -20,7 +20,8 @@ static LONG WINAPI CheckSpecs(EXCEPTION_POINTERS*) {
     for (const auto& e : std::filesystem::directory_iterator(g_specs / "CrashLogs")) {
         std::ifstream in(e.path(), std::ios::binary);
         std::string t((std::istreambuf_iterator<char>(in)), {});
-        for (const char* want : {"\n  OS: Windows Test\n", "\n  CPU: Test CPU (8 threads)\n", "\n  RAM: 16.0 GB\n", "\n  GPU 1: Test GPU (primary)\n"})
+        for (const char* want : {"\n  OS: Windows Test\n", "\n  CPU: Test CPU (8 threads)\n", "\n  RAM: 16.0 GB\n", "\n  GPU 1: Test GPU (primary)\n",
+                                 " in <folder>\\game.iso, sha1 0"})
             if (t.find(want) == std::string::npos) { std::printf("missing:%s", want); std::fflush(stdout); ExitProcess(1); }
         if (t.find("Secret") != std::string::npos) { std::puts("the path is in the report"); std::fflush(stdout); ExitProcess(1); }
         ExitProcess(0);
@@ -43,6 +44,7 @@ int main(int, char** v) {
         log << "[    0.001] Game, 2026-12-31\n[    0.001] Path: C:\\Users\\Secret\n[    0.001] OS: Windows Test\n"
                "[    0.001] CPU: Test CPU (8 threads)\n[    0.001] RAM: 16.0 GB\n[    0.001] GPU 1: Test GPU (primary)\n";
         for (int i = 0; i < 2000; i++) log << "[    1.000] a later line of the session\n";
+        log << "[    2.000] Game: default.xbe in C:\\Users\\Secret\\My games\\game.iso, sha1 0\n";
         log.close();
         Read();
     }
