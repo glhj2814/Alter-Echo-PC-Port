@@ -17,6 +17,7 @@
 #include <cwchar>
 #include <mutex>
 #include <thread>
+#include <vector>
 
 #include <imgui.h>
 #include <backends/imgui_impl_win32.h>
@@ -279,6 +280,26 @@ void KeepSteady() {
     SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, &p, sizeof(p));
 }
 
+// a line in the log every ten seconds: a playtest's report says when and how much the frame rate gave way. Late is a frame
+// that took half as long again as the average of its ten seconds
+void LogFrames(std::chrono::steady_clock::time_point now) {
+    constexpr float kEvery = 10000;  // ms
+    static std::chrono::steady_clock::time_point last = now;
+    static std::vector<float> frames;
+    static float total = 0;
+    const float ms = std::chrono::duration<float, std::milli>(now - last).count();
+    last = now;
+    if (ms <= 0) return;
+    frames.push_back(ms);
+    if ((total += ms) < kEvery) return;
+    const float average = total / float(frames.size());
+    const auto late = std::count_if(frames.begin(), frames.end(), [&](float t) { return t > average * 1.5f; });
+    LOGR("frames: %.1f fps drawn, %d of %zu late, longest %.1f ms%s", 1000 / average, int(late), frames.size(),
+         *std::max_element(frames.begin(), frames.end()), gpu::g_generating ? ", frame generation on" : "");
+    frames.clear();
+    total = 0;
+}
+
 }  // namespace
 
 uint32_t RefreshCap() {
@@ -293,6 +314,7 @@ void Pace() {
     static clock::time_point next = clock::now();
     static std::once_flag steady;
     std::call_once(steady, KeepSteady);
+    LogFrames(clock::now());
     uint32_t cap = Get().fps_cap;
     if (cap == kFpsCapRefresh) cap = RefreshCap();
     else if (gpu::g_generating) cap = (cap + 1) / 2;
