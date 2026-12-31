@@ -50,7 +50,7 @@ Zycore: Copyright (c) 2018-2024 Florian Bernd, Copyright (c) 2018-2024 Joel Hön
 The terms are those of the MIT License above.
 
 ## Everything else
-- toml++, Dear ImGui, SDL, SMAA and the DirectX Shader Compiler: `sdk/THIRD_PARTY.txt`, or `THIRD_PARTY.txt` in a release.
+- toml++, Dear ImGui, SDL, SMAA, AMD's FidelityFX SDK and the DirectX Shader Compiler: `sdk/THIRD_PARTY.txt`, or `THIRD_PARTY.txt` in a release.
 - Clang and LLD: `sdk/tools/LLVM-LICENSE.txt`, or `compiler/LLVM-LICENSE.txt` in a release.
 - `d3dcompiler_47.dll` and the Visual C++ runtime in a release are Microsoft's, passed on under the terms of the Windows SDK and Visual Studio.
 

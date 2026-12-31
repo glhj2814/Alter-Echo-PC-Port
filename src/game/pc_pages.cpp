@@ -228,6 +228,7 @@ void StepCap(int step) {
 void ResetSpeed() {
     app::Settings& s = app::Get();
     s.upscaling = app::Settings{}.upscaling;
+    s.frame_generation = false;
     if (s.preset != app::presets::Preset::Custom) return;
     s.render_percent = app::Settings{}.render_percent;
     s.fps_cap = app::Settings{}.fps_cap;

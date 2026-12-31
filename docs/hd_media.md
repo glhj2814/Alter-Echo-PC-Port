@@ -1,8 +1,7 @@
 # HD video and HD audio (plan)
 
 Two optional installs in the launcher, made on the player's PC from the player's own copy and never published.
-The audio is built but not yet in the launcher; the movies' making and
-their use in the game are built. *Tested* = run on this PC, *read* = from the decompiled code, *likely* = neither.
+Both are in the launcher. *Tested* = run on this PC, *read* = from the decompiled code, *likely* = neither.
 Trial files: `..\work\hdmedia` (scripts `decode.py`, `up.sh`, `mf.py`, `snd.py`, `band.py`).
 
 ## Movies: facts

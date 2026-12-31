@@ -21,7 +21,7 @@ It is a fan project, not connected with the game's makers or publisher.
 
 - Unpack `AlterEcho.zip` into a folder of its own.
 - Run `AlterEchoLauncher.exe`. Its setup asks for your own copy of the game (the `.iso`, or the folder with the extracted files), checks it and lets you choose the renderer. The game stays where it is, or the launcher copies it into the `assets` folder.
-- Under HD extras, choose whether to add HD textures and HD movies. Both are optional and can be added or removed later.
+- Under HD extras, choose whether to add HD textures, HD movies and HD sounds. All are optional and can be added or removed later.
 - Press Play. The first start compiles the game's code for your PC, this only happens once and needs 1 GB of free space. It uses every processor thread, `AlterEcho.exe --jobs 4` limits it to four compilers.
 - Settings are in the launcher, in the game's own Options and pause menus, and in the Settings overlay, which is opened with F10 by default.
 
@@ -34,6 +34,9 @@ It is a fan project, not connected with the game's makers or publisher.
 - **Display Mode** - Switch between Fullscreen, Borderless and Windowed.
 - **Resolution** - Defaults to your desktop resolution, replacing the original 640x480 resolution.
 - **Render Resolution** - Renders the game at 20% to 200% of the output resolution, allowing supersampling or downscaling independent of the window size.
+- **Upscaling** - AMD FSR 1 sharpens the picture at a lower render resolution, with every renderer. AMD FSR 3 also smooths edges and keeps the display and texts at full resolution, with DirectX 12.
+- **Frame Generation** - Shows a made up frame between two drawn ones, by AMD FSR 3. Works on graphics cards of every maker, needs DirectX 12.
+- **Ultrawide View** - On screens wider than 16:9, up to 32:9, levels and story scenes fill the screen and show more at the sides. The display stays in the middle.
 - **V-Sync** - Reduces screen tearing.
 - **HDR Output** - Enables HDR10 output on displays with Windows HDR turned on, detected automatically. Highlights extend up to the display's peak brightness.
 - **Max Frame Rate** - Caps the frame rate to your monitor's refresh rate or a custom value, or removes the cap entirely.
@@ -44,13 +47,16 @@ It is a fan project, not connected with the game's makers or publisher.
 - **Renderer** - The first setup looks at your PC, recommends DirectX 12, DirectX 11 or Vulkan and installs only the one you choose. The launcher's Graphics page changes, adds or removes one later; with more than one installed, the game's own panel switches between them while it runs.
 - **Graphics Preset** - Automatic picks settings for your graphics card, processor, resolution and refresh rate. Low, Medium, High, Ultra and Max set them for you; changing one by hand makes it Custom. The launcher shows what it recommends and why.
 - **Anti-aliasing** - One list from fast to slow: FXAA, SMAA, MSAA 2x to 8x, MSAA with SMAA, SGSSAA and SSAA. Text stays sharp.
-- **Ray Tracing** - Shading where surfaces meet, shadows of characters, light bounced between surfaces and light from effects, each Off, Low or High, off by default. Needs DirectX 12 and a graphics card with DXR 1.1.
+- **Ray Tracing** - Shading where surfaces meet, shadows of characters, light bounced between surfaces and light from effects, each Off, Low or High, off by default. Bounced light can also be path traced, over several surfaces. Needs DirectX 12 and a graphics card with DXR 1.1.
 - **Anisotropic Filtering** - Forces the selected anisotropic filtering level on all textures.
 
 ### Textures
 - **Texture Replacement** - Replaces the game's textures with the .dds or .png images in the textures\replacement folder beside the exe.
 - **Texture Dumping** - Saves every texture the game uses into the textures\dumps folder beside the exe.
 - **Dump Format** - Choose between PNG or DDS, which keeps the original compression and mipmaps.
+
+### Mods
+- **Mods Folder** - Each folder in `mods` beside the exe can replace files, textures and sounds of the game without changing the game. How to make one is in [docs/mods.md](docs/mods.md).
 
 ### Controller
 Supports Xbox, PlayStation and Switch controllers, with hot plugging and rumble.
@@ -66,8 +72,8 @@ Supports Xbox, PlayStation and Switch controllers, with hot plugging and rumble.
 - **Skip** - Press any button, key or mouse button while a story scene or a story movie plays and Skip shows in the corner with the
   button you pressed. Hold it for half a second to skip. The game then goes on as if you had watched it.
 
-### HD textures and movies
-Optional installs in the launcher. They are made on your PC from your copy of the game, which takes a while: about 20 minutes for the textures and one to two hours for the movies. The textures come in two sizes, for 1440p and for 4K, and the launcher recommends one for your PC; an older set can be updated there. The movies are the ones shown in the game; the making-of videos in Extras stay as they are.
+### HD textures, movies and sounds
+Optional installs in the launcher. They are made on your PC from your copy of the game, which takes a while: about 20 minutes for the textures and one to two hours for the movies. The sounds get the high tones that the console's compact files leave out, made up from the ones they have. The textures come in two sizes, for 1440p and for 4K, and the launcher recommends one for your PC; an older set can be updated there. The movies are the ones shown in the game; the making-of videos in Extras stay as they are.
 
 ### General
 - **Automatic Updates** - The launcher looks for a new release on GitHub when it starts, checks the download against its published SHA-256 and installs it, never while the game runs. Settings, saves, textures and game files stay. The Updates page can have it only tell you, or do nothing.

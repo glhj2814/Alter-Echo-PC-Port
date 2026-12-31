@@ -1,0 +1,30 @@
+# Upscaling and frame generation
+
+| Setting | Values | Where |
+|---|---|---|
+| `upscaling` | `off`, `fsr1`, `fsr3` | FSR 1 everywhere, FSR 3 with Direct3D 12 |
+| `frame_generation` | off by default | Direct3D 12 |
+
+- **FSR 1** (`sdk/runtime/gpu/upscale.*`) sharpens the finished frame when `render_percent` is below 100.
+- **FSR 3** (`temporal.*`) builds each picture from several frames, so it also smooths edges. `render_percent` is then the size of
+  the 3D picture alone, 34 to 100; the display and texts are drawn at full size. At 100 it is anti-aliasing. MSAA, SSAA, FXAA and
+  SMAA are left out with it. Another renderer uses FSR 1 when the setting says `fsr3`.
+- **Frame generation** shows a made up frame between two drawn ones. The display and texts are taken from the drawn frame, except with
+  HDR output, where they move along. The game draws half of the monitor's rate, or half of the frame rate cap. Frames without a
+  3D picture (menus, films) are shown as they are.
+- Both come from AMD's `amd_fidelityfx_dx12.dll` (FidelityFX SDK 1.1.4, MIT), which the build downloads beside the Direct3D 12
+  renderer. Without the file the settings are not offered.
+
+## How things move
+`motion.*` gives both what the console's game doesn't: how far every pixel moved. Each solid draw of the 3D picture runs its vertex shader
+once more with the positions streamed out, as for ray tracing, and is matched with the same draw of the last frame
+(`motion_match.h`, tested by `tests/motion_match_test.cpp`). Its triangles are then drawn with where they are and where they were. What only
+moves with the camera follows from the depth and the camera's own movement. A cut to another view starts over.
+
+## For another game
+All of it is in `sdk/runtime/gpu`. The game supplies:
+- `gpu::kSceneDone` once a frame, when the 3D picture is whole and nothing flat has been drawn over it (here
+  `src/game/antialiasing.cpp`). Without it nothing changes.
+- Vertex programs with their matrix in c32 to c35 and the viewport in c58 and c59 of the console's registers. A game that keeps
+  them elsewhere changes `FindProjection` and `FindPlace` in `d3d12.cpp`.
+- No render hooks: the settings are off with them.

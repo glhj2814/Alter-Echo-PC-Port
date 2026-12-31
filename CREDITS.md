@@ -9,6 +9,7 @@
 | [Dear ImGui](https://github.com/ocornut/imgui) | Omar Cornut and contributors | MIT |
 | [SDL 3](https://github.com/libsdl-org/SDL) | Sam Lantinga and contributors | zlib |
 | [SMAA](https://github.com/iryoku/smaa) | Jorge Jimenez, Jose I. Echevarria, Belen Masia, Fernando Navarro, Diego Gutierrez | MIT |
+| [FidelityFX SDK](https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK): FSR 1, FSR 3 and frame generation | Advanced Micro Devices, Inc. | MIT |
 | [toml++](https://github.com/marzer/tomlplusplus) | Mark Gillard | MIT |
 | [Zydis](https://github.com/zyantific/zydis) | Florian Bernd, Joel Hoener and contributors | MIT |
 | [DirectX Shader Compiler](https://github.com/microsoft/DirectXShaderCompiler) | Microsoft, LLVM contributors | LLVM Release License |

@@ -171,7 +171,7 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
 - `msaa_alpha` makes the alpha test at each sample, by the pixel shader's coverage output. The game draws cut-out textures blended
   with a test of alpha >= 1 of 255 (12 levels looked at), so it hardly shows.
 - `msaa_shading` runs the pixel shader for each sample. `ssaa` multiplies `render_percent`, no further than 200 % together.
-- No TAA: the game gives no motion of characters between frames, and the player is always in the middle of the picture.
+- FSR 3 smooths edges from earlier frames: `docs/upscaling_and_frame_generation.md`.
 
 ## Ray tracing
 - Four settings, all off by default (`sdk/runtime/gpu/raytracing.*`, Direct3D 12 with DXR 1.1 only), over the finished 3D picture at
@@ -195,6 +195,7 @@ in all levels tried (L00_A1, L00_A4, L02_A1, L03_A5, L04_A2, L06_Master, L08_A2)
   more than 8 of 255, on thin edges.
 - Bounce light: a ray's hit has the colour the title gives it, texture times vertex colour, which holds the baked light. At most as much
   again as a surface already has.
+- Path traced bounce light (`path`): more rays, each going on over up to three surfaces.
 - Effect light: each additive draw up to 120 units in size is a light of its average colour. Larger ones are haze and sky.
 - No reflections: in 40 levels and 4222 kinds of draw no texture coordinate is generated, there is no cube map, and only the hidden
   form's programs have a highlight. The title marks nothing as shiny, so a list of surfaces would have to be made up.
