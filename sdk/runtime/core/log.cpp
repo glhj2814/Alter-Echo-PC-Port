@@ -1,9 +1,11 @@
 #include "core/log.h"
+#include "core/without_folders.h"
 
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <ctime>
 #include <filesystem>
 #include <mutex>
@@ -58,6 +60,15 @@ void Write(Level lv, const char* fmt, ...) {
     va_start(ap, fmt);
     std::vsnprintf(msg, sizeof(msg), fmt, ap);
     va_end(ap);
+    if (!kVerbose) {
+        char clean[sizeof(msg)];
+        size_t n = 0;
+        WithoutFolders(msg, strnlen(msg, sizeof(msg)), [&](char c) {
+            if (n + 1 < sizeof(clean)) clean[n++] = c;
+        });
+        clean[n] = 0;
+        std::memcpy(msg, clean, n + 1);
+    }
     double t = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_start).count();
     static const char* names[] = {"debug", "info", "warn", "error", "info"};
     auto tid = std::hash<std::thread::id>()(std::this_thread::get_id()) & 0xFFFF;

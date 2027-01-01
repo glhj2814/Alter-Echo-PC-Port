@@ -15,6 +15,8 @@
 #include <cstdlib>
 #include <cstring>
 
+#include "core/without_folders.h"
+
 namespace crashlog {
 namespace {
 
@@ -108,23 +110,6 @@ void PrintSpecs(FILE* f) {
     }
 }
 
-// text without the folders in it, of a path only the last name stays: a report must not tell where the player keeps things.
-// No memory of its own: the heap may be what broke
-void PrintWithoutFolders(FILE* f, const char* text, size_t n) {
-    auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
-    for (size_t i = 0; i < n; i++) {
-        const bool path = i + 2 < n && letter(text[i]) && (!i || !letter(text[i - 1])) && text[i + 1] == ':' &&
-                          (text[i + 2] == '\\' || text[i + 2] == '/');
-        if (path) {
-            for (size_t k = i + 2; k < n && !std::strchr("\r\n\"<>|*?", text[k]); k++) {
-                if (text[k] == '\\' || text[k] == '/') i = k;
-            }
-            std::fputs("<folder>", f);
-        }
-        std::fputc(text[i], f);
-    }
-}
-
 void PrintLogTail(FILE* f) {
     HANDLE h = CreateFileA(g_log.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
                            OPEN_EXISTING, 0, nullptr);
@@ -138,7 +123,7 @@ void PrintLogTail(FILE* f) {
     ReadFile(h, buf, sizeof(buf), &n, nullptr);
     CloseHandle(h);
     std::fprintf(f, "\nEnd of the session log\n");
-    PrintWithoutFolders(f, buf, n);
+    logx::WithoutFolders(buf, n, [f](char c) { std::fputc(c, f); });
 }
 
 DWORD WINAPI WriteReport(void* p) {
